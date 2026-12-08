@@ -42,6 +42,19 @@ dialog#card{max-width:min(760px,94vw);width:100%;border:1px solid var(--rule);bo
 .chead{display:flex;gap:14px;align-items:center}.chead img{border-radius:4px;object-fit:cover;background:var(--rule)}.cf{margin-top:14px}.cf b{color:var(--acc)}
 button.pn{background:none;color:var(--ink);border:0;padding:0;min-height:0;font-weight:700;text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:3px;cursor:pointer;font-size:inherit}button.pn:hover{text-decoration-color:var(--acc)}
 .tag.st{color:var(--acc);border-color:currentColor}
+input[type=file]{max-width:100%}
+#pl:not(.all) tbody tr:nth-child(n+41){display:none}
+.scroll th:first-child,.scroll td:first-child{position:sticky;left:0;background:var(--panel);z-index:1}
+td.dk{font-weight:700}#cardx{float:right;position:sticky;top:0;z-index:2}
+#slotbest .bar span{text-align:left}
+@media(max-width:600px){
+ .ctl>*{flex:1 1 140px}.band{padding-left:12px;padding-right:12px}.panel{padding:12px}
+ dialog#card{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;border-radius:0;border:0;padding:14px 12px}
+ .chead img{width:64px;height:46px}.cf{gap:6px 18px}.cf b{font-size:22px}
+ .facts{gap:8px 18px}.facts b{font-size:22px}
+ #slotbest .bar{grid-template-columns:4em minmax(0,1fr)!important}
+ th,td{padding:6px 6px}
+}
 </style></head><body>
 <header class="band top"><div class="wrap">
 <h1 id="headline">Playoff best ball research board</h1>
@@ -74,7 +87,20 @@ button.pn{background:none;color:var(--ink);border:0;padding:0;min-height:0;font-
 <select id="fp" aria-label="Position"><option value="">All positions</option><option>QB</option><option>RB</option><option>WR</option><option>TE</option></select>
 <select id="ft" aria-label="Team"><option value="">All teams</option></select></div>
 <div class="panel scroll"><table id="pl"></table></div>
+<button class="alt" id="plmore" style="margin-top:10px;width:100%">Show all players</button>
 <p class="note" id="adpnote"></p>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<h2>Which stacks each draft slot can build</h2>
+<p class="sub" style="max-width:75ch;margin-top:0">Simulated 6-seat, 12-round snake drafts. The other five seats draft off ADP with random variance. Your seat targets one team: it takes that team's best player whenever he would likely be gone by your next pick, and otherwise takes the best player available. QB + top skill player means you land the team's QB and its earliest-drafted non-QB (for SF, McCaffrey), which is the hard part of most stacks. QB + 2 more is any two other players from that team.</p>
+<div class="ctl"><select id="slotm" aria-label="Measure"><option value="core">Chance of QB + top skill player</option><option value="qb2">Chance of QB + 2 more</option><option value="s4">Chance of 4+ players</option><option value="n">Average players from team</option><option value="val">Stack value: QB + top player chance × reach SB</option><option value="reach">Picks reached past ADP</option></select><button class="alt" id="slotrun">Rerun draft sims</button></div>
+<div class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr))">
+<div class="panel scroll"><table id="slots"></table><div class="prog"><i id="slotprog"></i></div></div>
+<div><h3 style="margin-top:0">Best stack targets by slot</h3><div class="panel" id="slotbest"></div><p class="note">Ranked by stack value: the chance of landing the QB + top skill player, times the team's chance to reach the Super Bowl. The percentage is the QB + top player chance. Your pick numbers are listed for each slot.</p></div>
+</div>
+<p class="note" id="slotnote"></p>
+<p class="note">Limits: real drafters stack more than ADP noise does, so popular stacks are harder to finish than this shows. Rerun after loading a fresh ADP file.</p>
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="wrap">
@@ -107,7 +133,7 @@ button.pn{background:none;color:var(--ink);border:0;padding:0;min-height:0;font-
 <p class="note" id="oddsmsg"></p></div></div>
 </div></section>
 
-<dialog id="card" aria-label="Player card"><button class="alt" id="cardx" aria-label="Close" style="float:right">Close</button><div id="cardbody"></div></dialog>
+<dialog id="card" aria-label="Player card"><button class="alt" id="cardx" aria-label="Close">Close</button><div id="cardbody"></div></dialog>
 <script>
 {
 const DIVS={AFC:{E:['BUF','NE','NYJ','MIA'],N:['PIT','CIN','CLE','BAL'],S:['JAC','HOU','IND','TEN'],W:['DEN','KC','LV','LAC']},NFC:{E:['NYG','WAS','DAL','PHI'],N:['CHI','DET','MIN','GB'],S:['CAR','TB','ATL','NO'],W:['SF','SEA','LAR','ARI']}};
@@ -198,7 +224,7 @@ function sortable(tbl,cols,rows,state,render){
   tbl.innerHTML='<thead><tr>'+cols.map((c,i)=>`<th data-i="${i}" class="${c.l?'l':''}"${state.i===i?` aria-sort="${state.d<0?'descending':'ascending'}"`:''}>${c.h}</th>`).join('')+'</tr></thead><tbody>'+
   rows.slice().sort((a,b)=>{const x=cols[state.i].v(a),y=cols[state.i].v(b);return (x>y?1:x<y?-1:0)*state.d}).map(render).join('')+'</tbody>';
   tbl.querySelector('thead').onclick=e=>{const th=e.target.closest('th');if(!th)return;const i=+th.dataset.i;state.d=state.i===i?-state.d:(cols[i].l?1:-1);state.i=i;sortable(tbl,cols,rows,state,render)}}
-const LS={i:8,d:-1},PS={i:0,d:1},VS={i:4,d:-1};
+const LS={i:8,d:-1},PS={i:1,d:1},VS={i:4,d:-1};
 function ladder(){
   const rows=Object.keys(R).filter(c=>R[c].make>0.001).map(c=>({c,...R[c]}));
   const seedMode=r=>{let b=0;r.seed.forEach((v,i)=>{if(v>r.seed[b])b=i});return r.seed[b]>0?b+1:'-'};
@@ -217,8 +243,8 @@ function leverage(){
 function players(){
   const q=$('q').value.trim().toLowerCase(),fp=$('fp').value,ft=$('ft').value;
   const rows=adp.filter(p=>(!q||p[0].toLowerCase().includes(q))&&(!fp||p[1]===fp)&&(!ft||p[2]===ft)).map(p=>{const r=R[p[2]]||{wc:0,div:0,sb:0,eg:0,bye:0};const x=p[4]&&PD.byId[p[4]],pg=x?x.pr.pg:0,out=x&&(x.status==='CUT'||x.status==='RES');return {n:p[0],pos:p[1],t:p[2],adp:p[3],rd:Math.ceil(p[3]/6),...r,id:p[4],pg,pp:out?0:pg*(r.eg||0)}});
-  const cols=[{h:'ADP',v:r=>r.adp},{h:'Round',v:r=>r.rd},{h:'Player',l:1,v:r=>r.n},{h:'Pos',l:1,v:r=>r.pos},{h:'Team',l:1,v:r=>r.t},{h:'Wild Card',v:r=>r.wc},{h:'Divisional',v:r=>r.div},{h:'Super Bowl',v:r=>r.sb},{h:'Exp games',v:r=>r.eg},{h:'Proj/G',v:r=>r.pg},{h:'Proj playoff',v:r=>r.pp}];
-  sortable($('pl'),cols,rows,PS,r=>`<tr><td>${r.adp.toFixed(1)}</td><td>${r.rd}</td><td class="l">${r.id?`<button class="pn" data-id="${esc(r.id)}">${esc(r.n)}</button>`:`<b>${esc(r.n)}</b>`}${statusTag(r.id)}</td><td class="l"><span class="pos">${esc(r.pos)}</span></td><td class="l">${esc(r.t)}</td><td style="${heat(r.wc)}">${pct(r.wc)}</td><td style="${heat(r.div)}">${pct(r.div)}</td><td style="${heat(r.sb)}">${pct(r.sb)}</td><td>${r.eg.toFixed(2)}</td><td>${PD.ready&&r.id?r.pg.toFixed(1):''}</td><td>${PD.ready&&r.id?r.pp.toFixed(1):''}</td></tr>`);
+  const cols=[{h:'Player',l:1,v:r=>r.n},{h:'ADP',v:r=>r.adp},{h:'Round',v:r=>r.rd},{h:'Pos',l:1,v:r=>r.pos},{h:'Team',l:1,v:r=>r.t},{h:'Wild Card',v:r=>r.wc},{h:'Divisional',v:r=>r.div},{h:'Super Bowl',v:r=>r.sb},{h:'Exp games',v:r=>r.eg},{h:'Proj/G',v:r=>r.pg},{h:'Proj playoff',v:r=>r.pp}];
+  sortable($('pl'),cols,rows,PS,r=>`<tr><td class="l">${r.id?`<button class="pn" data-id="${esc(r.id)}">${esc(r.n)}</button>`:`<b>${esc(r.n)}</b>`}${statusTag(r.id)}</td><td>${r.adp.toFixed(1)}</td><td>${r.rd}</td><td class="l"><span class="pos">${esc(r.pos)}</span></td><td class="l">${esc(r.t)}</td><td style="${heat(r.wc)}">${pct(r.wc)}</td><td style="${heat(r.div)}">${pct(r.div)}</td><td style="${heat(r.sb)}">${pct(r.sb)}</td><td>${r.eg.toFixed(2)}</td><td>${PD.ready&&r.id?r.pg.toFixed(1):''}</td><td>${PD.ready&&r.id?r.pp.toFixed(1):''}</td></tr>`);
   $('adpnote').textContent=`${adp.length} players with ADP. ${rows.length} shown. `+(PD.ready?`Teams, injury status and game logs from nflverse, through week ${PD.lastWeek}. Click a name for game logs and projections. Projections are an in-house estimate.`:PD.err?`Player data didn't load (${PD.err}), so teams come from the ADP file.`:'Loading player data…')}
 function teamSelect(){const ts=[...new Set(adp.map(p=>p[2]))].sort();$('ft').innerHTML='<option value="">All teams</option>'+ts.map(t=>`<option>${esc(t)}</option>`).join('')}
 function header(){
@@ -261,7 +287,7 @@ async function loadLive(manual){
 // ---- nflverse player data: current teams, game logs, projections ----
 const PD={ready:false,byId:{},idx:{},ini:{},updated:null,lastWeek:0};
 const SCORING={passYd:.04,passTd:4,int:-1,pass300:3,rushYd:.1,rushTd:6,rush100:0,rec:1,recYd:.1,recTd:6,rec100:3,fl:-1,two:2}; // rush100: set to 3 if the contest pays a 100-yd rushing bonus
-const STATUS={RES:'IR/reserve',INA:'inactive',DEV:'practice squad',CUT:'released'};
+const STATUS={RES:'IR/reserve',CUT:'released'};
 function nkey(n){return n.toLowerCase().replace(/[.'’]/g,'').replace(/-/g,' ').split(/\s+/).filter(w=>w&&!['jr','sr','ii','iii','iv','v'].includes(w)).join(' ')}
 function dkPts(l){const S=SCORING;return l[5]*S.passYd+l[6]*S.passTd+l[7]*S.int+(l[5]>=300?S.pass300:0)+l[9]*S.rushYd+l[10]*S.rushTd+(l[9]>=100?S.rush100:0)
   +l[12]*S.rec+l[13]*S.recYd+l[14]*S.recTd+(l[13]>=100?S.rec100:0)+l[15]*S.fl+(l[16]||0)*S.two}
@@ -280,29 +306,67 @@ async function loadPlayers(){
     PD.byId=d.players;PD.updated=new Date(d.updated);PD.lastWeek=d.last_week;
     for(const id in PD.byId){const x=PD.byId[id];x.pr=projOf(x);const k=nkey(x.n);(PD.idx[k]=PD.idx[k]||[]).push(id);
       const w=k.split(' ');if(w.length>1){const ik=x.pos+'|'+w[0][0]+'|'+w.slice(1).join(' ');(PD.ini[ik]=PD.ini[ik]||[]).push(id)}}
-    PD.ready=true;applyPlayers();teamSelect();if(R)renderAll()}
+    PD.ready=true;applyPlayers();teamSelect();if(R)renderAll();if(SLOT)runSlots()}
   catch(e){PD.err=e.message;if(R)players()}}
 function statusTag(id){const x=id&&PD.byId[id];if(!x||!STATUS[x.status])return '';return `<span class="tag st">${STATUS[x.status]}</span>`}
 function openCard(id){const x=PD.byId[id];if(!x)return;const pr=x.pr,eg=(R&&R[x.team]?R[x.team].eg:0),out=x.status==='CUT'||x.status==='RES';
   const f1=v=>v.toFixed(1),logs=x.logs.slice().reverse();
   const isQB=x.pos==='QB';
-  const head=isQB?['Wk','Opp','Cmp/Att','Pass yd','TD','INT','Car','Rush yd','TD','DK']:['Wk','Opp','Car','Rush yd','TD','Tgt','Rec','Rec yd','TD','DK'];
-  const row=l=>{const wk=(l[1]==='P'?'P':'')+l[0],dk=f1(dkPts(l));return isQB?[wk,l[2],l[3]+'/'+l[4],l[5],l[6],l[7],l[8],l[9],l[10],dk]:[wk,l[2],l[8],l[9],l[10],l[11],l[12],l[13],l[14],dk]};
+  const head=isQB?['Wk','Opp','DK','Cmp/Att','Pass yd','TD','INT','Car','Rush yd','TD']:['Wk','Opp','DK','Car','Rush yd','TD','Tgt','Rec','Rec yd','TD'];
+  const row=l=>{const wk=(l[1]==='P'?'P':'')+l[0],dk=f1(dkPts(l));return isQB?[wk,l[2],dk,l[3]+'/'+l[4],l[5],l[6],l[7],l[8],l[9],l[10]]:[wk,l[2],dk,l[8],l[9],l[10],l[11],l[12],l[13],l[14]]};
   const tot=k=>x.logs.reduce((a,l)=>a+l[k],0);
   const line=isQB?`${tot(5)} pass yd, ${tot(6)} TD, ${tot(7)} INT, ${tot(9)} rush yd, ${tot(10)} rush TD`:`${tot(8)} car, ${tot(9)} rush yd, ${tot(10)} rush TD, ${tot(12)}/${tot(11)} rec/tgt, ${tot(13)} rec yd, ${tot(14)} rec TD`;
   $('cardbody').innerHTML=`<div class="chead">${x.hs?`<img src="${esc(x.hs)}" alt="" onerror="this.remove()" width="84" height="60" loading="lazy">`:''}<div><h2 style="margin:0">${esc(x.n)}</h2>
     <div class="sub"><span class="pos">${esc(x.pos)}</span> ${esc(x.team)}${x.team==='FA'&&x.last_team?' (last on '+esc(x.last_team)+')':''}${statusTag(id)}</div></div></div>
     <div class="facts cf"><span><b>${f1(pr.pg)}</b>proj DK pts/game</span><span><b>${f1(pr.fl)}–${f1(pr.cl)}</b>floor–ceiling</span><span><b>${out?'0.0':f1(pr.pg*eg)}</b>proj playoff pts</span><span><b>${eg.toFixed(2)}</b>exp playoff games</span></div>
-    <p class="note">Projection is a simple in-house estimate, not a published projection: recency-weighted DK points per game (each older game counts 15% less), floor and ceiling are the 20th and 80th percentile games, and playoff points multiply by the team's expected games from the sim above.${out?' Listed as '+STATUS[x.status]+', so the playoff projection is 0.':''}</p>
+    
     <p class="sub" style="margin:.8em 0 .3em">${pr.gp} games, ${f1(pr.avg||0)} DK pts/game. ${line}.</p>
-    <div class="scroll"><table><thead><tr>${head.map((h,i)=>`<th${i<2?' class="l"':''}>${h}</th>`).join('')}</tr></thead><tbody>${logs.map(l=>`<tr>${row(l).map((v,i)=>`<td${i<2?' class="l"':''}>${esc(String(v))}</td>`).join('')}</tr>`).join('')||'<tr><td class="l" colspan="10">No games this season.</td></tr>'}</tbody></table></div>
+    <div class="scroll"><table><thead><tr>${head.map((h,i)=>`<th${i<2?' class="l"':''}>${h}</th>`).join('')}</tr></thead><tbody>${logs.map(l=>`<tr>${row(l).map((v,i)=>`<td${i<2?' class="l"':''}${i===2?' class="dk"':''}>${esc(String(v))}</td>`).join('')}</tr>`).join('')||'<tr><td class="l" colspan="10">No games this season.</td></tr>'}</tbody></table></div>
+    <p class="note">Projection is a simple in-house estimate, not a published projection: recency-weighted DK points per game (each older game counts 15% less), floor and ceiling are the 20th and 80th percentile games, and playoff points multiply by the team's expected games from the sim above.${out?' Listed as '+STATUS[x.status]+', so the playoff projection is 0.':''}</p>
     <p class="note">Stats through week ${PD.lastWeek}, updated ${PD.updated.toLocaleDateString([],{month:'short',day:'numeric'})}. DK points use full PPR, 4-pt pass TDs, +3 for 300 pass yd and 100 rec yd${SCORING.rush100?' and 100 rush yd':''}.</p>`;
   $('card').showModal()}
+// ---- Draft slot study: which team stacks each DK seat can build (6 seats, 12-round snake) ----
+const SEATS=6,ROUNDS=12,SN=300;
+function seatOf(p){const r=Math.floor((p-1)/SEATS),i=(p-1)%SEATS;return r%2?SEATS-1-i:i}
+function picksOf(s){const o=[];for(let p=1;p<=SEATS*ROUNDS;p++)if(seatOf(p)===s)o.push(p);return o}
+const CAP={QB:3,TE:3},MYCAP={QB:2,TE:2};
+function draftOnce(pool,order,slot,tm){ // opponents take ADP+noise; target seat takes the team's players when they would not last to its next pick
+  const taken=new Uint8Array(pool.length),cnt=[...Array(SEATS)].map(()=>({})),mine=[],my=picksOf(slot);let ptr=0,mi=0;
+  const ok=(i,s,cap)=>{const q=pool[i][1];return !(cap[q]&&(cnt[s][q]||0)>=cap[q])};
+  for(let p=1;p<=SEATS*ROUNDS;p++){const s=seatOf(p);let pick=-1;
+    if(s===slot){const next=my[mi+1]||1e9;mi++;let bpa=-1,tgt=-1;
+      for(let i=0;i<pool.length;i++){if(taken[i]||!ok(i,s,MYCAP))continue;if(bpa<0)bpa=i;if(tgt<0&&pool[i][2]===tm)tgt=i;if(bpa>=0&&tgt>=0)break}
+      pick=(tgt>=0&&(pool[tgt][3]<next+2||next>1e8||pool[tgt][3]-p<=SEATS))?tgt:bpa}
+    else{while(ptr<order.length&&taken[order[ptr]])ptr++;for(let k=ptr;k<order.length;k++){const i=order[k];if(!taken[i]&&ok(i,s,CAP)){pick=i;break}}}
+    if(pick<0)continue;taken[pick]=1;const q=pool[pick][1];cnt[s][q]=(cnt[s][q]||0)+1;if(s===slot)mine.push([pick,p])}
+  const t=mine.filter(([i])=>pool[i][2]===tm);
+  return {n:t.length,ids:t.map(([i])=>i),qb:t.some(([i])=>pool[i][1]==='QB'),reach:t.reduce((a,[i,p])=>a+Math.max(0,p-pool[i][3]),0),first:t.length?Math.min(...t.map(([,p])=>p)):0}}
+function slotStudy(onDone){
+  const pool=adp.slice().sort((a,b)=>a[3]-b[3]),tms=[...new Set(pool.map(p=>p[2]))].filter(t=>R[t]&&R[t].sb>0.005).sort((a,b)=>R[b].sb-R[a].sb);
+  const res={},jobs=[];for(const t of tms){res[t]=[];for(let s=0;s<SEATS;s++)jobs.push([t,s])}
+  const key={};for(const t of tms){const ix=pool.map((p,i)=>i).filter(i=>pool[i][2]===t);key[t]={qb:ix.find(i=>pool[i][1]==='QB'),alpha:ix.find(i=>pool[i][1]!=='QB')}}
+  let j=0;(function step(){const end=Math.min(jobs.length,j+6);for(;j<end;j++){const [t,s]=jobs[j];let a={qb2:0,s4:0,core:0,n:0,reach:0,qb:0};const K=key[t];
+      for(let k=0;k<SN;k++){const v=pool.map((p,i)=>[p[3]+gauss()*(1+0.12*p[3]),i]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+        const o=draftOnce(pool,v,s,t);a.n+=o.n;a.reach+=o.reach;if(o.qb)a.qb++;if(o.qb&&o.n>=3)a.qb2++;if(o.n>=4)a.s4++;if(K.qb!==undefined&&K.alpha!==undefined&&o.ids.includes(K.qb)&&o.ids.includes(K.alpha))a.core++}
+      res[t][s]={qb2:a.qb2/SN,s4:a.s4/SN,core:a.core/SN,n:a.n/SN,reach:a.reach/SN,qb:a.qb/SN}}
+    $('slotprog').style.width=(j/jobs.length*100)+'%';if(j<jobs.length)setTimeout(step,0);else onDone(res,tms)})()}
+let SLOT=null;
+function slotTable(){if(!SLOT)return;const {res,tms}=SLOT,m=$('slotm').value;
+  const val=(t,s)=>{const x=res[t][s];return m==='val'?x.core*R[t].sb:x[m]};
+  const fmt=v=>m==='n'?v.toFixed(1):m==='reach'?v.toFixed(0):pct(v);
+  const mx=Math.max(...tms.flatMap(t=>res[t].map((_,s)=>val(t,s))))||1;
+  $('slots').innerHTML=`<thead><tr><th class="l">Team</th><th>Reach SB</th><th>Players in pool</th>${[...Array(SEATS)].map((_,s)=>`<th>Slot ${s+1}</th>`).join('')}</tr></thead><tbody>`+
+    tms.map(t=>{const vs=res[t].map((_,s)=>val(t,s)),best=Math.max(...vs);return `<tr><td class="l"><span class="tm">${esc(t)}</span></td><td>${pct(R[t].sb)}</td><td>${adp.filter(p=>p[2]===t).length}</td>`+
+      vs.map(v=>`<td style="${m==='reach'?'':heat(v/mx)}${v===best&&m!=='reach'&&best>0?';font-weight:700':''}">${fmt(v)}</td>`).join('')+'</tr>'}).join('')+'</tbody>';
+  const tops=[...Array(SEATS)].map((_,s)=>tms.map(t=>({t,v:res[t][s].core*R[t].sb,p:res[t][s].core})).sort((a,b)=>b.v-a.v).slice(0,3));
+  $('slotbest').innerHTML=tops.map((a,s)=>`<div class="bar" style="grid-template-columns:4.5em minmax(0,1fr)"><span><b>Slot ${s+1}</b></span><span class="sub" style="font-size:14px">picks ${picksOf(s).join(', ')}<br>${a.map(x=>`<b style="color:var(--ink)">${esc(x.t)}</b> ${pct(x.p)}`).join(' · ')}</span></div>`).join('')}
+function runSlots(){if(!R||!adp.length)return;$('slotnote').textContent='Simulating drafts…';
+  slotStudy((res,tms)=>{SLOT={res,tms};slotTable();$('slotnote').textContent=`${SN} simulated drafts per team per slot (${(tms.length*SEATS*SN).toLocaleString()} total) from the current ADP.`})}
 function renderAll(){ladder();matchups();leverage();players();header()}
 function oddsText(T){return Object.entries(T).map(([c,x])=>[c,x.w,x.l,x.t||0,+(x.make*100).toFixed(1),+(x.sb*100).toFixed(2)].join(',')).join('\n')}
 function simulate(){
   $('prog').style.width='5%';
-  setTimeout(()=>{const out=run(teams,{onProgress:f=>{$('prog').style.width=(f*100)+'%'}});R=out.res;M=out.matchups;$('prog').style.width='100%';renderAll()},30)}
+  setTimeout(()=>{const out=run(teams,{onProgress:f=>{$('prog').style.width=(f*100)+'%'}});R=out.res;M=out.matchups;$('prog').style.width='100%';renderAll();if(!SLOT)runSlots();else slotTable()},30)}
 $('odds').value=oddsText(teams);
 $('rerun').onclick=()=>{const T={},bad=[];
   for(const line of $('odds').value.split('\n')){const f=line.split(',').map(s=>s.trim());if(f.length<6||!f[0])continue;let c=f[0].toUpperCase();c=ALIAS[c]||c;
@@ -316,7 +380,7 @@ $('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;const txt=aw
   if([iN,iP,iA,iT].some(i=>i<0)){$('filemsg').textContent='That file is missing a Name, Position, ADP or Team column.';return}
   const out=[];for(const l of lines.slice(1)){const f=l.split(',');const a=parseFloat(f[iA]);if(!f[iN]||isNaN(a))continue;const t=(f[iT]||'').trim().toUpperCase();out.push([f[iN].trim(),(f[iP]||'').trim(),ALIAS[t]||t,Math.round(a*10)/10])}
   if(!out.length){$('filemsg').textContent='No players with ADP found in that file.';return}
-  adp=out.sort((a,b)=>a[3]-b[3]);applyPlayers();$('filemsg').textContent=`Loaded ${out.length} players from ${f.name}.`;teamSelect();renderAll()};
+  adp=out.sort((a,b)=>a[3]-b[3]);applyPlayers();SLOT=null;$('filemsg').textContent=`Loaded ${out.length} players from ${f.name}.`;teamSelect();renderAll()};
 $('copyodds').onclick=async()=>{if(!R)return;const f=x=>(x*100).toFixed(1);
   const txt=Object.keys(R).filter(c=>R[c].make>0.001).sort((a,b)=>R[b].sb-R[a].sb).map(c=>[c,f(R[c].make),f(R[c].bye),f(R[c].conf),f(R[c].sb),f(R[c].win)].join(',')).join('\n');
   try{await navigator.clipboard.writeText(txt);$('copymsg').textContent='Copied. Paste it into the Stack Board Team odds tab.'}catch(e){const o=$('copyout');o.hidden=false;o.value=txt;o.select();$('copymsg').textContent='Clipboard blocked here; copy the block below.'}};
@@ -324,6 +388,8 @@ for(const id of ['q','fp','ft'])$(id).addEventListener('input',players);
 $('refresh').onclick=()=>loadLive(true);
 $('pl').addEventListener('click',e=>{const b=e.target.closest('.pn');if(b)openCard(b.dataset.id)});
 $('cardx').onclick=()=>$('card').close();$('card').addEventListener('click',e=>{if(e.target===$('card'))$('card').close()});
+$('plmore').onclick=()=>{const t=$('pl').classList.toggle('all');$('plmore').textContent=t?'Show fewer':'Show all players'};
+$('slotm').onchange=slotTable;$('slotrun').onclick=runSlots;
 teamSelect();simulate();loadLive();loadPlayers();
 }
 </script>
