@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 
@@ -37,6 +38,17 @@ jobs:
         run: |
           python3 scripts/build_players.py > players.tmp && mv players.tmp _site/players.json
           python3 -c "import json;d=json.load(open('_site/players.json'));print(d['season'],'through week',d['last_week'],len(d['players']),'players')"
+
+      - name: Let any branch-based Pages build finish first, so this deploy (with the data files) lands last
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in $(seq 1 30); do
+            n=$(gh api "repos/${{ github.repository }}/actions/runs?per_page=10" \
+                  --jq '[.workflow_runs[] | select(.event=="dynamic" and .status!="completed")] | length')
+            [ "$n" = "0" ] && break
+            echo "waiting on pages-build-deployment ($n running)"; sleep 10
+          done
 
       - uses: actions/upload-pages-artifact@v3
         with:

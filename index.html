@@ -3,48 +3,47 @@
 <title>Playoff best ball board</title>
 <meta name="claude:search" content="A research board for NFL playoff best ball drafts. It turns prediction-market odds into a round by round playoff simulation, showing each team's chance to play in the Wild Card, Divisional, Conference and Super Bowl rounds, likely Super Bowl matchups, and draft cost versus playoff value from ADP. Includes a player explorer, strategy notes, and inputs to load new ADP and odds.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Schibsted+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: a scout's game-week board: direct, numeric, no decoration.
    IDEA: the paper playoff ladder taped to the war-room wall, each team a row climbing four rounds.
    PICTURE: the round ladder table itself, heat-shaded cells per round, sorted by Super Bowl odds.
-   COLOUR and TYPE: stone paper, black ink, one signal red; Barlow Condensed scoreboard heads, Schibsted Grotesk text.
+   COLOUR and TYPE: sportsbook dark theme, near-black panels, bright green actions, orange for warnings; Roboto Condensed heads, Roboto text.
    LAYOUT: title band, ladder first, then matchups and draft-cost side by side, players, strategy, data inputs. */
-:root{color-scheme:light dark;--bg:light-dark(#ebe9e4,#151412);--panel:light-dark(#fff,#1f1d1a);--ink:light-dark(#121212,#ece9e2);--mute:light-dark(#5d5a55,#a39f97);--rule:light-dark(#d4d0c8,#3a3732);--acc:light-dark(#c8371e,#ff6a4d);--acc2:light-dark(#1f5f8b,#7fb8e0);--heat:200,55,30}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:dark;--bg:#141414;--panel:#232323;--panel2:#2c2c2c;--ink:#fff;--mute:#a8a8a8;--rule:#383838;--acc:#f46c22;--acc2:#53d337;--heat:83,211,55}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
-h1,h2{font-family:"Barlow Condensed",Impact,sans-serif;font-weight:700;line-height:1.05;text-wrap:balance;margin:0 0 .4em}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Roboto,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Roboto Condensed",Roboto,sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:.01em;line-height:1.05;text-wrap:balance;margin:0 0 .4em}
 h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(26px,3vw,34px)}h3{font-size:17px;margin:1.2em 0 .3em}
 .band{padding:clamp(24px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
-.top{background:var(--ink);color:var(--bg);padding-bottom:20px}.top p{max-width:70ch;margin:.2em 0;color:inherit;opacity:.85}
-.facts{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:18px;font-size:14px}.facts b{font-family:"Barlow Condensed";font-size:26px;display:block;line-height:1}
-.panel{background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:clamp(14px,2vw,24px)}
+.top{background:#000;color:var(--ink);padding-bottom:20px;border-bottom:3px solid var(--acc2)}.top p{max-width:70ch;margin:.2em 0;color:inherit;opacity:.85}
+.facts{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:18px;font-size:14px}.facts b{font-family:"Roboto Condensed";color:var(--acc2);font-size:26px;display:block;line-height:1}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:clamp(14px,2vw,24px)}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:24px;align-items:start}
 .scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
-th,td{padding:7px 8px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap}th{font-size:13px;color:var(--mute);font-weight:600;cursor:pointer;user-select:none}
+th,td{padding:7px 8px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap}th{font-size:12px;color:var(--mute);font-weight:700;text-transform:uppercase;letter-spacing:.03em;background:var(--panel2);cursor:pointer;user-select:none}
 th:first-child,td:first-child,.l{text-align:left}th[aria-sort]{color:var(--ink)}
 td.h{position:relative}.tm{font-weight:700}.sub{color:var(--mute);font-size:13px}
 .note{color:var(--mute);font-size:13px;margin:.6em 0 0}.tag{display:inline-block;font-size:12px;padding:1px 6px;border-radius:3px;border:1px solid var(--rule);color:var(--mute);margin-left:6px}
 .bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.5em;gap:10px;align-items:center;padding:5px 0;border-bottom:1px solid var(--rule);font-size:15px}
-.bar i{display:block;height:12px;background:var(--acc);border-radius:2px}.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.bar i{display:block;height:12px;background:var(--acc2);border-radius:2px}.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums}
 .ctl{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 12px}
 input,select,textarea,button{font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--rule);border-radius:4px;min-height:44px;padding:8px 10px}
-button{background:var(--ink);color:var(--bg);border:0;font-weight:600;cursor:pointer}button.alt{background:transparent;color:var(--ink);border:1px solid var(--rule)}
+button{background:var(--acc2);color:#000;border:0;font-weight:700;cursor:pointer;border-radius:4px}button:hover{filter:brightness(1.08)}button.alt{background:var(--panel2);color:var(--ink);border:1px solid #4a4a4a}
 :focus-visible{outline:3px solid var(--acc2);outline-offset:2px}textarea{width:100%;min-height:200px;font:14px/1.4 ui-monospace,Menlo,monospace}
-.pos{font-size:12px;font-weight:700;padding:1px 5px;border-radius:3px;background:var(--rule)}
-ul.s{padding-left:1.1em;max-width:75ch}ul.s li{margin:.35em 0}.prog{height:4px;background:var(--rule);margin-top:14px}.prog i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+.pos{font-size:11px;font-weight:700;padding:1px 5px;border-radius:3px;background:var(--panel2);color:var(--acc2);border:1px solid var(--rule)}
+ul.s{padding-left:1.1em;max-width:75ch}ul.s li{margin:.35em 0}.prog{height:4px;background:var(--rule);margin-top:14px}.prog i{display:block;height:100%;width:0;background:var(--acc2);transition:width .2s}
 @media (prefers-reduced-motion:reduce){.prog i{transition:none}}
 .up{color:var(--acc2);font-weight:700}.dn{color:var(--acc);font-weight:700}
 html{scroll-padding-top:20px}a{color:var(--acc2)}
 @media(max-width:600px){table{font-size:13px}th,td{padding:6px 5px}.bar{grid-template-columns:6em minmax(0,1fr) 3.2em}}
 dialog#card{max-width:min(760px,94vw);width:100%;border:1px solid var(--rule);border-radius:8px;background:var(--panel);color:var(--ink);padding:clamp(14px,2vw,24px)}dialog#card::backdrop{background:rgb(0 0 0/.55)}
-.chead{display:flex;gap:14px;align-items:center}.chead img{border-radius:4px;object-fit:cover;background:var(--rule)}.cf{margin-top:14px}.cf b{color:var(--acc)}
-button.pn{background:none;color:var(--ink);border:0;padding:0;min-height:0;font-weight:700;text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:3px;cursor:pointer;font-size:inherit}button.pn:hover{text-decoration-color:var(--acc)}
+.chead{display:flex;gap:14px;align-items:center}.chead img{border-radius:4px;object-fit:cover;background:var(--rule)}.cf{margin-top:14px}.cf b{color:var(--acc2)}
+button.pn{background:none;color:var(--ink);border:0;padding:0;min-height:0;font-weight:700;text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:3px;cursor:pointer;font-size:inherit}button.pn:hover{text-decoration-color:var(--acc2);color:var(--acc2)}
 .tag.st{color:var(--acc);border-color:currentColor}
 input[type=file]{max-width:100%}
 #pl:not(.all) tbody tr:nth-child(n+41){display:none}
-.scroll th:first-child,.scroll td:first-child{position:sticky;left:0;background:var(--panel);z-index:1}
+.scroll th:first-child,.scroll td:first-child{position:sticky;left:0;background:var(--panel);z-index:1}.scroll th:first-child{background:var(--panel2)}tbody tr:hover td{background-color:var(--panel2)}
 td.dk{font-weight:700}#cardx{float:right;position:sticky;top:0;z-index:2}
 #slotbest .bar span{text-align:left}
 @media(max-width:600px){
@@ -61,7 +60,7 @@ td.dk{font-weight:700}#cardx{float:right;position:sticky;top:0;z-index:2}
 <p id="lead">Running the playoff sim…</p>
 <div class="facts" id="facts"></div>
 <p class="note" id="live" style="color:inherit;opacity:.8;margin-top:14px"></p>
-<div class="ctl" style="margin:8px 0 0"><button class="alt" id="refresh" style="color:inherit;border-color:currentColor">Refresh live odds</button></div>
+<div class="ctl" style="margin:8px 0 0"><button id="refresh">Refresh live odds</button></div>
 <div class="prog"><i id="prog"></i></div>
 </div></header>
 
