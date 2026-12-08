@@ -1,0 +1,46 @@
+name: Refresh Kalshi odds and publish site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:        # "Run workflow" button on the Actions tab for an on-demand pull
+  schedule:
+    - cron: "*/10 * * * *"  # every 10 minutes (GitHub may run scheduled jobs a few minutes late)
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check whether browsers can call Kalshi directly (CORS)
+        run: |
+          curl -s -D - -o /dev/null -H "Origin: https://horsebot9000.github.io" \
+            "https://api.elections.kalshi.com/trade-api/v2/markets?series_ticker=KXSB&limit=1" \
+            | grep -i -E "^(HTTP|access-control)" || true
+
+      - name: Pull Kalshi odds
+        run: |
+          mkdir -p _site
+          cp index.html _site/
+          python3 serve.py --once > _site/odds.json
+          python3 -c "import json;d=json.load(open('_site/odds.json'));print(d['updated'],d['season'],d['counts'],len(d['teams']),'teams')"
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - id: deploy
+        uses: actions/deploy-pages@v4
