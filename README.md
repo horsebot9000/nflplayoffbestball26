@@ -25,6 +25,11 @@ The page rechecks every 5 minutes.
 
 If you later edit Code.gs, use Deploy > Manage deployments > edit > New version so the same URL picks it up.
 
+## Player data
+`scripts/build_players.py` pulls nflverse (nflfastR) weekly rosters and player stats into `players.json`:
+current team and injury/roster status (overrides the team column in DK's ADP file), game logs, and
+DK points. The workflow rebuilds it on every run. Click a player's name on the page for the card.
+
 ## Run it locally
-`python3 serve.py`, then open http://localhost:8765 (serve.py builds `odds.json` live, cached 60s).
+`python3 scripts/build_players.py > players.json` once, then `python3 serve.py` and open http://localhost:8765 (serve.py builds `odds.json` live, cached 60s).
 `python3 serve.py --once` prints the current odds.

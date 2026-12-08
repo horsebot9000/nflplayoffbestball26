@@ -32,6 +32,12 @@ jobs:
           python3 serve.py --once > _site/odds.json
           python3 -c "import json;d=json.load(open('_site/odds.json'));print(d['updated'],d['season'],d['counts'],len(d['teams']),'teams')"
 
+      - name: Pull nflverse rosters and game logs
+        continue-on-error: true   # odds still publish if nflverse is down
+        run: |
+          python3 scripts/build_players.py > players.tmp && mv players.tmp _site/players.json
+          python3 -c "import json;d=json.load(open('_site/players.json'));print(d['season'],'through week',d['last_week'],len(d['players']),'players')"
+
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
