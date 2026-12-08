@@ -56,3 +56,10 @@ jobs:
 
       - id: deploy
         uses: actions/deploy-pages@v4
+
+      - name: Check the live site serves the data files
+        run: |
+          sleep 30
+          for f in odds.json players.json; do
+            curl -sf "${{ steps.deploy.outputs.page_url }}$f?t=$(date +%s)" | head -c 120 || echo "MISSING $f"; echo
+          done
