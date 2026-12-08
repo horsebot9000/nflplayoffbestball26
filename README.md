@@ -6,12 +6,24 @@ The page pulls Kalshi's public market data (make playoffs, seeds 1-7, conference
 Super Bowl winner) and reruns a 20,000-bracket playoff sim.
 
 ## Where the odds come from
-1. **Straight from Kalshi** when your browser is allowed to call Kalshi's API. This is real time.
-2. **`odds.json`**, rebuilt by the GitHub Actions workflow every ~10 minutes. For a fresh pull on
-   demand, go to Actions > "Refresh Kalshi odds and publish site" > Run workflow (about a minute).
+Kalshi refuses API calls made from a web page, so the page can't call Kalshi itself. In order:
+1. **Live relay (on demand):** a Google Apps Script web app (`apps-script/Code.gs`) that fetches Kalshi
+   server side each time you hit "Refresh live odds" (cached 20 seconds). Setup below.
+2. **`odds.json`**, rebuilt by the GitHub Actions workflow about every 10 minutes. For a fresh pull,
+   go to Actions > "Refresh Kalshi odds and publish site" > Run workflow (about a minute).
 3. The Dec 8 snapshot built into the page, if both fail.
 
-The page rechecks every 5 minutes and has a "Refresh live odds" button.
+The page rechecks every 5 minutes.
+
+## Set up the live relay (5 minutes, free)
+1. Go to https://script.google.com > New project. Replace the code with `apps-script/Code.gs`. Save.
+2. Pick `test` in the function menu and Run it. Approve the permission prompt (it only needs to fetch URLs).
+   The log should show 32 teams.
+3. Deploy > New deployment > type **Web app**. Execute as: **Me**. Who has access: **Anyone**. Deploy.
+4. Copy the Web app URL (ends in `/exec`) and paste it into `RELAY_URL` in `index.html`.
+   To try it first without editing, open the site with `?relay=<that URL>`; the page remembers it in that browser.
+
+If you later edit Code.gs, use Deploy > Manage deployments > edit > New version so the same URL picks it up.
 
 ## Run it locally
 `python3 serve.py`, then open http://localhost:8765 (serve.py builds `odds.json` live, cached 60s).

@@ -231,40 +231,26 @@ function fromLive(d){const src=d.teams||{},sum={AFC:[0,0,0,0,0,0,0],NFC:[0,0,0,0
     for(const c in T){const t=T[c];t.seed=t.seed.map((v,k)=>col[CONF[c]][k]>0?v/col[CONF[c]][k]:0);const rs=t.seed.reduce((a,b)=>a+b,0);if(t.make>0&&rs>0&&it<29)t.seed=t.seed.map(v=>v*Math.min(1,t.make)/rs)}}}
   for(const c in T){const t=T[c];if(haveSeeds)t.make=Math.min(1,t.seed.reduce((a,b)=>a+b,0));else delete t.seed}
   return T}
-const KALSHI='https://api.elections.kalshi.com/trade-api/v2';
-const KSERIES={make:'KXNFLPLAYOFF',sb:'KXSB',afc:'KXNFLAFCCHAMP',nfc:'KXNFLNFCCHAMP',seed:'KXNFLSEED'};
-async function kMarkets(series){let out=[],cursor='';
-  for(let i=0;i<20;i++){const u=`${KALSHI}/markets?series_ticker=${series}&limit=1000${cursor?'&cursor='+encodeURIComponent(cursor):''}`;
-    const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw new Error('Kalshi HTTP '+r.status);const d=await r.json();
-    out=out.concat(d.markets||[]);cursor=d.cursor;if(!cursor)break}
-  return out}
-function kNum(m,k){const hasD=(k+'_dollars') in m;let v=parseFloat(hasD?m[k+'_dollars']:m[k]);if(isNaN(v))return null;return !hasD&&v>1?v/100:v}
-function kPrice(m){const res=(m.result||'').toLowerCase();if(res==='yes')return 1;if(res==='no')return 0;
-  const b=kNum(m,'yes_bid'),a=kNum(m,'yes_ask'),l=kNum(m,'last_price');if(b&&a)return (b+a)/2;if(a)return a/3;return l||0}
-function kSeason(t){const p=t.split('-');return p.length>1?p[1].slice(0,2):''}
-async function kalshiDirect(){ // same normalization as serve.py build()
-  const keys=Object.keys(KSERIES),lists=await Promise.all(keys.map(k=>kMarkets(KSERIES[k]))),raw={};keys.forEach((k,i)=>raw[k]=lists[i]);
-  const seasons=[...new Set(raw.make.concat(raw.sb).map(m=>kSeason(m.ticker)))].sort(),season=seasons[seasons.length-1]||'',teamsOut={};
-  const team=m=>{let c=m.ticker.split('-').pop().toUpperCase();c=ALIAS[c]||c;return teamsOut[c]||(teamsOut[c]={make:null,sb:null,conf:null,seed:[null,null,null,null,null,null,null],name:m.yes_sub_title||c})};
-  for(const key of ['make','sb','afc','nfc'])for(const m of raw[key]){if(kSeason(m.ticker)!==season)continue;const t=team(m);
-    t[key==='afc'||key==='nfc'?'conf':key]=kPrice(m);if(key==='afc'||key==='nfc')t.cname=key.toUpperCase()}
-  for(const m of raw.seed){const ev=m.event_ticker||'',tag=ev.includes('-')?ev.split('-').pop():'';if(kSeason(m.ticker)!==season||tag.length<6)continue;
-    const k=parseInt(tag.slice(5))-1;if(k>=0&&k<7){const t=team(m);t.seed[k]=kPrice(m);t.cname=tag.slice(2,5)}}
-  return {updated:new Date().toISOString(),season,teams:teamsOut,via:'direct'}}
+// Live relay: a Google Apps Script web app that fetches Kalshi server side (Kalshi refuses calls from web pages).
+// Paste the web app's /exec URL here, or open the page once with ?relay=<url> to save it in this browser.
+const RELAY_URL='';
+const relayUrl=(()=>{const q=new URLSearchParams(location.search).get('relay');if(q!==null){if(q)localStorage.setItem('oddsRelay',q);else localStorage.removeItem('oddsRelay')}
+  return localStorage.getItem('oddsRelay')||RELAY_URL})();
+async function getJSON(u){const r=await fetch(u,{cache:'no-store'});const d=await r.json().catch(()=>({error:'not JSON (HTTP '+r.status+')'}));
+  if(!r.ok||d.error)throw new Error(d.error||('HTTP '+r.status));return d}
 async function getOdds(){
   let why='';
-  try{return await kalshiDirect()}catch(e){why=e.message||String(e)}
-  const r=await fetch('odds.json?t='+Date.now(),{cache:'no-store'});const d=await r.json().catch(()=>({error:'odds.json is not JSON (HTTP '+r.status+')'}));
-  if(!r.ok||d.error)throw new Error((d.error||('HTTP '+r.status))+(why?'; direct Kalshi: '+why:''));
-  d.via='file';d.why=why;return d}
+  if(relayUrl){try{const d=await getJSON(relayUrl);d.via='relay';return d}catch(e){why='live relay: '+(e.message||e)}}
+  try{const d=await getJSON('odds.json?t='+Date.now());d.via='file';d.why=why;return d}
+  catch(e){throw new Error((why?why+'; ':'')+'odds.json: '+e.message)}}
 async function loadLive(manual){
   $('live').textContent='Checking Kalshi for live odds…';
   try{const d=await getOdds();
     if(!d.teams||!Object.keys(d.teams).length)throw new Error('Kalshi returned no NFL markets');
     teams=fromLive(d);LIVE.at=new Date(d.updated);if(isNaN(LIVE.at))LIVE.at=new Date();$('odds').value=oddsText(teams);
     const t=LIVE.at.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}),age=Math.round((Date.now()-LIVE.at)/60e3);
-    const src=d.via==='direct'?`Live Kalshi odds (season ${d.season}), pulled straight from Kalshi at ${t}.`
-      :`Kalshi odds (season ${d.season}) as of ${t}${age>=2?`, ${age} min old`:''}. ${/localhost|127\.0\.0\.1/.test(location.host)?'Served by serve.py.':'GitHub refreshes this file about every 10 minutes; use Run workflow on the repo\'s Actions tab for a fresh pull.'}`;
+    const src=d.via==='relay'?`Live Kalshi odds (season ${d.season}), pulled from Kalshi at ${t}.`
+      :`Kalshi odds (season ${d.season}) as of ${t}${age>=2?`, ${age} min old`:''}. ${/localhost|127\.0\.0\.1/.test(location.host)?'Served by serve.py.':'GitHub refreshes this file about every 10 minutes; use Run workflow on the repo\'s Actions tab for a fresh pull.'}${d.why?' (Live relay failed: '+d.why.replace('live relay: ','')+'.)':''}`;
     $('live').textContent=`${src} ${teams.BUF&&teams.BUF.seed?'Seeds come from Kalshi seed markets.':'No seed markets found, so seeds are estimated from records.'} Rechecks every 5 minutes.`;
     if(!LIVE.timer)LIVE.timer=setInterval(()=>loadLive(),5*60e3);simulate()}
   catch(e){$('live').textContent=(location.protocol.startsWith('http')&&!/claude/.test(location.host)?'Live odds failed: '+e.message+'. ':'')+'Showing the Dec 8 snapshot.'}}

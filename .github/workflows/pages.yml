@@ -25,15 +25,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Check whether browsers can call Kalshi directly (CORS)
-        run: |
-          U="https://api.elections.kalshi.com/trade-api/v2/markets?series_ticker=KXSB&limit=1"
-          UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
-          echo "-- no Origin, curl UA";    curl -s -o /dev/null -w "%{http_code}\n" "$U"
-          echo "-- no Origin, browser UA"; curl -s -o /dev/null -w "%{http_code}\n" -A "$UA" "$U"
-          echo "-- with Origin, browser UA"
-          curl -s -D - -o /dev/null -A "$UA" -H "Origin: https://horsebot9000.github.io" "$U" | grep -i -E "^(HTTP|access-control)" || true
-
       - name: Pull Kalshi odds
         run: |
           mkdir -p _site
