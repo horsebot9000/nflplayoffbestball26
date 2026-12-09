@@ -278,7 +278,7 @@ function sortable(tbl,cols,rows,state,render){
   tbl.innerHTML='<thead><tr>'+cols.map((c,i)=>`<th data-i="${i}" class="${c.l?'l':''}"${state.i===i?` aria-sort="${state.d<0?'descending':'ascending'}"`:''}>${c.h}</th>`).join('')+'</tr></thead><tbody>'+
   rows.slice().sort((a,b)=>{const x=cols[state.i].v(a),y=cols[state.i].v(b);return (x>y?1:x<y?-1:0)*state.d}).map(render).join('')+'</tbody>';
   tbl.querySelector('thead').onclick=e=>{const th=e.target.closest('th');if(!th)return;const i=+th.dataset.i;state.d=state.i===i?-state.d:(cols[i].l?1:-1);state.i=i;sortable(tbl,cols,rows,state,render)}}
-const LS={i:9,d:-1},PS={i:1,d:1},VS={i:4,d:-1};
+const LS={i:9,d:-1},PS={i:9,d:-1},VS={i:4,d:-1};
 function ladder(){
   const rows=Object.keys(R).filter(c=>R[c].make>0.001).map(c=>({c,...R[c]}));
   const seedMode=r=>{let b=0;r.seed.forEach((v,i)=>{if(v>r.seed[b])b=i});return r.seed[b]>0?b+1:'-'};
@@ -296,10 +296,10 @@ function leverage(){
   sortable($('lev'),cols,rows,VS,r=>`<tr><td class="tm">${esc(r.c)}</td><td>${pct(r.ds,1)}</td><td>${pct(r.ss,1)}</td><td>${r.eg.toFixed(2)}</td><td class="${r.ds===0?'':r.ratio>=1.25?'up':r.ratio<=0.8?'dn':''}">${r.ds===0?'undrafted':r.ratio.toFixed(2)}</td></tr>`)}
 function players(){
   const q=$('q').value.trim().toLowerCase(),fp=$('fp').value,ft=$('ft').value;
-  const rows=adp.filter(p=>(!q||p[0].toLowerCase().includes(q))&&(!fp||p[1]===fp)&&(!ft||p[2]===ft)).map(p=>{const r=R[p[2]]||{wc:0,div:0,sb:0,eg:0,bye:0};const x=p[4]&&PD.byId[p[4]],pg=x?x.pr.pg:0,out=x&&(x.status==='CUT'||x.status==='RES');return {n:p[0],pos:p[1],t:p[2],adp:p[3],rd:Math.ceil(p[3]/6),...r,id:p[4],pg,pp:out?0:pg*(r.eg||0)}});
-  const cols=[{h:'Player',l:1,v:r=>r.n},{h:'ADP',v:r=>r.adp},{h:'Round',v:r=>r.rd},{h:'Pos',l:1,v:r=>r.pos},{h:'Team',l:1,v:r=>r.t},{h:'Wild Card',v:r=>r.wc},{h:'Divisional',v:r=>r.div},{h:'Super Bowl',v:r=>r.sb},{h:'Exp games',v:r=>r.eg},{h:'Proj/G',v:r=>r.pg},{h:'Proj playoff',v:r=>r.pp}];
-  sortable($('pl'),cols,rows,PS,r=>`<tr><td class="l">${r.id?`<button class="pn" data-id="${esc(r.id)}">${esc(r.n)}</button>`:`<b>${esc(r.n)}</b>`}${statusTag(r.id)}</td><td>${r.adp.toFixed(1)}</td><td>${r.rd}</td><td class="l"><span class="pos">${esc(r.pos)}</span></td><td class="l">${TEAMS[r.t]?`<button class="tn" data-t="${esc(r.t)}">${esc(r.t)}</button>`:esc(r.t)}</td><td style="${heat(r.wc)}">${pct(r.wc)}</td><td style="${heat(r.div)}">${pct(r.div)}</td><td style="${heat(r.sb)}">${pct(r.sb)}</td><td>${r.eg.toFixed(2)}</td><td>${PD.ready&&r.id?r.pg.toFixed(1):''}</td><td>${PD.ready&&r.id?r.pp.toFixed(1):''}</td></tr>`);
-  $('adpnote').textContent=`${adp.length} players with ADP. ${rows.length} shown. `+(PD.ready?`Teams, injury status and game logs from nflverse, through week ${PD.lastWeek}. Click a name for game logs and projections. Projections are an in-house estimate.`:PD.err?`Player data didn't load (${PD.err}), so teams come from the ADP file.`:'Loading player data…')}
+  const rows=adp.filter(p=>(!q||p[0].toLowerCase().includes(q))&&(!fp||p[1]===fp)&&(!ft||p[2]===ft)).map(p=>{const r=R[p[2]]||{wc:0,div:0,sb:0,eg:0,bye:0};const x=p[4]&&PD.byId[p[4]],pg=x?x.pr.pg:0,cl=x?x.pr.cl:0,out=x&&(x.status==='CUT'||x.status==='RES');const r0=r.conf||0;return {n:p[0],pos:p[1],t:p[2],adp:p[3],rd:Math.ceil(p[3]/6),...r,id:p[4],pg,cl,up:out?0:cl*((r.wc||0)+(r.div||0)+r0+2*(r.sb||0)),sbv:out?0:cl*(r.sb||0)}});
+  const cols=[{h:'Player',l:1,v:r=>r.n},{h:'ADP',v:r=>r.adp},{h:'Round',v:r=>r.rd},{h:'Pos',l:1,v:r=>r.pos},{h:'Team',l:1,v:r=>r.t},{h:'Wild Card',v:r=>r.wc},{h:'Super Bowl',v:r=>r.sb},{h:'Proj/G',v:r=>r.pg},{h:'Ceil/G',v:r=>r.cl},{h:'Upside',v:r=>r.up},{h:'SB value',v:r=>r.sbv}];
+  sortable($('pl'),cols,rows,PS,r=>`<tr><td class="l">${r.id?`<button class="pn" data-id="${esc(r.id)}">${esc(r.n)}</button>`:`<b>${esc(r.n)}</b>`}${statusTag(r.id)}</td><td>${r.adp.toFixed(1)}</td><td>${r.rd}</td><td class="l"><span class="pos">${esc(r.pos)}</span></td><td class="l">${TEAMS[r.t]?`<button class="tn" data-t="${esc(r.t)}">${esc(r.t)}</button>`:esc(r.t)}</td><td style="${heat(r.wc)}">${pct(r.wc)}</td><td style="${heat(r.sb)}">${pct(r.sb)}</td><td>${PD.ready&&r.id?r.pg.toFixed(1):''}</td><td>${PD.ready&&r.id?r.cl.toFixed(1):''}</td><td class="dk">${PD.ready&&r.id?r.up.toFixed(1):''}</td><td>${PD.ready&&r.id?r.sbv.toFixed(1):''}</td></tr>`);
+  $('adpnote').textContent=`${adp.length} players with ADP. ${rows.length} shown. `+(PD.ready?`Teams, injury status and game logs from nflverse, through week ${PD.lastWeek}. Ceil/G = 85th percentile game. Upside = Ceil/G × playoff games, Super Bowl counted double. SB value = Ceil/G × reach SB.`:PD.err?`Player data didn't load (${PD.err}), so teams come from the ADP file.`:'Loading player data…')}
 function teamSelect(){const ts=[...new Set(adp.map(p=>p[2]))].sort();$('ft').innerHTML='<option value="">All teams</option>'+ts.map(t=>`<option>${esc(t)}</option>`).join('')}
 function header(){}
 const LIVE={at:null,timer:null};
@@ -340,10 +340,10 @@ function nkey(n){return n.toLowerCase().replace(/[.'’]/g,'').replace(/-/g,' ')
 function dkPts(l){const S=SCORING;return l[5]*S.passYd+l[6]*S.passTd+l[7]*S.int+(l[5]>=300?S.pass300:0)+l[9]*S.rushYd+l[10]*S.rushTd+(l[9]>=100?S.rush100:0)
   +l[12]*S.rec+l[13]*S.recYd+l[14]*S.recTd+(l[13]>=100?S.rec100:0)+l[15]*S.fl+(l[16]||0)*S.two}
 function quant(a,q){if(!a.length)return 0;const s=a.slice().sort((x,y)=>x-y),i=(s.length-1)*q,lo=Math.floor(i);return s[lo]+(s[Math.ceil(i)]-s[lo])*(i-lo)}
-function projOf(p){ // In-house estimate: recency-weighted DK points per game (each older game counts 15% less), floor/ceiling = 20th/80th percentile
-  const g=p.logs.filter(l=>l[4]+l[8]+l[11]+l[12]>0).map(dkPts);if(!g.length)return {pg:0,fl:0,cl:0,gp:0};
+function projOf(p){ // In-house estimate: recency-weighted DK points per game (each older game counts 15% less), floor/ceiling = 20th/85th percentile
+  const g=p.logs.filter(l=>l[4]+l[8]+l[11]+l[12]>0).map(dkPts);if(!g.length)return {pg:0,fl:0,cl:0,gp:0,avg:0};
   let w=0,s=0;g.slice().reverse().forEach((x,i)=>{const k=Math.pow(.85,i);w+=k;s+=k*x});
-  return {pg:s/w,fl:quant(g,.2),cl:quant(g,.8),gp:g.length,avg:g.reduce((a,b)=>a+b,0)/g.length}}
+  return {pg:s/w,fl:quant(g,.2),cl:quant(g,.85),gp:g.length,avg:g.reduce((a,b)=>a+b,0)/g.length}}
 function matchPlayer(name,pos){const k=nkey(name);let c=(PD.idx[k]||[]);const byPos=c.filter(id=>PD.byId[id].pos===pos);if(byPos.length)c=byPos;
   if(c.length===1)return c[0];
   if(!c.length){const w=k.split(' '),ik=pos+'|'+w[0][0]+'|'+w.slice(1).join(' ');c=(PD.ini[ik]||[]);if(c.length===1)return c[0]}
@@ -357,7 +357,7 @@ async function loadPlayers(){
     PD.ready=true;applyPlayers();teamSelect();if(R)renderAll();if(SLOT)runSlots()}
   catch(e){PD.err=e.message;if(R)players()}}
 function statusTag(id){const x=id&&PD.byId[id];if(!x||!STATUS[x.status])return '';return `<span class="tag st">${STATUS[x.status]}</span>`}
-function openCard(id){const x=PD.byId[id];if(!x)return;const pr=x.pr,eg=(R&&R[x.team]?R[x.team].eg:0),out=x.status==='CUT'||x.status==='RES';
+function openCard(id){const x=PD.byId[id];if(!x)return;const pr=x.pr,eg=(R&&R[x.team]?R[x.team].eg:0),TR=R&&R[x.team],sbp=TR?TR.sb:null,up=TR?pr.cl*(TR.wc+TR.div+TR.conf+2*TR.sb):0,out=x.status==='CUT'||x.status==='RES';
   const f1=v=>v.toFixed(1),logs=x.logs.slice().reverse();
   const isQB=x.pos==='QB';
   const head=isQB?['Wk','Opp','DK','Cmp/Att','Pass yd','TD','INT','Car','Rush yd','TD']:['Wk','Opp','DK','Car','Rush yd','TD','Tgt','Rec','Rec yd','TD'];
@@ -366,11 +366,11 @@ function openCard(id){const x=PD.byId[id];if(!x)return;const pr=x.pr,eg=(R&&R[x.
   const line=isQB?`${tot(5)} pass yd, ${tot(6)} TD, ${tot(7)} INT, ${tot(9)} rush yd, ${tot(10)} rush TD`:`${tot(8)} car, ${tot(9)} rush yd, ${tot(10)} rush TD, ${tot(12)}/${tot(11)} rec/tgt, ${tot(13)} rec yd, ${tot(14)} rec TD`;
   $('cardbody').innerHTML=`<div class="chead">${x.hs?`<img src="${esc(x.hs)}" alt="" onerror="this.remove()" width="84" height="60" loading="lazy">`:''}<div><h2 style="margin:0">${esc(x.n)}</h2>
     <div class="sub"><span class="pos">${esc(x.pos)}</span> ${TEAMS[x.team]?`<button class="tn" data-t="${esc(x.team)}">${esc(x.team)}</button>`:esc(x.team)}${x.team==='FA'&&x.last_team?' (last on '+esc(x.last_team)+')':''}${statusTag(id)}</div></div></div>
-    <div class="facts cf"><span><b>${f1(pr.pg)}</b>proj DK pts/game</span><span><b>${f1(pr.fl)}–${f1(pr.cl)}</b>floor–ceiling</span><span><b>${out?'0.0':f1(pr.pg*eg)}</b>proj playoff pts</span><span><b>${eg.toFixed(2)}</b>exp playoff games</span></div>
+    <div class="facts cf"><span><b>${f1(pr.cl)}</b>ceiling/game</span><span><b>${f1(pr.pg)}</b>proj/game</span><span><b>${sbp===null?'–':pct(sbp)}</b>reach SB</span><span><b>${out?'0.0':f1(pr.cl)}</b>SB-week ceiling</span><span><b>${out?'0.0':f1(up)}</b>upside</span></div>
     
     <p class="sub" style="margin:.8em 0 .3em">${pr.gp} games, ${f1(pr.avg||0)} DK pts/game. ${line}.</p>
     <div class="scroll"><table><thead><tr>${head.map((h,i)=>`<th${i<2?' class="l"':''}>${h}</th>`).join('')}</tr></thead><tbody>${logs.map(l=>`<tr>${row(l).map((v,i)=>`<td${i<2?' class="l"':''}${i===2?' class="dk"':''}>${esc(String(v))}</td>`).join('')}</tr>`).join('')||'<tr><td class="l" colspan="10">No games this season.</td></tr>'}</tbody></table></div>
-    <p class="note">Projection is a simple in-house estimate, not a published projection: recency-weighted DK points per game (each older game counts 15% less), floor and ceiling are the 20th and 80th percentile games, and playoff points multiply by the team's expected games from the sim above.${out?' Listed as '+STATUS[x.status]+', so the playoff projection is 0.':''}</p>
+    <p class="note">Projection is a simple in-house estimate, not a published projection: recency-weighted DK points per game (each older game counts 15% less), ceiling is the 85th percentile game. Upside = ceiling × expected playoff games, with the Super Bowl counted double.${out?' Listed as '+STATUS[x.status]+', so the playoff projection is 0.':''}</p>
     <p class="note">Stats through week ${PD.lastWeek}, updated ${PD.updated.toLocaleDateString([],{month:'short',day:'numeric'})}. DK points use full PPR, 4-pt pass TDs, +3 for 300 pass yd and 100 rec yd${SCORING.rush100?' and 100 rush yd':''}.</p>`;
   if(!$('card').open)$('card').showModal();$('card').scrollTop=0}
 // ---- Draft slot study: which team stacks each DK seat can build (6 seats, 12-round snake) ----
