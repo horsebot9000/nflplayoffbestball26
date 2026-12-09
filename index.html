@@ -58,52 +58,62 @@ td.dk{font-weight:700}#cardx{float:right;position:sticky;top:0;z-index:2}
  th,td{padding:6px 6px}
 }
 details>summary{cursor:pointer;list-style:none}details>summary::-webkit-details-marker{display:none}details>summary h2::after{content:" +";color:var(--acc2)}details[open]>summary h2::after{content:" –"}
+.top{position:sticky;top:0;z-index:5;padding:0}.hd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 16px;padding:10px max(2vw,12px);max-width:none}
+.top h1{font-size:clamp(18px,2.4vw,28px);margin:0}.hctl{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.hctl button{min-height:34px;padding:4px 12px}
+.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;padding:0 max(2vw,12px)}.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:0 0 auto;background:none;color:var(--mute);border:0;border-bottom:3px solid transparent;border-radius:0;min-height:40px;padding:6px 14px;white-space:nowrap;font-weight:700;text-transform:uppercase;font-size:13px;letter-spacing:.03em}
+.tabs button.on{color:var(--ink);border-bottom-color:var(--acc2)}.tabs button:hover{color:var(--ink);filter:none}
+.tab{padding:12px max(2vw,12px) 0}.tab .wrap{max-width:1400px}.tab h3{margin:.2em 0 .4em}
+.fit{max-height:calc(100dvh - var(--hh,150px) - 58px);overflow:auto}.fit thead th{position:sticky;top:0;z-index:2}.fit thead th:first-child{z-index:3}
+.seg{display:flex;gap:6px;margin-bottom:10px}.seg button{flex:1 1 0;max-width:120px;background:var(--panel2);color:var(--ink);border:1px solid #4a4a4a;min-height:38px;padding:4px 16px}.seg button.on{background:var(--acc2);color:#000;border-color:var(--acc2)}
+.grid3{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px}.ph{font-size:14px;text-transform:uppercase;color:var(--mute);margin:0 0 6px!important}
+.fitin{max-height:calc(100dvh - var(--hh,150px) - 110px);overflow:auto}#sv-picks td{white-space:normal}.pk{font-size:13px}.pk b{color:var(--acc2)}
+.fit.f2{max-height:calc(100dvh - var(--hh,150px) - 140px)}.grid2 .fit{max-height:calc(100dvh - var(--hh,150px) - 120px)}#slotbest{max-height:calc(100dvh - var(--hh,150px) - 150px);overflow:auto}footer p{margin:0}
+@media(max-width:800px){.grid3{grid-template-columns:1fr}.fitin{max-height:none}.fit,.fit.f2{max-height:72dvh}.top{position:static}.hd{padding:8px 12px}.top h1{font-size:18px}.tab{padding-top:8px}}
 </style></head><body>
-<header class="band top"><div class="wrap">
+<header class="top"><div class="wrap hd">
 <h1>DraftKings Playoff Bestball Research Station</h1>
-<p class="note" id="live" style="color:inherit;opacity:.8;margin-top:14px"></p>
-<div class="ctl" style="margin:8px 0 0"><button id="refresh">Refresh live odds</button><a href="draft.html" style="align-self:center;font-weight:700">Draft Companion</a></div>
-<div class="prog"><i id="prog"></i></div>
-</div></header>
+<div class="hctl"><span class="note" id="live" style="color:inherit;opacity:.8;margin:0"></span><button id="refresh">Refresh odds</button><a href="draft.html" style="align-self:center;font-weight:700">Draft Companion</a></div>
+</div></div><div class="prog" style="margin:0"><i id="prog"></i></div>
+<nav class="tabs" id="tabs"><button data-tab="teams" class="on">Teams</button><button data-tab="matchups">Matchups</button><button data-tab="players">Players</button><button data-tab="slot">Draft Slots</button><button data-tab="stacks">Stack Rates</button><button data-tab="strategy">Strategy</button><button data-tab="data">Data</button></nav>
+</header>
 
-<section class="band"><div class="wrap">
-<h2>Team Projections</h2>
-<div class="panel scroll"><table id="ladder"></table></div>
-<div class="ctl" style="margin-top:12px"><button class="alt" id="copyodds">Copy odds for Stack Board</button><span class="note" id="copymsg" style="align-self:center;margin:0"></span></div>
-<textarea id="copyout" readonly hidden aria-label="Odds for Stack Board" style="min-height:140px"></textarea>
+<section class="tab" data-tab="teams"><div class="wrap">
+<div class="panel scroll fit"><table id="ladder"></table></div>
 </div></section>
 
-<section class="band" style="padding-top:0"><div class="wrap grid2">
-<div><h2>Super Bowl Matchups</h2><div class="panel" id="mu"></div>
+<section class="tab" data-tab="matchups" hidden><div class="wrap grid2">
+<div><h3>Super Bowl Matchups</h3><div class="panel fit" id="mu"></div>
 </div>
-<div><h2>Team Leverage</h2><div class="panel scroll"><table id="lev"></table></div>
+<div><h3>Team Leverage</h3><div class="panel scroll fit"><table id="lev"></table></div>
 <p class="note">Ratio = SB share ÷ draft share. Above 1 = underdrafted.</p></div>
 </div></section>
 
-<section class="band" style="padding-top:0"><div class="wrap">
-<h2>Player Projections</h2>
+<section class="tab" data-tab="players" hidden><div class="wrap">
 <div class="ctl"><input id="q" type="search" placeholder="Search player" aria-label="Search player">
 <select id="fp" aria-label="Position"><option value="">All positions</option><option>QB</option><option>RB</option><option>WR</option><option>TE</option></select>
 <select id="ft" aria-label="Team"><option value="">All teams</option></select></div>
-<div class="panel scroll"><table id="pl"></table></div>
-<button class="alt" id="plmore" style="margin-top:10px;width:100%">Show all players</button>
+<div class="panel scroll fit f2"><table id="pl" class="all"></table></div>
 <p class="note" id="adpnote"></p>
 </div></section>
 
-<section class="band" style="padding-top:0"><div class="wrap">
-<h2>Stack Rates by Draft Slot</h2>
+<section class="tab" data-tab="slot" hidden><div class="wrap">
+<div class="seg" id="slotpick"><button data-s="0" class="on">Slot 1</button><button data-s="1">Slot 2</button><button data-s="2">Slot 3</button><button data-s="3">Slot 4</button><button data-s="4">Slot 5</button><button data-s="5">Slot 6</button></div>
+<div class="grid3" id="slotview"><div class="panel" style="grid-row:span 2"><h3 class="ph">Picks</h3><div class="fitin"><table id="sv-picks"></table></div></div><div class="panel"><h3 class="ph">Stacks</h3><table id="sv-stacks"></table></div><div class="panel"><h3 class="ph">Pairing</h3><div id="sv-pair"></div></div></div>
+</div></section>
+
+<section class="tab" data-tab="stacks" hidden><div class="wrap">
 <div class="ctl"><select id="slotm" aria-label="Measure"><option value="core">Chance of QB + top skill player</option><option value="qb2">Chance of QB + 2 more</option><option value="s4">Chance of 4+ players</option><option value="n">Average players from team</option><option value="val">Stack value: QB + top player chance × reach SB</option><option value="reach">Picks reached past ADP</option></select><button class="alt" id="slotrun">Rerun draft sims</button></div>
 <div class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr))">
-<div class="panel scroll"><table id="slots"></table><div class="prog"><i id="slotprog"></i></div></div>
-<div><h3 style="margin-top:0">Top Stacks by Slot</h3><div class="panel" id="slotbest"></div><p class="note">Ranked by QB + top player rate × reach SB.</p></div>
+<div class="panel scroll fit f2"><table id="slots"></table><div class="prog"><i id="slotprog"></i></div></div>
+<div><h3 style="margin-top:0">Top Stacks by Slot</h3><div class="panel" id="slotbest"></div></div>
 </div>
-<p class="note" id="slotnote"></p>
+<p class="note" id="slotnote" hidden></p>
 
 </div></section>
 
-<section class="band" style="padding-top:0"><div class="wrap">
-<details><summary><h2 style="display:inline">Strategy Notes</h2></summary>
-<div class="panel" style="margin-top:12px">
+<section class="tab" data-tab="strategy" hidden><div class="wrap">
+<div class="panel fit">
 <h3>DK format to build around</h3>
 <ul class="s"><li>6-person draft, 12 rounds, starters QB, RB, 2 WR, TE, FLEX with 6 bench. Full PPR with +3 bonuses for 300 passing yards and 100 receiving yards (no rushing bonus assumed; confirm in the contest rules).</li>
 <li>Knockout, not cumulative: the top team in each pod of 6 advances each round, and Round 1 rosters carry through. Last year's Playoff Millionaire paid $1M to first from a $3M pool, with an 816-seat Super Bowl final.</li></ul>
@@ -117,14 +127,16 @@ details>summary{cursor:pointer;list-style:none}details>summary::-webkit-details-
 <ul class="s"><li>Teams that took players falling past ADP, and players whose price later rose, advanced more often. Drafting before the bracket is set lets you buy bubble teams cheaply, so use the ratio column above to find them.</li>
 <li>Rosters built from commonly drafted players reached the finals more often than ones forced to be unique. Leverage comes from which Super Bowl pairing you build for, not from odd players.</li>
 <li>Casual DK drafters break up stacks, so a full QB plus WR plus TE stack of a contender is more available on DK than on Underdog. Take what the room gives instead of forcing one pairing.</li></ul>
-</div></details></div></section>
+</div></div></section>
 
-<section class="band" style="padding-top:0"><div class="wrap grid2">
-<div><h2>ADP Upload</h2><div class="panel">
+<section class="tab" data-tab="data" hidden><div class="wrap grid2">
+<div><h3>ADP Upload</h3><div class="panel">
 <p style="margin-top:0" class="sub">DK rankings CSV (ID, Name, Position, ADP, Team).</p>
 <input type="file" id="file" accept=".csv,text/csv" aria-label="DK rankings CSV">
 <p class="note" id="filemsg">Using the ADP file uploaded on Dec 8, 2026.</p></div></div>
-<div><h2>Odds Input</h2><div class="panel">
+<div><h3>Odds Input</h3><div class="ctl" style="margin:0 0 10px"><button class="alt" id="copyodds">Copy odds for Stack Board</button><span class="note" id="copymsg" style="align-self:center;margin:0"></span></div>
+<textarea id="copyout" readonly hidden aria-label="Odds for Stack Board" style="min-height:140px"></textarea>
+<div class="panel">
 <p style="margin-top:0" class="sub">TEAM, W, L, T, make %, SB %</p>
 <textarea id="odds" spellcheck="false" aria-label="Team odds"></textarea>
 <div class="ctl" style="margin-top:10px"><button id="rerun">Rerun sim</button><button class="alt" id="reset">Restore Dec 8 odds</button></div>
@@ -221,7 +233,7 @@ function slotTable(){if(!SLOT)return;const {res,tms}=SLOT,m=$('slotm').value;
   const tops=[...Array(SEATS)].map((_,s)=>tms.map(t=>({t,v:res[t][s].core*R[t].sb,p:res[t][s].core})).sort((a,b)=>b.v-a.v).slice(0,3));
   $('slotbest').innerHTML=tops.map((a,s)=>`<div class="bar" style="grid-template-columns:4.5em minmax(0,1fr)"><span><b>Slot ${s+1}</b></span><span class="sub" style="font-size:14px">picks ${picksOf(s).join(', ')}<br>${a.map(x=>`<b style="color:var(--ink)">${esc(x.t)}</b> ${pct(x.p)}`).join(' · ')}</span></div>`).join('')}
 function runSlots(){if(!R||!adp.length)return;$('slotnote').textContent='Simulating drafts…';
-  slotStudy((res,tms)=>{SLOT={res,tms};slotTable();$('slotnote').textContent=`${SN} simulated drafts per team per slot (${(tms.length*SEATS*SN).toLocaleString()} total) from the current ADP.`})}
+  slotStudy((res,tms)=>{SLOT={res,tms};slotTable();slotView();$('slotnote').textContent=`${SN} simulated drafts per team per slot (${(tms.length*SEATS*SN).toLocaleString()} total) from the current ADP.`})}
 // ---- Team cards ----
 function shortName(n){const w=n.split(' ').filter(x=>!/^(Jr\.?|Sr\.?|II|III|IV|V)$/.test(x));return w.length>1?w[0][0]+'. '+w.slice(1).join(' '):n}
 function openTeam(c){if(!TEAMS[c])return;const r=R&&R[c],rec=(recordsFromSched()||{})[c]||teams[c],S=SEASON||buildSeason();
@@ -243,7 +255,33 @@ function openTeam(c){if(!TEAMS[c])return;const r=R&&R[c],rec=(recordsFromSched()
     <h3>Upcoming</h3><div class="scroll"><table><thead><tr><th class="l">Wk</th><th class="l">Date</th><th class="l">Opp</th><th>Win</th><th class="l">Odds</th></tr></thead><tbody>${up.join('')||'<tr><td class="l" colspan="5">Regular season complete.</td></tr>'}</tbody></table></div>
     <h3>Game log</h3><div class="scroll"><table><thead><tr><th class="l">Wk</th><th class="l">Opp</th><th class="l">Result</th><th class="l">Top DK scorers</th></tr></thead><tbody>${past.join('')}</tbody></table></div>`;
   if(!$('card').open)$('card').showModal();$('card').scrollTop=0}
-function renderAll(){ladder();matchups();leverage();players();header()}
+// ---- Tabs ----
+function setTab(t){document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+  document.querySelectorAll('section.tab').forEach(s=>s.hidden=s.dataset.tab!==t);if(location.hash!=='#'+t)history.replaceState(null,'','#'+t);sizeTop()}
+function sizeTop(){const h=document.querySelector('header.top');if(h)document.documentElement.style.setProperty('--hh',h.offsetHeight+'px')}
+// ---- Draft Slots: per-slot breakdown ----
+let SV=0;
+function plUpside(p){const r=R&&R[p[2]],x=p[4]&&PD.byId[p[4]];if(!r)return 0;const cl=x?x.pr.cl:Math.max(0,30-p[3]*.25);
+  if(x&&(x.status==='CUT'||x.status==='RES'))return 0;return cl*(r.wc+r.div+(r.conf||0)+2*r.sb)}
+function slotView(){if(!R)return;const s=SV,my=picksOf(s);
+  document.querySelectorAll('#slotpick button').forEach(b=>b.classList.toggle('on',+b.dataset.s===s));
+  const st=SLOT?SLOT.tms.map(t=>({t,...SLOT.res[t][s],v:SLOT.res[t][s].core*R[t].sb})).sort((a,b)=>b.v-a.v):[];
+  const prim=st.slice(0,2).map(x=>x.t);
+  $('sv-stacks').innerHTML=SLOT?`<thead><tr><th class="l">Team</th><th>QB + top</th><th>QB + 2</th><th>Reach SB</th></tr></thead><tbody>`+
+    st.slice(0,6).map(x=>`<tr><td class="l"><button class="tn" data-t="${x.t}">${x.t}</button></td><td style="${heat(x.core)}">${pct(x.core)}</td><td>${pct(x.qb2)}</td><td>${pct(R[x.t].sb)}</td></tr>`).join('')+'</tbody>':'<tbody><tr><td class="l sub">Simulating drafts…</td></tr></tbody>';
+  const pool=adp.slice().sort((a,b)=>a[3]-b[3]);
+  $('sv-picks').innerHTML='<thead><tr><th class="l">Rd</th><th class="l">Pick</th><th class="l">Targets</th></tr></thead><tbody>'+my.map((p,i)=>{
+      const nx=my[i+1]||p+6,c=pool.filter(x=>x[3]>=p-2&&x[3]<nx+1).map(x=>({x,u:plUpside(x)})).sort((a,b)=>b.u-a.u);
+      const st=c.filter(z=>prim.includes(z.x[2])).slice(0,2),rest=c.filter(z=>!st.includes(z)).slice(0,3-st.length);
+      const show=st.concat(rest).sort((a,b)=>b.u-a.u);
+      return `<tr><td class="l">${i+1}</td><td class="l">${p}</td><td class="l pk">${show.map(z=>{const x=z.x,id=x[4];const nm=id?`<button class="pn" data-id="${esc(id)}">${esc(shortName(x[0]))}</button>`:esc(shortName(x[0]));
+        return `${prim.includes(x[2])?'<b>':''}${nm} <span class="sub">${esc(x[1])} ${esc(x[2])}</span>${prim.includes(x[2])?'</b>':''}`}).join(' · ')||'<span class="sub">–</span>'}</td></tr>`}).join('')+'</tbody>';
+  if(!st.length){$('sv-pair').innerHTML='';return}
+  const p0=st[0].t,cf=CONF[p0],mu=Object.fromEntries(M),key=(a,b)=>CONF[a]==='AFC'?a+'-'+b:b+'-'+a;
+  const pairs=st.filter(x=>CONF[x.t]!==cf).map(x=>({...x,m:mu[key(p0,x.t)]||0})).sort((a,b)=>b.m*b.core-a.m*a.core).slice(0,3);
+  $('sv-pair').innerHTML=`<table><thead><tr><th class="l">Primary</th><th class="l">Pair</th><th>SB matchup</th><th>Pair QB + top</th></tr></thead><tbody>`+
+    pairs.map(x=>`<tr><td class="l"><button class="tn" data-t="${p0}">${p0}</button></td><td class="l"><button class="tn" data-t="${x.t}">${x.t}</button></td><td>${pct(x.m)}</td><td>${pct(x.core)}</td></tr>`).join('')+'</tbody></table>'}
+function renderAll(){ladder();matchups();leverage();players();header();slotView()}
 function oddsText(T){return Object.entries(T).map(([c,x])=>[c,x.w,x.l,x.t||0,+(x.make*100).toFixed(1),+(x.sb*100).toFixed(2)].join(',')).join('\n')}
 function simulate(){
   $('prog').style.width='5%';
@@ -269,10 +307,13 @@ for(const id of ['q','fp','ft'])$(id).addEventListener('input',players);
 $('refresh').onclick=()=>loadLive(true);
 document.addEventListener('click',e=>{const b=e.target.closest('.pn');if(b)return openCard(b.dataset.id);const t=e.target.closest('.tn');if(t)openTeam(t.dataset.t)});
 $('cardx').onclick=()=>$('card').close();$('card').addEventListener('click',e=>{if(e.target===$('card'))$('card').close()});
-$('plmore').onclick=()=>{const t=$('pl').classList.toggle('all');$('plmore').textContent=t?'Show fewer':'Show all players'};
-$('slotm').onchange=slotTable;$('slotrun').onclick=runSlots;
-teamSelect();loadPlayers();loadSchedule().then(()=>{simulate();loadLive()});
+$('slotm').onchange=slotTable;
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.tab)};
+$('slotpick').onclick=e=>{const b=e.target.closest('button');if(b){SV=+b.dataset.s;slotView()}};
+addEventListener('resize',sizeTop);{const h=location.hash.slice(1);if(document.querySelector(`section.tab[data-tab="${h}"]`))setTab(h);else sizeTop()}$('slotrun').onclick=runSlots;
+async function loadSchedLocal(){try{SCHED=await getData('schedule.json');const rec=recordsFromSched();for(const c in teams)if(rec[c])Object.assign(teams[c],rec[c]);$('odds').value=oddsText(teams)}catch(e){console.warn('schedule',e)}}
+teamSelect();loadPlayers();loadSchedLocal().then(()=>{simulate();loadLive()});
 }
 </script>
-<footer class="band" style="padding-top:0"><div class="wrap"><p class="note">Independent fan-made research tool. Not affiliated with or endorsed by DraftKings.</p></div></footer>
+<footer style="padding:8px max(2vw,12px)"><div class="wrap"><p class="note">Independent fan-made research tool. Not affiliated with or endorsed by DraftKings.</p></div></footer>
 </body></html>

@@ -82,7 +82,7 @@ jobs:
       - name: Check the live site serves the data files
         run: |
           sleep 30
-          curl -sf "https://horsebot9000.github.io/nflplayoffbestball26/core.js?t=$(date +%s)" | grep -c "getData(" || echo "MISSING core.js"
+          curl -sf "https://horsebot9000.github.io/nflplayoffbestball26/core.js?t=$(date +%s)" | grep -c "setTab(" || echo "MISSING core.js"
           curl -sf "https://horsebot9000.github.io/nflplayoffbestball26/draft.html?t=$(date +%s)" | grep -c "Draft Companion" || echo "MISSING draft.html"
           for f in odds.json players.json schedule.json data/players.json; do
             curl -sf "https://horsebot9000.github.io/nflplayoffbestball26/$f?t=$(date +%s)" | head -c 120 || echo "MISSING $f"; echo
