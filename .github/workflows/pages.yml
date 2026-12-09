@@ -33,10 +33,6 @@ jobs:
           python3 serve.py --once > _site/odds.json
           python3 -c "import json;d=json.load(open('_site/odds.json'));print(d['updated'],d['season'],d['counts'],len(d['teams']),'teams')"
 
-      - name: List Kalshi NFL series (temporary)
-        continue-on-error: true
-        run: python3 scripts/probe_kalshi.py
-
       - name: Pull nflverse schedule and results
         continue-on-error: true
         run: |

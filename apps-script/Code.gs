@@ -5,7 +5,7 @@
  * Deploy: Deploy > New deployment > Web app, Execute as: Me, Who has access: Anyone.
  */
 const KALSHI = 'https://api.elections.kalshi.com/trade-api/v2';
-const SERIES = {make: 'KXNFLPLAYOFF', sb: 'KXSB', afc: 'KXNFLAFCCHAMP', nfc: 'KXNFLNFCCHAMP', seed: 'KXNFLSEED'};
+const SERIES = {make: 'KXNFLPLAYOFF', sb: 'KXSB', afc: 'KXNFLAFCCHAMP', nfc: 'KXNFLNFCCHAMP', seed: 'KXNFLSEED', rq: 'KXNFLROUNDQUAL'};
 const ALIAS = {JAX: 'JAC', LA: 'LAR', WSH: 'WAS', LVR: 'LV'};
 const CACHE_S = 20; // shields Kalshi and your Apps Script quota if the page is refreshed a lot
 
@@ -74,6 +74,12 @@ function build() {
       if (key === 'afc' || key === 'nfc') { t.conf = price(m); t.cname = key.toUpperCase(); }
       else t[key] = price(m);
     }
+  }
+  for (const m of raw.rq) { // KXNFLROUNDQUAL-27DIV-SF / -27CONF-SF: reach divisional / conference title game
+    const tag = (m.event_ticker || '').split('-')[1] || '';
+    if (seasonOf(m.ticker) !== season || !tag) continue;
+    const key = /DIV$/.test(tag) ? 'div' : /CONF$/.test(tag) ? 'cg' : null;
+    if (key) team(m)[key] = price(m);
   }
   for (const m of raw.seed) {
     const ev = m.event_ticker || '';

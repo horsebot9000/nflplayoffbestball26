@@ -260,6 +260,7 @@ function run(teams,{iters=14,calN=3000,N=20000,onProgress}={}){
       else{const sm=clampP(acc[c].make/calN);t.a+=Math.max(-2,Math.min(2,0.9*(logit(clampP(t.make))-logit(sm))))}
       const tgt=Math.max(.0015,t.sb/sbTot),sw=Math.max(.5,acc[c].win)/calN;let e=Math.log(tgt/sw);
       if(t.conf>0&&confTot[CONFOF[c]]>0.5){const tc=Math.max(.002,t.conf/confTot[CONFOF[c]]),sc=Math.max(.5,acc[c].sb)/calN;e=0.5*e+0.5*Math.log(tc/sc)}
+      {const pr=[e];if(t.cg>0.005)pr.push(Math.log(Math.max(.002,t.cg)/(Math.max(.5,acc[c].conf)/calN)));if(t.div>0.005)pr.push(0.5*Math.log(Math.max(.002,t.div)/(Math.max(.5,acc[c].div)/calN)));e=pr.reduce((x,y)=>x+y,0)/pr.length}
       t.r=Math.max(-9,Math.min(9,t.r+2.2*e))}
     onProgress&&onProgress((it+1)/(iters+1))}
   const acc=blank(T),mu={};
@@ -305,7 +306,7 @@ function teamSelect(){const ts=[...new Set(adp.map(p=>p[2]))].sort();$('ft').inn
 function header(){}
 const LIVE={at:null,timer:null};
 function fromLive(d){KGAMES=d.games||[];SEEDOU=d.seedou||[];const rec=recordsFromSched()||{};const src=d.teams||{},sum={AFC:[0,0,0,0,0,0,0],NFC:[0,0,0,0,0,0,0]},T={};
-  for(const c in CONF){const x=src[c]||{};const sd=[0,1,2,3,4,5,6].map(k=>Math.max(0,+((x.seed||[])[k])||0));sd.forEach((v,k)=>sum[CONF[c]][k]+=v);T[c]={...TEAMS[c],...(rec[c]||{}),sb:+x.sb||0,conf:+x.conf||0,make:+x.make||0,seed:sd}}
+  for(const c in CONF){const x=src[c]||{};const sd=[0,1,2,3,4,5,6].map(k=>Math.max(0,+((x.seed||[])[k])||0));sd.forEach((v,k)=>sum[CONF[c]][k]+=v);T[c]={...TEAMS[c],...(rec[c]||{}),div:+x.div||0,cg:+x.cg||0,sb:+x.sb||0,conf:+x.conf||0,make:+x.make||0,seed:sd}}
   const haveSeeds=Object.values(sum).every(a=>a.every(v=>v>0.3));
   if(haveSeeds){for(let it=0;it<30;it++){const col={AFC:[0,0,0,0,0,0,0],NFC:[0,0,0,0,0,0,0]};for(const c in T)T[c].seed.forEach((v,k)=>col[CONF[c]][k]+=v);
     for(const c in T){const t=T[c];t.seed=t.seed.map((v,k)=>col[CONF[c]][k]>0?v/col[CONF[c]][k]:0);const rs=t.seed.reduce((a,b)=>a+b,0);if(t.make>0&&rs>0&&it<29)t.seed=t.seed.map(v=>v*Math.min(1,t.make)/rs)}}}
@@ -320,7 +321,9 @@ async function getJSON(u){const r=await fetch(u,{cache:'no-store'});const d=awai
   if(!r.ok||d.error)throw new Error(d.error||('HTTP '+r.status));return d}
 async function getOdds(){
   let why='';
-  if(relayUrl){try{const d=await getJSON(relayUrl);d.via='relay';return d}catch(e){why='live relay: '+(e.message||e)}}
+  if(relayUrl){try{const d=await getJSON(relayUrl);d.via='relay';
+    try{const f=await getJSON('odds.json?t='+Date.now());for(const c in f.teams||{}){const x=d.teams[c]=d.teams[c]||{};for(const k of ['div','cg'])if(x[k]===undefined)x[k]=f.teams[c][k]}if(!d.games)d.games=f.games;if(!d.seedou)d.seedou=f.seedou}catch(e){}
+    return d}catch(e){why='live relay: '+(e.message||e)}}
   try{const d=await getJSON('odds.json?t='+Date.now());d.via='file';d.why=why;return d}
   catch(e){throw new Error((why?why+'; ':'')+'odds.json: '+e.message)}}
 async function loadLive(manual){
@@ -427,6 +430,7 @@ function openTeam(c){if(!TEAMS[c])return;const r=R&&R[c],rec=(recordsFromSched()
   $('cardbody').innerHTML=`<h2 style="margin:0">${esc(TEAMS[c].n)} <span class="sub">${esc(c)}</span></h2>
     <div class="sub">${esc(div)} · ${rec.w}-${rec.l}${rec.t?'-'+rec.t:''}</div>
     ${r?`<div class="facts cf"><span><b>${f1(r.wins||0)}</b>proj wins</span><span><b>${pct(r.make)}</b>make playoffs</span><span><b>${pct(r.bye)}</b>#1 seed</span><span><b>${pct(r.sb)}</b>reach SB</span><span><b>${r.eg.toFixed(2)}</b>exp playoff games</span></div>`:''}
+    ${teams[c]&&(teams[c].div||teams[c].cg)?`<p class="sub" style="margin:.6em 0 0">Kalshi: divisional round ${pct(teams[c].div||0)}, conf title game ${pct(teams[c].cg||0)}, Super Bowl ${pct(teams[c].conf||0)} · Sim: ${pct(r.div)}, ${pct(r.conf)}, ${pct(r.sb)}</p>`:''}
     <h3>Division</h3><div class="scroll"><table><tbody>${mates.map(m=>`<tr><td class="l"><button class="tn" data-t="${m.code}">${m.code}</button></td><td>${m.w}-${m.l}${m.t?'-'+m.t:''}</td><td>${R&&R[m.code]?f1(R[m.code].wins)+' proj W':''}</td><td>${R&&R[m.code]?pct(R[m.code].make)+' make':''}</td></tr>`).join('')}</tbody></table></div>
     <h3>Upcoming</h3><div class="scroll"><table><thead><tr><th class="l">Wk</th><th class="l">Date</th><th class="l">Opp</th><th>Win</th><th class="l">Odds</th></tr></thead><tbody>${up.join('')||'<tr><td class="l" colspan="5">Regular season complete.</td></tr>'}</tbody></table></div>
     <h3>Game log</h3><div class="scroll"><table><thead><tr><th class="l">Wk</th><th class="l">Opp</th><th class="l">Result</th><th class="l">Top DK scorers</th></tr></thead><tbody>${past.join('')}</tbody></table></div>`;

@@ -16,7 +16,7 @@ API = os.environ.get("KALSHI_API", "https://api.elections.kalshi.com/trade-api/v
 PORT = int(os.environ.get("PORT", "8765"))
 CACHE_S = 60
 SERIES = {"make": "KXNFLPLAYOFF", "sb": "KXSB", "afc": "KXNFLAFCCHAMP",
-          "nfc": "KXNFLNFCCHAMP", "seed": "KXNFLSEED"}
+          "nfc": "KXNFLNFCCHAMP", "seed": "KXNFLSEED", "rq": "KXNFLROUNDQUAL"}
 ALIAS = {"JAX": "JAC", "LA": "LAR", "WSH": "WAS", "LVR": "LV"}
 _cache = {"t": 0, "body": None}
 
@@ -90,6 +90,13 @@ def build():
             t["conf" if key in ("afc", "nfc") else key] = price(m)
             if key in ("afc", "nfc"):
                 t["cname"] = key.upper()
+    for m in raw["rq"]:                      # KXNFLROUNDQUAL-27DIV-SF / -27CONF-SF: reach divisional / conference title game
+        tag = (m.get("event_ticker", "").split("-") + [""])[1]
+        if season_of(m["ticker"]) != season or not tag:
+            continue
+        key = "div" if tag.endswith("DIV") else "cg" if tag.endswith("CONF") else None
+        if key:
+            team(m)[key] = price(m)
     for m in raw["seed"]:
         ev = m.get("event_ticker", "")           # e.g. KXNFLSEED-27AFC1
         tag = ev.split("-")[-1] if "-" in ev else ""
