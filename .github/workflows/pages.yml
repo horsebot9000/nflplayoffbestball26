@@ -60,7 +60,7 @@ jobs:
             echo "waiting on pages-build-deployment ($n running)"; sleep 10
           done
 
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v4
         with:
           path: _site
 
