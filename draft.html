@@ -15,7 +15,17 @@ a{color:var(--acc2)}
 .top{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;background:#000;padding:10px 12px;border-bottom:3px solid var(--acc2);position:sticky;top:0;z-index:5}
 .top .live{color:var(--mute);font-size:12px;flex:1 1 auto}
 .main{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:12px;max-width:1500px;margin:0 auto}
-@media(min-width:900px){.main{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}}
+.gridcol .panel{padding:8px}
+@media(min-width:900px){.main{grid-template-columns:minmax(380px,520px) minmax(0,1fr)}.gridcol{grid-row:1/3;position:sticky;top:56px;align-self:start;max-height:calc(100vh - 68px);overflow:auto}}
+@media(min-width:1300px){.main{grid-template-columns:minmax(420px,540px) minmax(0,1.2fr) minmax(320px,.9fr);max-width:none}.gridcol{grid-row:auto}}
+@media(max-width:899px){.gridcol{max-height:45vh;overflow:auto}}
+.dg{display:grid;gap:2px;font-size:11px;line-height:1.2}
+.dg .h{color:var(--mute);font-weight:700;text-align:center;padding:2px 0;position:sticky;top:0;background:var(--panel);z-index:1}.dg .h.me{color:var(--acc2)}
+.dg .rd{color:var(--mute);font-weight:700;display:flex;align-items:center;justify-content:center}
+.dg .c{min-height:40px;border-radius:3px;background:var(--panel2);padding:3px 4px;border-left:3px solid transparent;overflow:hidden;cursor:default;text-align:left;color:var(--ink);font-size:11px;font-weight:400;border-top:0;border-right:0;border-bottom:0;display:block;width:100%}
+.dg .c b{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dg .c span{color:var(--mute)}
+.dg .c.f{cursor:pointer}.dg .c.mine{background:#1d2a19}.dg .c.now{outline:2px solid var(--acc2)}.dg .c.fix{outline:2px solid var(--acc)}
+.dg .QB{border-left-color:#e05d8a}.dg .RB{border-left-color:#3fb6a8}.dg .WR{border-left-color:#5b9bf0}.dg .TE{border-left-color:#f0a23b}
 .panel{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:12px}
 .col{display:grid;gap:12px;align-content:start}
 input,select,textarea,button{font:inherit;color:var(--ink);background:var(--panel2);border:1px solid var(--rule);border-radius:4px;min-height:38px;padding:6px 10px}
@@ -32,11 +42,19 @@ button:disabled{opacity:.45;cursor:default}
 .chips{display:flex;gap:4px;flex-wrap:wrap}.chips button{min-height:32px;padding:4px 10px;background:var(--panel2);color:var(--ink);border:1px solid #4a4a4a;font-weight:500}
 .chips button[aria-pressed=true]{background:var(--acc2);color:#000;border-color:var(--acc2);font-weight:700}
 .list{margin-top:8px;border-top:1px solid var(--rule)}
-.row{display:grid;grid-template-columns:2.6em minmax(0,1fr) auto;gap:2px 10px;width:100%;text-align:left;background:none;color:var(--ink);border:0;border-bottom:1px solid var(--rule);border-radius:0;padding:7px 4px;font-weight:400;min-height:0}
-.row:hover{background:var(--panel2);filter:none}
-.row .n{font-weight:700}.row .rk{color:var(--mute);font-variant-numeric:tabular-nums;font-size:12px;padding-top:2px}
-.row .r{text-align:right;font-variant-numeric:tabular-nums}.row .r b{font-size:15px}
+.row{display:grid;grid-template-columns:2em minmax(0,1fr) auto auto;gap:2px 10px;align-items:center;border-bottom:1px solid var(--rule);padding:7px 4px}
+.row:hover{background:var(--panel2)}
+.row .dft{grid-row:1/3;grid-column:4;min-height:40px;padding:4px 14px}
+button.pn{background:none;color:var(--ink);border:0;padding:0;min-height:0;font-weight:700;font-size:inherit;text-decoration:underline;text-decoration-color:#555;text-underline-offset:3px;cursor:pointer}button.pn:hover{color:var(--acc2)}
+.tag.st{color:var(--acc);border-color:currentColor}.tag.inj{font-weight:700}.tag.iQ{color:#f5c542;border-color:currentColor}.tag.iD,.tag.iO,.tag.iIR,.tag.iPUP,.tag.iSUS{color:#ff5a4f;border-color:currentColor}
+.injbox{margin-top:12px;padding:8px 10px;border-left:3px solid var(--acc);background:var(--panel2)}.injbox p{margin:.3em 0}.injbox .iQ{color:#f5c542}.injbox .iD,.injbox .iO,.injbox .iIR{color:#ff5a4f}
+dialog#card{max-width:min(760px,96vw);width:100%;border:1px solid var(--rule);border-radius:8px;background:var(--panel);color:var(--ink);padding:16px}dialog#card::backdrop{background:rgb(0 0 0/.55)}
+#cardx{float:right;position:sticky;top:0;z-index:2}.chead{display:flex;gap:14px;align-items:center}.chead img{border-radius:4px;object-fit:cover;background:var(--rule)}
+.cf{margin-top:14px}.cf b{color:var(--acc2)}.scroll{overflow-x:auto}td.dk{font-weight:700}.l{text-align:left!important}
+#card .facts{display:flex;flex-wrap:wrap;gap:6px 18px}#card .facts b{font-family:"Roboto Condensed";font-size:22px;display:block;line-height:1}
 .row .tg{grid-column:2/4}
+.row .rk{color:var(--mute);font-variant-numeric:tabular-nums;font-size:12px;padding-top:2px}
+.row .r{text-align:right;font-variant-numeric:tabular-nums}.row .r b{font-size:15px}
 .pos{font-size:11px;font-weight:700;padding:0 5px;border-radius:3px;background:var(--panel2);color:var(--acc2);border:1px solid var(--rule);margin-right:4px}
 .tag{display:inline-block;font-size:11px;padding:0 5px;border-radius:3px;border:1px solid var(--rule);color:var(--mute);margin:2px 4px 0 0}
 .tag.g{color:var(--acc2);border-color:#2f6b22}.tag.b{color:var(--acc);border-color:#7a3a16}
@@ -72,6 +90,7 @@ footer{padding:12px;color:var(--mute);font-size:12px;text-align:center}
 </header>
 
 <div class="main">
+<aside class="gridcol"><div class="panel"><div class="dg" id="grid"></div></div></aside>
 <div class="col">
   <div class="clock" id="clock"></div>
   <div class="panel">
@@ -92,8 +111,9 @@ footer{padding:12px;color:var(--mute);font-size:12px;text-align:center}
 
 <div class="col">
   <div class="panel" id="mine"></div>
+  <div class="panel" id="stk"></div>
   <div class="panel" id="pod"></div>
-  <div class="panel"><h2>Draft Log</h2><div class="log" id="log"></div><p class="note">Click a pick to fix it, then click the right player.</p></div>
+  <div class="panel"><h2>Draft Log</h2><div class="log" id="log"></div><p class="note">Click a pick here or on the grid to fix it, then hit Draft on the right player.</p></div>
   <details class="panel" id="setupbox"><summary><h2>Setup</h2></summary>
     <div class="grid3" style="margin-top:10px">
       <label>Teams<input id="nT" type="number" min="2" max="12"></label>
@@ -111,6 +131,7 @@ footer{padding:12px;color:var(--mute);font-size:12px;text-align:center}
   <details class="panel"><summary><h2>Portfolio</h2></summary><div id="port" style="margin-top:10px"></div></details>
 </div>
 </div>
+<dialog id="card" aria-label="Player card"><button class="alt" id="cardx" aria-label="Close">Close</button><div id="cardbody"></div></dialog>
 <footer>Independent fan-made tool. Not affiliated with or endorsed by DraftKings. It does not connect to DraftKings in any way.</footer>
 
 <script src="core.js"></script>
@@ -133,7 +154,7 @@ function phi(x){const t=1/(1+.3275911*Math.abs(x)/Math.SQRT2),y=1-(((((1.0614054
 // ---- players: ADP list (built-in or uploaded DK CSV) matched to nflverse for current team, status and ceiling ----
 function setPlayers(){
   const src=S.adp||ADP;P=src.map(a=>({id:a[1]+'|'+a[0],name:a[0],pos:a[1],team:ALIAS[a[2]]||a[2],e:a[3],cl:0,pg:0,out:false,nid:null}));
-  if(PD.ready)for(const p of P){const id=matchPlayer(p.name,p.pos);if(!id)continue;const x=PD.byId[id];p.nid=id;if(x.team)p.team=ALIAS[x.team]||x.team;p.cl=x.pr.cl;p.pg=x.pr.pg;p.out=x.status==='CUT'||x.status==='RES'}
+  if(PD.ready)for(const p of P){const id=matchPlayer(p.name,p.pos);if(!id)continue;const x=PD.byId[id];p.nid=id;if(x.team)p.team=ALIAS[x.team]||x.team;p.cl=x.pr.cl;p.pg=x.pr.pg;p.out=isOut(x)}
   byId=new Map(P.map(p=>[p.id,p]));
   const ref={};for(const pos of ['QB','RB','WR','TE']){const c=P.filter(p=>p.pos===pos&&p.cl>0).sort((a,b)=>a.e-b.e).slice(0,12).map(p=>p.cl);ref[pos]=c.length?c.reduce((a,b)=>a+b,0)/c.length:0}
   for(const p of P)p.cf=p.cl>0&&ref[p.pos]>0?Math.max(.8,Math.min(1.25,Math.pow(p.cl/ref[p.pos],S.ceilW))):1}
@@ -162,7 +183,7 @@ function score(p,c){
   const tags=[];const td=TD[p.team]||{E:0,r:[0,0,0,0],bye:0,sb:0};const rel=Math.min(td.E/Ebar,1.5);
   const V=100*Math.exp(-(p.e-1)/30);const mult=Math.max(.15,Math.min(1.6,Math.pow(Math.max(td.E,1e-4)/Ebar,S.alpha)));
   const vs=Math.max(.2,Math.sqrt(V/100));let s=V*mult*p.cf;
-  if(p.out){s*=.05;tags.push(['b','out'])}
+  if(p.out){s*=.05;tags.push(['b','out for season'])}
   if(mult<.6)tags.push(['b','long shot team']);if(p.cf>=1.1)tags.push(['g','high ceiling']);
   const n=c.my[p.team]||0;
   if(n>0){const b=n<S.stackCap?S.stackW*rel*vs*(1+.25*(n-1)):-S.stackW*.5*(n-S.stackCap+1);s+=b;tags.push([b>0?'g':'b',`${n} ${p.team} owned`])}
@@ -196,19 +217,21 @@ function renderBoard(c){
   const mx=Math.max(1,...rows.slice(0,40).map(r=>r.s));
   $('board').innerHTML=rows.slice(0,show).map((r,i)=>{const p=r.p,td=TD[p.team];
     const bp=r.bp===null?'':`<span class="back ${r.bp<.35?'lo':r.bp>.75?'hi':''}">back ${Math.round(r.bp*100)}%</span>`;
-    return `<button class="row" data-id="${esc(p.id)}"><span class="rk">${i+1}</span><span><span class="pos">${esc(p.pos)}</span><span class="n">${esc(p.name)}</span> <span class="sub">${esc(p.team)}</span></span>
+    const nm=p.nid?`<button class="pn" data-card="${esc(p.nid)}">${esc(p.name)}</button>`:`<b>${esc(p.name)}</b>`;
+    return `<div class="row"><span class="rk">${i+1}</span><span><span class="pos">${esc(p.pos)}</span>${nm} <span class="sub">${esc(p.team)}</span>${playerTags(p.nid&&PD.byId[p.nid])}</span>
     <span class="r"><b>${Math.round(r.s/mx*100)}</b> <span class="sub">ADP ${p.e.toFixed(1)}</span></span>
-    <span class="tg"><span class="sub">SB ${td?pct(td.sb):'–'} · Up ${r.up?r.up.toFixed(1):'–'}</span> ${bp} ${r.tags.map(t=>`<span class="tag ${t[0]}">${esc(t[1])}</span>`).join('')}</span></button>`}).join('')||'<p class="note">No players match.</p>';
+    <button class="dft" data-id="${esc(p.id)}" title="${S.fix!=null?'Replace pick '+ord(S.fix):c.done?'':c.onMe?'Your pick':'Log for Seat '+(own(c.cur)+1)}"${c.done&&S.fix==null?' disabled':''}>${S.fix!=null?'Swap in':'Draft'}</button>
+    <span class="tg"><span class="sub">SB ${td?pct(td.sb):'–'} · Up ${r.up?r.up.toFixed(1):'–'}</span> ${bp} ${r.tags.map(t=>`<span class="tag ${t[0]}">${esc(t[1])}</span>`).join('')}</span></div>`}).join('')||'<p class="note">No players match.</p>';
   $('more').hidden=rows.length<=show;
   $('posf').innerHTML=['ALL','QB','RB','WR','TE'].map(x=>`<button data-pos="${x}" aria-pressed="${S.pos===x}">${x==='ALL'?'All':x}</button>`).join('');
   $('sortf').innerHTML=[['auto','Auto'],['best','Best'],['adp','ADP'],['up','Upside']].map(([k,l])=>`<button data-sort="${k}" aria-pressed="${S.sort===k}" title="${k==='auto'?'ADP while others pick, Best when you are up':''}">${l}</button>`).join('');
-  $('fixbar').innerHTML=S.fix!=null&&S.picks[S.fix]?`<div class="fixbar">Fixing pick ${ord(S.fix)} (${esc(byId.get(S.picks[S.fix])?.name||'?')}). Click the right player. <button class="alt" id="fixx" style="min-height:28px;padding:2px 8px">Cancel</button></div>`:''}
+  $('fixbar').innerHTML=S.fix!=null&&S.picks[S.fix]?`<div class="fixbar">Fixing pick ${ord(S.fix)} (${esc(byId.get(S.picks[S.fix])?.name||'?')}). Hit Draft on the right player. <button class="alt" id="fixx" style="min-height:28px;padding:2px 8px">Cancel</button></div>`:''}
 function renderMine(c){
   const ex=[0,1,2,3].map(i=>c.mine.reduce((a,p)=>a+(TD[p.team]?TD[p.team].r[i]:0),0));
   const pairs=sbPairs(c),p5=pairs.filter(x=>x.k>=5).reduce((a,x)=>a+x.pr,0),p3=pairs.filter(x=>x.k>=3).reduce((a,x)=>a+x.pr,0);
   const tms=Object.keys(c.my).sort((a,b)=>c.my[b]-c.my[a]||(TD[b]?.E||0)-(TD[a]?.E||0));
   const qbs=c.pc.QB,wcActive=c.mine.filter(p=>TD[p.team]&&TD[p.team].bye<.5).length;
-  const byPos=['QB','RB','WR','TE'].map(pos=>`<span class="p">${pos} ${c.pc[pos]||0}</span><span>${c.mine.filter(p=>p.pos===pos).map(p=>`${esc(p.name)} <span class="sub">${esc(p.team)}</span>`).join(', ')||'<span class="sub">–</span>'}</span>`).join('');
+  const byPos=['QB','RB','WR','TE'].map(pos=>`<span class="p">${pos} ${c.pc[pos]||0}</span><span>${c.mine.filter(p=>p.pos===pos).map(p=>`${p.nid?`<button class="pn" data-card="${esc(p.nid)}">${esc(p.name)}</button>`:esc(p.name)} <span class="sub">${esc(p.team)}</span>${playerTags(p.nid&&PD.byId[p.nid])}`).join(', ')||'<span class="sub">–</span>'}</span>`).join('');
   const top=pairs.slice().sort((a,b)=>b.pr-a.pr).slice(0,5);
   $('mine').innerHTML=`<h2>Your Team</h2><div class="slots">${byPos}</div>
    <p class="note" style="color:var(--ink)">${tms.length?tms.map(t=>`<b>${esc(t)}</b> ${c.my[t]}`).join(' · '):'No picks yet'}</p>
@@ -236,16 +259,55 @@ function renderSetup(){
   $('nT').value=S.T;$('nR').value=S.R;
   $('tune').innerHTML=TUNE.map(([k,l])=>`<label>${l}<input type="number" step="any" data-k="${k}" value="${S[k]}"></label>`).join('');
   $('adpmsg').textContent=S.adp?`Using ${S.adpName||'uploaded file'}: ${S.adp.length} players.`:`Using built-in ADP: ${ADP.length} players.`}
-function render(){derive();const c=ctx();renderClock(c);renderBoard(c);renderMine(c);renderPod(c);renderLog()}
+// ---- next stack scan: which teams you can still stack from your upcoming picks ----
+// Each team's available players get a random "taken at" pick from ADP (same spread as the back % column);
+// at each of your next picks you take that team's best player still there. Repeated 400 times.
+const REACH=12; // never plan to take a player more than 2 rounds ahead of his ADP
+function stackScan(c){
+  const fut=[];for(let i=c.cur;i<c.N&&fut.length<6;i++)if(isMine(i))fut.push(i);if(!fut.length)return null;
+  const confs={AFC:0,NFC:0};for(const t in c.my)if(c.my[t]>=2&&CONF[t])confs[CONF[t]]++;
+  const want=confs.AFC&&!confs.NFC?'NFC':confs.NFC&&!confs.AFC?'AFC':null;
+  const out=[];
+  for(const t in CONF){if(want&&CONF[t]!==want)continue;const td=TD[t];if(!td||td.sb<.02)continue;
+    const pl=P.filter(p=>p.team===t&&!c.taken.has(p.id)&&!p.out).sort((a,b)=>a.e-b.e).slice(0,8);if(!pl.length)continue;
+    const have=c.my[t]||0,need=Math.max(0,3-have);if(!need)continue;
+    const hit=new Map(pl.map(p=>[p.id,0]));let tot=0,two=0,qb=0;const N=400;
+    for(let k=0;k<N;k++){const at=pl.map(p=>{const sd=2+.2*p.e;let x;for(let j=0;j<20;j++){x=p.e+sd*gauss();if(x>c.cur+.5)return x}return 1e9});
+      const got=new Set();let n=0,q=c.mine.some(p=>p.pos==='QB'&&p.team===t);
+      for(const f of fut){if(n>=need)break;let best=-1;for(let j=0;j<pl.length;j++){if(got.has(j))continue;if(pl[j].e>f+1+REACH)break;if(at[j]>f+.5||(f===c.cur&&c.onMe)){best=j;break}}
+        if(best<0)continue;got.add(best);n++;hit.set(pl[best].id,hit.get(pl[best].id)+1);if(pl[best].pos==='QB')q=true}
+      tot+=n;if(n+have>=2)two++;if(q)qb++}
+    const exp=tot/N;out.push({t,have,exp,two:two/N,qb:qb/N,sb:td.sb,v:td.sb*(have+exp)*(1+.25*qb/N),pl:pl.map(p=>({p,h:hit.get(p.id)/N})).filter(x=>x.h>=.15).sort((a,b)=>b.h-a.h).slice(0,4)})}
+  out.sort((a,b)=>b.v-a.v);return {want,fut,list:out.slice(0,5)}}
+function renderStack(c){const r=c.done?null:stackScan(c);
+  if(!r||!r.list.length){$('stk').innerHTML='<h2>Stack Targets</h2><p class="note">'+(c.done?'Draft complete.':'Nothing left to scan.')+'</p>';return}
+  $('stk').innerHTML=`<h2>${r.want?r.want+' Stack Targets':'Stack Targets'}</h2><p class="sub" style="margin:0 0 6px">From your next ${r.fut.length} picks: ${r.fut.map(ord).join(', ')}</p>`+
+   r.list.map(x=>`<div class="seat"><b>${esc(x.t)}</b> <span class="sub">SB ${pct(x.sb)}${x.have?` · you have ${x.have}`:''} · get ${x.exp.toFixed(1)} more · 2+ total ${pc0(x.two)} · QB ${pc0(x.qb)}${c.opp[x.t]?` · pod has ${c.opp[x.t]}`:''}</span>
+    <div>${x.pl.map(y=>`<span style="white-space:nowrap;margin-right:12px"><span class="pos">${esc(y.p.pos)}</span>${y.p.nid?`<button class="pn" data-card="${esc(y.p.nid)}">${esc(y.p.name)}</button>`:esc(y.p.name)}${playerTags(y.p.nid&&PD.byId[y.p.nid])} <span class="sub">${pct(y.h)}</span></span>`).join('')}</div></div>`).join('')+
+   `<p class="note">Get = players from this team you'd likely land at those picks. Percent next to a name = how often he ends up yours in the scan.</p>`}
+$('stk').onclick=e=>{const n=e.target.closest('.pn');if(n)openCard(n.dataset.card)};
+$('mine').onclick=e=>{const n=e.target.closest('.pn');if(n)openCard(n.dataset.card)};
+function renderGrid(c){const T=S.T,Rn=S.R;let h=`<span></span>`+Array.from({length:T},(_,s)=>`<span class="h${s===S.seat-1?' me':''}">${s===S.seat-1?'You':'S'+(s+1)}</span>`).join('');
+  for(let r=0;r<Rn;r++){h+=`<span class="rd">${r+1}</span>`;for(let s=0;s<T;s++){const i=r*T+(r%2?T-1-s:s),id=S.picks[i],p=id&&byId.get(id);
+    const cls=['c',p?p.pos+' f':'',s===S.seat-1?'mine':'',i===c.cur?'now':'',S.fix===i?'fix':''].filter(Boolean).join(' ');
+    h+=p?`<button class="${cls}" data-i="${i}" title="${esc(ord(i)+' '+p.name)}"><b>${esc(shortName(p.name))}</b><span>${esc(p.pos)} ${esc(p.team)}</span></button>`:`<span class="${cls}"><span>${ord(i)}</span></span>`}}
+  const g=$('grid');g.style.gridTemplateColumns=`1.6em repeat(${T},minmax(0,1fr))`;g.innerHTML=h;
+  const now=g.querySelector('.now');if(now&&c.cur>0){const box=g.closest('.gridcol'),b=box.getBoundingClientRect(),n=now.getBoundingClientRect();if(n.bottom>b.bottom-10||n.top<b.top+30)box.scrollTop+=n.top-b.top-90}}
+function shortName(n){const w=n.split(' ').filter(x=>!/^(Jr\.?|Sr\.?|II|III|IV|V)$/.test(x));return w.length>1?w[0][0]+'. '+w.slice(1).join(' '):n}
+$('grid').onclick=e=>{const b=e.target.closest('.c.f');if(!b)return;const i=+b.dataset.i;S.fix=S.fix===i?null:i;render();$('q').focus()};
+function render(){derive();const c=ctx();renderGrid(c);renderStack(c);renderClock(c);renderBoard(c);renderMine(c);renderPod(c);renderLog()}
 
 // ---- actions ----
 function pick(id){
   if(S.fix!=null){if(!S.picks.includes(id))S.picks[S.fix]=id;S.fix=null}
   else{if(S.picks.length>=S.T*S.R||S.picks.includes(id))return;S.picks.push(id)}
   $('q').value='';save();render();$('q').focus()}
-$('board').onclick=e=>{const b=e.target.closest('.row');if(b)pick(b.dataset.id)};
+$('board').onclick=e=>{const d=e.target.closest('.dft');if(d)return pick(d.dataset.id);const n=e.target.closest('.pn');if(n)openCard(n.dataset.card)};
+function openCard(id){const x=PD.byId[id];if(!x)return;$('cardbody').innerHTML=cardHTML(id,R&&R[x.team],false);if(!$('card').open)$('card').showModal();$('card').scrollTop=0}
+$('cardx').onclick=()=>$('card').close();$('card').addEventListener('click',e=>{if(e.target===$('card'))$('card').close()});
+$('card').addEventListener('close',()=>$('q').focus());
 $('q').addEventListener('input',()=>{show=25;renderBoard(ctx())});
-$('q').addEventListener('keydown',e=>{if(e.key==='Enter'){const b=$('board').querySelector('.row');if(b)pick(b.dataset.id)}else if(e.key==='Escape'){$('q').value='';S.fix=null;render()}});
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter'){const b=$('board').querySelector('.dft');if(b)pick(b.dataset.id)}else if(e.key==='Escape'){$('q').value='';S.fix=null;render()}});
 $('undo').onclick=()=>{if(S.fix!=null){S.fix=null}else S.picks.pop();save();render()};
 $('more').onclick=()=>{show+=25;renderBoard(ctx())};
 $('posf').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.pos=b.dataset.pos;save();renderBoard(ctx())};
