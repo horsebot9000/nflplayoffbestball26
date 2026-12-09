@@ -32,6 +32,7 @@ jobs:
           cp index.html _site/
           python3 serve.py --once > _site/odds.json
           python3 -c "import json;d=json.load(open('_site/odds.json'));print(d['updated'],d['season'],d['counts'],len(d['teams']),'teams')"
+          python3 -c "import json;d=json.load(open('_site/odds.json'));[print('GAME',g) for g in d['games'][:6]];[print('SEEDOU',g) for g in d['seedou'][:8]]"
 
       - name: Pull nflverse rosters and game logs
         continue-on-error: true   # odds still publish if nflverse is down

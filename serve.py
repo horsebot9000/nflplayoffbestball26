@@ -29,10 +29,10 @@ def get(path, params):
         return json.load(r)
 
 
-def markets(series):
+def markets(series, **extra):
     out, cursor = [], None
     for _ in range(20):
-        p = {"series_ticker": series, "limit": 1000}
+        p = {"series_ticker": series, "limit": 1000, **extra}
         if cursor:
             p["cursor"] = cursor
         d = get("markets", p)
@@ -103,8 +103,16 @@ def build():
             t = team(m)
             t["seed"][k] = price(m)
             t["cname"] = tag[2:5]
+    # weekly game winner markets (open ones) and seed over/under props, kept raw for the page's season sim
+    games = [{"ticker": m["ticker"], "event": m.get("event_ticker", ""), "team": ALIAS.get(m["ticker"].rsplit("-", 1)[-1].upper(), m["ticker"].rsplit("-", 1)[-1].upper()),
+              "p": price(m), "close": m.get("expected_expiration_time") or m.get("close_time"), "title": m.get("title", "")}
+             for m in markets("KXNFLGAME", status="open")]
+    seedou = [{"ticker": m["ticker"], "event": m.get("event_ticker", ""), "p": price(m), "title": m.get("title", ""),
+               "sub": m.get("yes_sub_title", ""), "strike": m.get("floor_strike", m.get("cap_strike"))}
+              for m in markets("KXNFLSEEDOU", status="open")]
+    raw["games"], raw["seedou"] = games, seedou
     return {"updated": datetime.now(timezone.utc).isoformat(timespec="seconds"), "season": season,
-            "source": "Kalshi public market data (bid/ask mid)", "teams": teams,
+            "source": "Kalshi public market data (bid/ask mid)", "teams": teams, "games": games, "seedou": seedou,
             "counts": {k: len(v) for k, v in raw.items()}}
 
 
