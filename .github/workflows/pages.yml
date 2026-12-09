@@ -69,3 +69,9 @@ jobs:
           for f in odds.json players.json schedule.json; do
             curl -sf "${{ steps.deploy.outputs.page_url }}$f?t=$(date +%s)" | head -c 120 || echo "MISSING $f"; echo
           done
+
+      - name: Check the Apps Script live relay
+        run: |
+          curl -sL -D hdr.txt -o relay.json -H "Origin: https://horsebot9000.github.io" "https://script.google.com/macros/s/AKfycbw2DqHYZhJBNgxr-HXkTtuBWNd5gOEklwo-zyGin-HrdzjSPGIY_MbnO9RRgiX18jkfgA/exec" || true
+          grep -i -E "^(HTTP|access-control-allow-origin)" hdr.txt || true
+          python3 -c "import json;d=json.load(open('relay.json'));print('relay', d.get('error') or (d['updated'], d['counts'], len(d['teams']), 'teams', 'games' in d))" || echo "relay not JSON"

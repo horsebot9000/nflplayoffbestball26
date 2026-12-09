@@ -312,7 +312,7 @@ function fromLive(d){KGAMES=d.games||[];SEEDOU=d.seedou||[];const rec=recordsFro
   return T}
 // Live relay: a Google Apps Script web app that fetches Kalshi server side (Kalshi refuses calls from web pages).
 // Paste the web app's /exec URL here, or open the page once with ?relay=<url> to save it in this browser.
-const RELAY_URL='';
+const RELAY_URL='https://script.google.com/macros/s/AKfycbw2DqHYZhJBNgxr-HXkTtuBWNd5gOEklwo-zyGin-HrdzjSPGIY_MbnO9RRgiX18jkfgA/exec';
 const relayUrl=(()=>{const q=new URLSearchParams(location.search).get('relay');if(q!==null){if(q)localStorage.setItem('oddsRelay',q);else localStorage.removeItem('oddsRelay')}
   return localStorage.getItem('oddsRelay')||RELAY_URL})();
 async function getJSON(u){const r=await fetch(u,{cache:'no-store'});const d=await r.json().catch(()=>({error:'not JSON (HTTP '+r.status+')'}));
