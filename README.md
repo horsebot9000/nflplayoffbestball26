@@ -5,6 +5,11 @@ Live site: https://horsebot9000.github.io/nflplayoffbestball26/
 The page pulls Kalshi's public market data (make playoffs, seeds 1-7, conference winner,
 Super Bowl winner) and reruns a 20,000-bracket playoff sim.
 
+Draft companion: https://horsebot9000.github.io/nflplayoffbestball26/draft.html. Keep it in a window next to
+the DraftKings draft room and click each player as they go (or type a name and press Enter). It never
+connects to DraftKings. Picks save in the browser, so a refresh mid-draft is safe. The model code both
+pages share lives in `core.js`.
+
 ## Where the odds come from
 Kalshi refuses API calls made from a web page, so the page can't call Kalshi itself. In order:
 1. **Live relay (on demand):** a Google Apps Script web app (`apps-script/Code.gs`) that fetches Kalshi

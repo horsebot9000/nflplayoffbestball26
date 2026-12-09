@@ -29,7 +29,7 @@ jobs:
       - name: Pull Kalshi odds
         run: |
           mkdir -p _site
-          cp index.html _site/ && cp -r data _site/
+          cp index.html draft.html core.js _site/ && cp -r data _site/
           python3 serve.py --once > _site/odds.json
           python3 -c "import json;d=json.load(open('_site/odds.json'));print(d['updated'],d['season'],d['counts'],len(d['teams']),'teams')"
 
@@ -82,7 +82,8 @@ jobs:
       - name: Check the live site serves the data files
         run: |
           sleep 30
-          curl -sf "https://horsebot9000.github.io/nflplayoffbestball26/?t=$(date +%s)" | grep -c "getData(" || echo "MISSING new index.html"
+          curl -sf "https://horsebot9000.github.io/nflplayoffbestball26/core.js?t=$(date +%s)" | grep -c "getData(" || echo "MISSING core.js"
+          curl -sf "https://horsebot9000.github.io/nflplayoffbestball26/draft.html?t=$(date +%s)" | grep -c "Draft Companion" || echo "MISSING draft.html"
           for f in odds.json players.json schedule.json data/players.json; do
             curl -sf "https://horsebot9000.github.io/nflplayoffbestball26/$f?t=$(date +%s)" | head -c 120 || echo "MISSING $f"; echo
           done
