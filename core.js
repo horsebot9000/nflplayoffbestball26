@@ -1,0 +1,181 @@
+// Shared model for the research page and the draft companion: teams, default odds and ADP, season + playoff sim, live odds, nflverse player data.
+const DIVS={AFC:{E:['BUF','NE','NYJ','MIA'],N:['PIT','CIN','CLE','BAL'],S:['JAC','HOU','IND','TEN'],W:['DEN','KC','LV','LAC']},NFC:{E:['NYG','WAS','DAL','PHI'],N:['CHI','DET','MIN','GB'],S:['CAR','TB','ATL','NO'],W:['SF','SEA','LAR','ARI']}};
+const CONF={};for(const c in DIVS)for(const d in DIVS[c])for(const t of DIVS[c][d])CONF[t]=c;
+// make: Kalshi KXNFLPLAYOFF, Dec 8 2026 ~11 AM ET. sb: Kalshi KXSB-27 bid/ask mid, page copy dated Nov 28 2026.
+const TEAMS={
+BUF:{n:'Bills',w:10,l:2,make:1.00,sb:.165},DEN:{n:'Broncos',w:9,l:3,make:.99,sb:.045},JAC:{n:'Jaguars',w:8,l:4,make:.97,sb:.08},
+PIT:{n:'Steelers',w:8,l:4,make:.82,sb:.002},KC:{n:'Chiefs',w:9,l:3,make:1.00,sb:.085},CIN:{n:'Bengals',w:8,l:4,make:.93,sb:.075},
+NE:{n:'Patriots',w:7,l:5,make:.59,sb:.002},CLE:{n:'Browns',w:7,l:5,make:.50,sb:.002},HOU:{n:'Texans',w:5,l:7,make:.12,sb:.015},
+LV:{n:'Raiders',w:5,l:7,make:.08,sb:.002},BAL:{n:'Ravens',w:4,l:8,make:.03,sb:.002},NYJ:{n:'Jets',w:4,l:8,make:.02,sb:.002},
+IND:{n:'Colts',w:3,l:9,make:.004,sb:.002},TEN:{n:'Titans',w:2,l:10,make:0,sb:0},LAC:{n:'Chargers',w:3,l:9,make:0,sb:0},MIA:{n:'Dolphins',w:3,l:9,make:0,sb:0},
+SF:{n:'49ers',w:11,l:1,make:1.00,sb:.195},CHI:{n:'Bears',w:10,l:2,make:.98,sb:.095},NYG:{n:'Giants',w:7,l:4,t:1,make:.84,sb:.015},
+CAR:{n:'Panthers',w:6,l:6,make:.85,sb:.002},DET:{n:'Lions',w:9,l:3,make:.89,sb:.035},MIN:{n:'Vikings',w:9,l:3,make:.96,sb:.045},
+GB:{n:'Packers',w:7,l:5,make:.31,sb:.015},SEA:{n:'Seahawks',w:7,l:5,make:.50,sb:.045},LAR:{n:'Rams',w:7,l:5,make:.39,sb:.055},
+TB:{n:'Buccaneers',w:4,l:8,make:.15,sb:.002},WAS:{n:'Commanders',w:5,l:6,t:1,make:.13,sb:.002},DAL:{n:'Cowboys',w:5,l:8,make:.04,sb:.002},
+ATL:{n:'Falcons',w:3,l:9,make:.04,sb:.002},PHI:{n:'Eagles',w:4,l:8,make:.02,sb:.002},NO:{n:'Saints',w:3,l:9,make:.02,sb:.002},ARI:{n:'Cardinals',w:4,l:9,make:.005,sb:.002}};
+
+const ADP=[["Christian McCaffrey","RB","SF",1.8],["Ja'Marr Chase","WR","CIN",2.6],["Jahmyr Gibbs","RB","DET",3.1],["Kenneth Walker III","RB","KC",3.1],["Josh Allen","QB","BUF",5.7],["James Cook III","RB","BUF",6.9],["Amon-Ra St. Brown","WR","DET",7.5],["Tee Higgins","WR","CIN",10.1],["D'Andre Swift","RB","CHI",10.8],["Brock Purdy","QB","SF",10.8],["Joe Burrow","QB","CIN",11.3],["Patrick Mahomes","QB","KC",12.5],["Justin Jefferson","WR","MIN",12.9],["George Kittle","TE","SF",14.0],["Parker Washington","WR","JAC",14.3],["Caleb Williams","QB","CHI",16.6],["Luther Burden III","WR","CHI",17.6],["Mike Evans","WR","SF",19.8],["Bhayshul Tuten","RB","JAC",20.0],["Travis Kelce","TE","KC",20.9],["Rome Odunze","WR","CHI",23.0],["Chase Brown","RB","CIN",23.7],["Trevor Lawrence","QB","JAC",24.3],["DJ Moore","WR","BUF",24.3],["Jaxon Smith-Njigba","WR","SEA",25.2],["Jonah Coleman","RB","DEN",25.9],["Chuba Hubbard","RB","CAR",28.2],["Rashee Rice","WR","KC",28.3],["Jared Goff","QB","DET",30.3],["Josh Downs","WR","KC",30.9],["Colston Loveland","TE","CHI",31.0],["Jameson Williams","WR","DET",32.4],["Sam LaPorta","TE","DET",32.7],["Deebo Samuel Sr.","WR","SF",34.6],["Dalton Kincaid","TE","BUF",35.5],["Kyle Monangai","RB","CHI",36.8],["T.J. Hockenson","TE","MIN",37.2],["Malik Nabers","WR","NYG",37.7],["Jakobi Meyers","WR","JAC",41.2],["Tetairoa McMillan","WR","CAR",41.4],["Isaiah Likely","TE","NYG",42.2],["Brenton Strange","TE","JAC",42.6],["Emmett Johnson","RB","KC",43.6],["Khalil Shakir","WR","BUF",44.2],["Kirk Cousins","QB","MIN",46.7],["Mike Gesicki","TE","CIN",46.9],["Blake Corum","RB","LAR",48.3],["Jaylen Waddle","WR","DEN",49.1],["Keenan Allen","WR","SF",50.0],["Aaron Jones Sr.","RB","MIN",50.2],["Bo Nix","QB","DEN",51.4],["Bijan Robinson","RB","ATL",51.9],["Bucky Irving","RB","TB",53.1],["Jalen Coker","WR","CAR",53.2],["Zach Charbonnet","RB","SEA",53.8],["Davante Adams","WR","LAR",54.4],["Javonte Williams","RB","DAL",55.1],["CeeDee Lamb","WR","DAL",55.1],["Christian Watson","WR","GB",55.5],["Samaje Perine","RB","CIN",55.8],["Bryce Young","QB","CAR",56.2],["Dak Prescott","QB","DAL",57.0],["Jordan Addison","WR","MIN",57.7],["Nico Collins","WR","HOU",57.9],["Jaylen Warren","RB","PIT",58.1],["Xavier Worthy","WR","KC",58.6],["Jordan Love","QB","GB",58.8],["Pat Bryant","WR","DEN",59.2],["De'Zhaun Stribling","WR","SF",59.6],["Cam Skattebo","RB","NYG",60.0],["Matthew Golden","WR","GB",60.1],["Brock Bowers","TE","LV",60.1],["Trey McBride","TE","ARI",60.4],["Puka Nacua","WR","LAR",60.7],["C.J. Stroud","QB","HOU",61.1],["Matthew Stafford","QB","LAR",61.1],["Sam Darnold","QB","SEA",61.4],["Chris Rodriguez Jr.","RB","JAC",61.4],["Drake Maye","QB","NE",61.5],["Rhamondre Stevenson","RB","NE",61.7],["Shedeur Sanders","QB","CLE",61.8],["Kaelon Black","RB","SF",61.9],["George Pickens","WR","DAL",61.9],["Harold Fannin Jr.","TE","CLE",62.1],["Kyren Williams","RB","LAR",62.1],["Ty Johnson","RB","BUF",62.2],["Kalif Raymond","WR","CHI",62.4],["J.J. McCarthy","QB","NYG",62.5],["Jordan Mason","RB","MIN",62.5],["Zay Flowers","WR","BAL",62.8],["Brock Wright","TE","DET",63.1],["Sam Roush","TE","CHI",63.1],["Jonathon Brooks","RB","CAR",63.2],["Josh Cameron","WR","JAC",63.4],["Josh Jacobs","RB","GB",63.5],["RJ Harvey","RB","DEN",63.5],["Mason Rudolph","QB","PIT",63.5],["AJ Barner","TE","SEA",63.6],["DeMario Douglas","WR","NE",63.8],["David Montgomery","RB","HOU",63.9],["Salvon Ahmed","RB","CHI",64.0],["Keon Coleman","WR","BUF",64.4],["Joshua Palmer","WR","BUF",64.5],["Tucker Kraft","TE","GB",64.6],["Brian Thomas Jr.","WR","JAC",64.6],["Hunter Henry","TE","NE",64.7],["Tank Dell","WR","HOU",64.8],["Sione Vaki","RB","DET",64.9],["Darren Waller","TE","CAR",64.9],["KC Concepcion Jr.","WR","CLE",65.0],["Quinshon Judkins","RB","CLE",65.0],["Rashid Shaheed","WR","SEA",65.0],["DK Metcalf","WR","PIT",65.1],["Konata Mumpfield","WR","LAR",65.2],["Denzel Boston","WR","CLE",65.5],["Dawson Knox","TE","BUF",65.5],["Pat Freiermuth","TE","PIT",65.7],["Isaac TeSlaa","WR","DET",65.7],["Evan Engram","TE","DEN",65.8],["Dohnte Meyers","WR","CIN",65.8],["Nate Boerkircher","TE","JAC",65.8],["Colby Parkinson","TE","LAR",66.2],["Courtland Sutton","WR","DEN",66.3],["J.K. Dobbins","RB","FA",66.3],["Cyrus Allen","WR","KC",66.5],["Noah Gray","TE","KC",66.5],["Malachi Fields","WR","NYG",66.5],["Dalton Schultz","TE","HOU",66.8],["Andrei Iosivas","WR","CIN",67.2],["Jordan Watkins","WR","SF",67.2],["Zavion Thomas","WR","CHI",67.3],["Mitchell Evans","TE","CAR",67.4],["Eli Raridon","TE","NE",67.5],["Luke Farrell","TE","SF",67.7],["Tyler Higbee","TE","LAR",67.7],["Ray Davis","RB","BUF",67.8],["Tai Felton","WR","MIN",67.8],["Cooper Kupp","WR","SEA",68.0],["Mac Jones","QB","SF",68.7],["Drew Sample","TE","CIN",68.8],["Jack Endries","TE","CIN",68.8],["Travis Hunter","WR","JAC",68.9],["Tyquan Thornton","WR","KC",69.2],["Demarcus Robinson","WR","SF",69.4]];
+const HFA=1.5,SCALE=7;const CONFOF={};for(const cf in DIVS)for(const d in DIVS[cf])for(const t of DIVS[cf][d])CONFOF[t]=cf;
+function gauss(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+function pWin(a,b,home){return 1/(1+Math.exp(-((a-b)+(home?HFA:0))/SCALE))}
+function makeModel(teams){ // teams: {code:{w,l,t,make,sb}}
+  const T={};for(const c in teams){const x=teams[c],gp=x.w+x.l+(x.t||0),rem=Math.max(0,17-gp);
+    T[c]={...x,base:x.w+0.5*(x.t||0)+0.5*rem,sd:Math.sqrt(rem*0.25)+0.35,a:x.make<=0?-99:0,r:0}}
+  return T}
+function season(T){
+  const out={};for(const conf of ['AFC','NFC']){
+    const s={};for(const d in DIVS[conf])for(const c of DIVS[conf][d]){const t=T[c];s[c]=t?t.base+t.a+gauss()*t.sd:-999}
+    const winners=Object.values(DIVS[conf]).map(d=>d.reduce((b,c)=>s[c]>s[b]?c:b));
+    winners.sort((x,y)=>s[y]-s[x]);
+    const rest=Object.values(DIVS[conf]).flat().filter(c=>!winners.includes(c)).sort((x,y)=>s[y]-s[x]).slice(0,3);
+    out[conf]=winners.concat(rest).filter(c=>s[c]>-500)}
+  return out}
+function seasonSeeds(T){
+  const out={};for(const conf of ['AFC','NFC']){const pool=Object.values(DIVS[conf]).flat().filter(c=>T[c]&&T[c].W),used=new Set(),S=[];
+    for(let k=0;k<7;k++){let tot=0;for(const c of pool)if(!used.has(c))tot+=T[c].W[k];if(tot<=0)continue;
+      let x=Math.random()*tot,pick=null;for(const c of pool){if(used.has(c))continue;x-=T[c].W[k];if(x<=0){pick=c;break}}
+      if(!pick)pick=pool.find(c=>!used.has(c)&&T[c].W[k]>0);used.add(pick);S.push(pick)}
+    out[conf]=S}
+  return out}
+// ---- Regular-season sim: play every remaining game, apply tiebreakers, seed 1-7 ----
+// Game odds: Kalshi game market when listed, else the sportsbook spread from the schedule, else team ratings.
+let SCHED=null,KGAMES=[],SEEDOU=[],SEASON=null;
+const TIX=Object.keys(CONF),TI={};TIX.forEach((c,i)=>TI[c]=i);
+const DIVOF={};for(const cf in DIVS)for(const d in DIVS[cf])for(const t of DIVS[cf][d])DIVOF[t]=cf+' '+d;
+const MON={JAN:'01',FEB:'02',MAR:'03',APR:'04',MAY:'05',JUN:'06',JUL:'07',AUG:'08',SEP:'09',OCT:'10',NOV:'11',DEC:'12'};
+function kalshiGameP(g){ // [wk,date,away,home,...] -> {p: P(home wins), src} from Kalshi game markets
+  const ev={};for(const m of KGAMES){(ev[m.event]=ev[m.event]||{})[m.team]=m.p}
+  for(const e in ev){const x=ev[e];if(x[g[2]]===undefined||x[g[3]]===undefined)continue;
+    const mm=e.match(/-(\d\d)([A-Z]{3})(\d\d)/);if(mm){const d=`20${mm[1]}-${MON[mm[2]]}-${mm[3]}`,dt=Math.abs(new Date(d)-new Date(g[1]))/864e5;if(dt>2)continue}
+    const s=x[g[2]]+x[g[3]];if(s>0)return x[g[3]]/s}
+  return null}
+function buildSeason(){
+  if(!SCHED)return null;const n=TIX.length,b={w:new Float64Array(n),l:new Float64Array(n),t:new Float64Array(n),dw:new Float64Array(n),dg:new Float64Array(n),cw:new Float64Array(n),cg:new Float64Array(n),h:new Float64Array(n*n),hg:new Float64Array(n*n)},rem=[];
+  const add=(B,hi,ai,hw)=>{ // hw: home win share 1, 0 or .5
+    B.w[hi]+=hw===1;B.l[hi]+=hw===0;B.t[hi]+=hw===.5;B.w[ai]+=hw===0;B.l[ai]+=hw===1;B.t[ai]+=hw===.5;
+    B.h[hi*n+ai]+=hw;B.h[ai*n+hi]+=1-hw;B.hg[hi*n+ai]++;B.hg[ai*n+hi]++};
+  for(const g of SCHED.games){const hi=TI[g[3]],ai=TI[g[2]];if(hi===undefined||ai===undefined)continue;
+    const sd=DIVOF[g[2]]===DIVOF[g[3]],sc=CONF[g[2]]===CONF[g[3]];
+    if(g[4]!==null){const hw=g[5]>g[4]?1:g[5]<g[4]?0:.5;add(b,hi,ai,hw);if(sd){b.dw[hi]+=hw;b.dw[ai]+=1-hw;b.dg[hi]++;b.dg[ai]++}if(sc){b.cw[hi]+=hw;b.cw[ai]+=1-hw;b.cg[hi]++;b.cg[ai]++}}
+    else{let p=kalshiGameP(g),src='Kalshi';if(p===null&&g[6]!==null){p=1/(1+Math.exp(-g[6]/6.8));src='Line'}if(p===null)src='Model (no market yet)';rem.push({g,hi,ai,p,src,sd,sc,nt:g[8]})}}
+  const S={b,rem,n,add};S.pow=fitPower(S);return S}
+function seasonDraw(T,S,acc){
+  const {b,rem,n}=S,w=b.w.slice(),l=b.l.slice(),t=b.t,dw=b.dw.slice(),dg=b.dg.slice(),cw=b.cw.slice(),cg=b.cg.slice(),h=b.h.slice(),hg=b.hg,rnd=new Float64Array(n);
+  for(let i=0;i<n;i++)rnd[i]=Math.random();
+  for(const x of rem){const H=T[TIX[x.hi]],A=T[TIX[x.ai]];const p=x.p!==null?x.p:pWin(S.pow[x.hi]+H.a,S.pow[x.ai]+A.a,!x.nt);const hw=Math.random()<p?1:0;
+    w[x.hi]+=hw;l[x.hi]+=1-hw;w[x.ai]+=1-hw;l[x.ai]+=hw;h[x.hi*n+x.ai]+=hw;h[x.ai*n+x.hi]+=1-hw;
+    if(x.sd){dw[x.hi]+=hw;dw[x.ai]+=1-hw;dg[x.hi]++;dg[x.ai]++}if(x.sc){cw[x.hi]+=hw;cw[x.ai]+=1-hw;cg[x.hi]++;cg[x.ai]++}}
+  const wp=i=>(w[i]+.5*t[i])/Math.max(1,w[i]+l[i]+t[i]);
+  const cmp=(a,c)=>{const i=TI[a],j=TI[c];let d=wp(j)-wp(i);if(Math.abs(d)>1e-9)return d;
+    const g=hg[i*n+j];if(g>0){d=(h[j*n+i]-h[i*n+j]);if(d)return d}
+    if(DIVOF[a]===DIVOF[c]){d=dw[j]/Math.max(1,dg[j])-dw[i]/Math.max(1,dg[i]);if(Math.abs(d)>1e-9)return d}
+    d=cw[j]/Math.max(1,cg[j])-cw[i]/Math.max(1,cg[i]);if(Math.abs(d)>1e-9)return d;return rnd[j]-rnd[i]};
+  if(acc)for(let i=0;i<n;i++)acc[TIX[i]].wins+=w[i]+.5*t[i];
+  const out={};for(const cf of ['AFC','NFC']){
+    const winners=Object.values(DIVS[cf]).map(d=>d.slice().sort(cmp)[0]).sort(cmp);
+    const rest=Object.values(DIVS[cf]).flat().filter(c=>!winners.includes(c)).sort(cmp).slice(0,3);out[cf]=winners.concat(rest)}
+  return out}
+function fitPower(S){ // points-scale power ratings from priced games (Kalshi or spread), shrunk toward a record-based prior
+  const n=TIX.length,rec=recordsFromSched(),m=TIX.map(c=>{const x=rec[c],g=x.w+x.l+x.t;return g?((x.w+.5*x.t)/g-.5)*16:0}),r=m.slice(),obs=[];
+  for(const x of S.rem)if(x.p!==null){const q=Math.min(.97,Math.max(.03,x.p));obs.push([x.hi,x.ai,6.8*Math.log(q/(1-q))-(x.nt?0:HFA)])}
+  for(let it=0;it<100;it++)for(let i=0;i<n;i++){let num=1.5*m[i],den=1.5;for(const [h,a,d] of obs){if(h===i){num+=d+r[a];den++}else if(a===i){num+=r[h]-d;den++}}r[i]=num/den}
+  return r}
+function recordsFromSched(){if(!SCHED)return null;const r={};for(const c of TIX)r[c]={w:0,l:0,t:0};
+  for(const g of SCHED.games){if(g[4]===null||!r[g[2]]||!r[g[3]])continue;const hw=g[5]>g[4]?1:g[5]<g[4]?0:.5;
+    if(hw===.5){r[g[2]].t++;r[g[3]].t++}else{r[g[3]][hw?'w':'l']++;r[g[2]][hw?'l':'w']++}}
+  return r}
+function seedOuTargets(){ // KXNFLSEEDOU-27-<TEAM><k>: P(seed k or better)
+  const o={};for(const m of SEEDOU){const mm=(m.ticker||'').match(/-([A-Z]+?)(\d)$/);if(!mm)continue;let c=ALIAS[mm[1]]||mm[1];if(!CONF[c])continue;(o[c]=o[c]||[]).push([+mm[2],m.p])}
+  return o}
+async function getData(f){for(const u of [f,'data/'+f]){try{const r=await fetch(u+'?t='+Date.now(),{cache:'no-store'});if(r.ok)return await r.json()}catch(e){}}throw new Error(f+' not found')}
+async function loadSchedule(){try{SCHED=await getData('schedule.json');
+    const rec=recordsFromSched();for(const c in teams)if(rec[c])Object.assign(teams[c],rec[c]);$('odds').value=oddsText(teams)}catch(e){SCHED=null}}
+function game(T,h,a,neutral){return Math.random()<pWin(T[h].r,T[a].r,!neutral)?h:a}
+function playoffs(T,field,acc){
+  const champ={};
+  for(const conf of ['AFC','NFC']){const S=field[conf];
+    S.forEach((c,i)=>{const A=acc[c];A.make++;A.seed[i]++;if(i===0)A.bye++;else{A.wc++;A.g++}});
+    let alive=[S[0]];
+    for(const [h,a] of [[1,6],[2,5],[3,4]]){const w=game(T,S[h],S[a]);alive.push(w)}
+    alive.sort((x,y)=>S.indexOf(x)-S.indexOf(y));
+    alive.forEach(c=>{acc[c].div++;acc[c].g++});
+    const w1=game(T,alive[0],alive[3]),w2=game(T,alive[1],alive[2]);
+    const cf=[w1,w2].sort((x,y)=>S.indexOf(x)-S.indexOf(y));
+    cf.forEach(c=>{acc[c].conf++;acc[c].g++});
+    champ[conf]=game(T,cf[0],cf[1]);acc[champ[conf]].sb++;acc[champ[conf]].g++}
+  const w=game(T,champ.AFC,champ.NFC,true);acc[w].win++;
+  return champ.AFC+'-'+champ.NFC}
+function blank(T){const a={};for(const c in T)a[c]={wins:0,make:0,bye:0,wc:0,div:0,conf:0,sb:0,win:0,g:0,seed:[0,0,0,0,0,0,0]};return a}
+const clampP=p=>Math.min(.995,Math.max(.003,p)),logit=p=>Math.log(p/(1-p));
+function run(teams,{iters=14,calN=3000,N=20000,onProgress}={}){
+  const T=makeModel(teams);SEASON=buildSeason();
+  if(SEASON)for(const c in T)T[c].a=0;
+  const seedMode=!SEASON&&Object.values(teams).some(x=>x.seed&&x.seed.some(v=>v>0));
+  const OU=SEASON?seedOuTargets():{};
+  if(seedMode)for(const c in T){const sd=teams[c].seed||[0,0,0,0,0,0,0];T[c].W=sd.map(v=>Math.max(0,v||0));T[c].W0=T[c].W.slice()}
+  const draw=acc=>SEASON?seasonDraw(T,SEASON,acc):seedMode?seasonSeeds(T):season(T);
+  const confTot={AFC:0,NFC:0};for(const c in teams){const x=teams[c];if(x.conf>0&&CONFOF[c])confTot[CONFOF[c]]+=x.conf}
+  const sbTot=Object.values(teams).reduce((s,x)=>s+(x.make>0?x.sb:0),0);
+  for(let it=0;it<iters;it++){
+    const acc=blank(T);for(let k=0;k<calN;k++)playoffs(T,draw(acc),acc);
+    for(const c in T){const t=T[c];if(t.make<=0)continue;
+      if(seedMode){for(let k=0;k<7;k++){const tg=t.W0?t.W0[k]:(t.W0=t.W.slice())[k];if(tg<=0)continue;const sm=Math.max(.5,acc[c].seed[k])/calN;t.W[k]*=Math.pow(tg/sm,0.8)}}
+      else if(SEASON){const er=[],mid=v=>v>0.03&&v<0.97;if(mid(t.make))er.push(logit(clampP(t.make))-logit(clampP(acc[c].make/calN)));
+        if(t.seed&&mid(t.seed[0]))er.push(logit(clampP(t.seed[0]))-logit(clampP(acc[c].seed[0]/calN)));
+        for(const [k,pv] of OU[c]||[]){if(!mid(pv))continue;const sm=acc[c].seed.slice(0,k).reduce((x,y)=>x+y,0)/calN;er.push(logit(clampP(pv))-logit(clampP(sm)))}
+        if(er.length)t.a=Math.max(-8,Math.min(8,t.a+Math.max(-3,Math.min(3,2.5*er.reduce((x,y)=>x+y,0)/er.length))))}
+      else{const sm=clampP(acc[c].make/calN);t.a+=Math.max(-2,Math.min(2,0.9*(logit(clampP(t.make))-logit(sm))))}
+      const tgt=Math.max(.0015,t.sb/sbTot),sw=Math.max(.5,acc[c].win)/calN;let e=Math.log(tgt/sw);
+      if(t.conf>0&&confTot[CONFOF[c]]>0.5){const tc=Math.max(.002,t.conf/confTot[CONFOF[c]]),sc=Math.max(.5,acc[c].sb)/calN;e=0.5*e+0.5*Math.log(tc/sc)}
+      {const pr=[e];if(t.cg>0.005)pr.push(Math.log(Math.max(.002,t.cg)/(Math.max(.5,acc[c].conf)/calN)));if(t.div>0.005)pr.push(0.5*Math.log(Math.max(.002,t.div)/(Math.max(.5,acc[c].div)/calN)));e=pr.reduce((x,y)=>x+y,0)/pr.length}
+      t.r=Math.max(-9,Math.min(9,t.r+2.2*e))}
+    onProgress&&onProgress((it+1)/(iters+1))}
+  const acc=blank(T),mu={};
+  for(let k=0;k<N;k++){const m=playoffs(T,draw(acc),acc);mu[m]=(mu[m]||0)+1}
+  const res={};for(const c in T){const a=acc[c];res[c]={a:T[c].a||0,rs:SEASON?SEASON.pow[TI[c]]:0,wins:a.wins/N,make:a.make/N,bye:a.bye/N,wc:a.wc/N,div:a.div/N,conf:a.conf/N,sb:a.sb/N,win:a.win/N,eg:a.g/N,seed:a.seed.map(x=>x/N),r:T[c].r}}
+  const matchups=Object.entries(mu).map(([k,v])=>[k,v/N]).sort((x,y)=>y[1]-x[1]);
+  return {res,matchups,N,seedMode}}
+
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const pct=(x,d=0)=>x<0.0005?'–':x<0.01&&d===0?'<1%':(x*100).toFixed(d)+'%';
+const heat=x=>`background:rgba(var(--heat),${(x*0.55).toFixed(3)})`;
+const ALIAS={JAX:'JAC',LA:'LAR',WSH:'WAS',LVR:'LV'};
+function fromLive(d){KGAMES=d.games||[];SEEDOU=d.seedou||[];const rec=recordsFromSched()||{};const src=d.teams||{},sum={AFC:[0,0,0,0,0,0,0],NFC:[0,0,0,0,0,0,0]},T={};
+  for(const c in CONF){const x=src[c]||{};const sd=[0,1,2,3,4,5,6].map(k=>Math.max(0,+((x.seed||[])[k])||0));sd.forEach((v,k)=>sum[CONF[c]][k]+=v);T[c]={...TEAMS[c],...(rec[c]||{}),div:+x.div||0,cg:+x.cg||0,sb:+x.sb||0,conf:+x.conf||0,make:+x.make||0,seed:sd}}
+  const haveSeeds=Object.values(sum).every(a=>a.every(v=>v>0.3));
+  if(haveSeeds){for(let it=0;it<30;it++){const col={AFC:[0,0,0,0,0,0,0],NFC:[0,0,0,0,0,0,0]};for(const c in T)T[c].seed.forEach((v,k)=>col[CONF[c]][k]+=v);
+    for(const c in T){const t=T[c];t.seed=t.seed.map((v,k)=>col[CONF[c]][k]>0?v/col[CONF[c]][k]:0);const rs=t.seed.reduce((a,b)=>a+b,0);if(t.make>0&&rs>0&&it<29)t.seed=t.seed.map(v=>v*Math.min(1,t.make)/rs)}}}
+  for(const c in T){const t=T[c];if(haveSeeds)t.make=Math.min(1,t.seed.reduce((a,b)=>a+b,0));else delete t.seed}
+  return T}
+// Live relay: a Google Apps Script web app that fetches Kalshi server side (Kalshi refuses calls from web pages).
+// Paste the web app's /exec URL here, or open the page once with ?relay=<url> to save it in this browser.
+const RELAY_URL='https://script.google.com/macros/s/AKfycbw2DqHYZhJBNgxr-HXkTtuBWNd5gOEklwo-zyGin-HrdzjSPGIY_MbnO9RRgiX18jkfgA/exec';
+const relayUrl=(()=>{const q=new URLSearchParams(location.search).get('relay');if(q!==null){if(q)localStorage.setItem('oddsRelay',q);else localStorage.removeItem('oddsRelay')}
+  return localStorage.getItem('oddsRelay')||RELAY_URL})();
+async function getJSON(u){const r=await fetch(u,{cache:'no-store'});const d=await r.json().catch(()=>({error:'not JSON (HTTP '+r.status+')'}));
+  if(!r.ok||d.error)throw new Error(d.error||('HTTP '+r.status));return d}
+async function getOdds(){
+  let why='';
+  if(relayUrl){try{const d=await getJSON(relayUrl);d.via='relay';
+    try{const f=await getJSON('odds.json?t='+Date.now());for(const c in f.teams||{}){const x=d.teams[c]=d.teams[c]||{};for(const k of ['div','cg'])if(x[k]===undefined)x[k]=f.teams[c][k]}if(!d.games)d.games=f.games;if(!d.seedou)d.seedou=f.seedou}catch(e){}
+    return d}catch(e){why='live relay: '+(e.message||e)}}
+  try{const d=await getJSON('odds.json?t='+Date.now());d.via='file';d.why=why;return d}
+  catch(e){throw new Error((why?why+'; ':'')+'odds.json: '+e.message)}}
+// ---- nflverse player data: current teams, game logs, projections ----
+const PD={ready:false,byId:{},idx:{},ini:{},updated:null,lastWeek:0};
+const SCORING={passYd:.04,passTd:4,int:-1,pass300:3,rushYd:.1,rushTd:6,rush100:0,rec:1,recYd:.1,recTd:6,rec100:3,fl:-1,two:2}; // rush100: set to 3 if the contest pays a 100-yd rushing bonus
+const STATUS={RES:'IR/reserve',CUT:'released'};
+function nkey(n){return n.toLowerCase().replace(/[.'’]/g,'').replace(/-/g,' ').split(/\s+/).filter(w=>w&&!['jr','sr','ii','iii','iv','v'].includes(w)).join(' ')}
+function dkPts(l){const S=SCORING;return l[5]*S.passYd+l[6]*S.passTd+l[7]*S.int+(l[5]>=300?S.pass300:0)+l[9]*S.rushYd+l[10]*S.rushTd+(l[9]>=100?S.rush100:0)
+  +l[12]*S.rec+l[13]*S.recYd+l[14]*S.recTd+(l[13]>=100?S.rec100:0)+l[15]*S.fl+(l[16]||0)*S.two}
+function quant(a,q){if(!a.length)return 0;const s=a.slice().sort((x,y)=>x-y),i=(s.length-1)*q,lo=Math.floor(i);return s[lo]+(s[Math.ceil(i)]-s[lo])*(i-lo)}
+function projOf(p){ // In-house estimate: recency-weighted DK points per game (each older game counts 15% less), floor/ceiling = 20th/85th percentile
+  const g=p.logs.filter(l=>l[4]+l[8]+l[11]+l[12]>0).map(dkPts);if(!g.length)return {pg:0,fl:0,cl:0,gp:0,avg:0};
+  let w=0,s=0;g.slice().reverse().forEach((x,i)=>{const k=Math.pow(.85,i);w+=k;s+=k*x});
+  return {pg:s/w,fl:quant(g,.2),cl:quant(g,.85),gp:g.length,avg:g.reduce((a,b)=>a+b,0)/g.length}}
+function matchPlayer(name,pos){const k=nkey(name);let c=(PD.idx[k]||[]);const byPos=c.filter(id=>PD.byId[id].pos===pos);if(byPos.length)c=byPos;
+  if(c.length===1)return c[0];
+  if(!c.length){const w=k.split(' '),ik=pos+'|'+w[0][0]+'|'+w.slice(1).join(' ');c=(PD.ini[ik]||[]);if(c.length===1)return c[0]}
+  if(c.length>1)return c.slice().sort((a,b)=>PD.byId[b].logs.length-PD.byId[a].logs.length)[0];return null}

@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DraftKings Playoff Bestball Draft Companion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Companion page for a live draft: sits in a narrow window beside the draft room. Never talks to DraftKings.
+   Picks are logged by hand: click the player who went. Same dark sportsbook look as the research page. */
+:root{color-scheme:dark;--bg:#141414;--panel:#232323;--panel2:#2c2c2c;--ink:#fff;--mute:#a8a8a8;--rule:#383838;--acc:#f46c22;--acc2:#53d337}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Roboto,"Helvetica Neue",Arial,sans-serif}
+h1,h2{font-family:"Roboto Condensed",Roboto,sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:.01em;line-height:1.05;margin:0 0 .45em}
+h1{font-size:20px;margin:0}h2{font-size:17px}h3{font-size:14px;margin:1em 0 .3em;color:var(--mute);text-transform:uppercase;letter-spacing:.03em}
+a{color:var(--acc2)}
+.top{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;background:#000;padding:10px 12px;border-bottom:3px solid var(--acc2);position:sticky;top:0;z-index:5}
+.top .live{color:var(--mute);font-size:12px;flex:1 1 auto}
+.main{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:12px;max-width:1500px;margin:0 auto}
+@media(min-width:900px){.main{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:12px}
+.col{display:grid;gap:12px;align-content:start}
+input,select,textarea,button{font:inherit;color:var(--ink);background:var(--panel2);border:1px solid var(--rule);border-radius:4px;min-height:38px;padding:6px 10px}
+button{background:var(--acc2);color:#000;border:0;font-weight:700;cursor:pointer}button:hover{filter:brightness(1.08)}button.alt{background:var(--panel2);color:var(--ink);border:1px solid #4a4a4a}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+.clock{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:10px 12px;border-radius:8px;background:var(--panel);border:1px solid var(--rule)}
+.clock b{font-family:"Roboto Condensed";font-size:22px;text-transform:uppercase}.clock .sub{flex-basis:100%}
+.clock.me{background:#16320f;border-color:var(--acc2)}.clock.me b{color:var(--acc2)}
+.clock .sp{flex:1}
+.sub{color:var(--mute);font-size:12px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#q{flex:1 1 160px}
+.chips{display:flex;gap:4px;flex-wrap:wrap}.chips button{min-height:32px;padding:4px 10px;background:var(--panel2);color:var(--ink);border:1px solid #4a4a4a;font-weight:500}
+.chips button[aria-pressed=true]{background:var(--acc2);color:#000;border-color:var(--acc2);font-weight:700}
+.list{margin-top:8px;border-top:1px solid var(--rule)}
+.row{display:grid;grid-template-columns:2.6em minmax(0,1fr) auto;gap:2px 10px;width:100%;text-align:left;background:none;color:var(--ink);border:0;border-bottom:1px solid var(--rule);border-radius:0;padding:7px 4px;font-weight:400;min-height:0}
+.row:hover{background:var(--panel2);filter:none}
+.row .n{font-weight:700}.row .rk{color:var(--mute);font-variant-numeric:tabular-nums;font-size:12px;padding-top:2px}
+.row .r{text-align:right;font-variant-numeric:tabular-nums}.row .r b{font-size:15px}
+.row .tg{grid-column:2/4}
+.pos{font-size:11px;font-weight:700;padding:0 5px;border-radius:3px;background:var(--panel2);color:var(--acc2);border:1px solid var(--rule);margin-right:4px}
+.tag{display:inline-block;font-size:11px;padding:0 5px;border-radius:3px;border:1px solid var(--rule);color:var(--mute);margin:2px 4px 0 0}
+.tag.g{color:var(--acc2);border-color:#2f6b22}.tag.b{color:var(--acc);border-color:#7a3a16}
+.back{font-size:12px}.back.lo{color:var(--acc)}.back.hi{color:var(--acc2)}
+.more{margin-top:8px;width:100%}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:5px 6px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap}th{font-size:11px;color:var(--mute);text-transform:uppercase}
+th:first-child,td:first-child{text-align:left}
+.fun{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
+.fun b{font-family:"Roboto Condensed";font-size:24px;display:block;line-height:1.1}
+.facts{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px}.facts b{font-family:"Roboto Condensed";font-size:20px;color:var(--acc2);display:block;line-height:1}
+.facts .warn b{color:var(--acc)}
+.slots{display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:2px 8px}
+.slots .p{color:var(--mute);font-weight:700;font-size:12px;padding-top:1px}
+.seat{padding:5px 0;border-bottom:1px solid var(--rule)}.seat b{margin-right:6px}
+.log{max-height:300px;overflow:auto;font-size:13px}
+.log button{display:block;width:100%;text-align:left;background:none;color:var(--ink);border:0;border-bottom:1px solid var(--rule);border-radius:0;font-weight:400;min-height:0;padding:4px 2px}
+.log button.mine{color:var(--acc2)}.log button.fix{background:#3a2412}
+.fixbar{background:#3a2412;border:1px solid var(--acc);border-radius:6px;padding:6px 10px;margin-top:8px}
+details>summary{cursor:pointer;list-style:none}details>summary::-webkit-details-marker{display:none}
+details>summary h2::after{content:" +";color:var(--acc2)}details[open]>summary h2::after{content:" –"}
+details>summary h2{margin:0}
+label{display:inline-flex;gap:6px;align-items:center}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.grid3 label{display:grid;gap:2px;font-size:12px;color:var(--mute)}
+.note{color:var(--mute);font-size:12px;margin:.5em 0 0}
+footer{padding:12px;color:var(--mute);font-size:12px;text-align:center}
+</style></head><body>
+<header class="top">
+<h1>Draft Companion</h1>
+<span class="live" id="live">Loading odds…</span>
+<a href="./">Research</a>
+</header>
+
+<div class="main">
+<div class="col">
+  <div class="clock" id="clock"></div>
+  <div class="panel">
+    <div class="ctl">
+      <input id="q" type="search" placeholder="Player who went (Enter logs top match)" autocomplete="off" aria-label="Find player">
+      <button class="alt" id="undo">Undo</button>
+      <label class="sub">Seat <select id="seat" aria-label="Your seat"></select></label>
+    </div>
+    <div class="ctl" style="margin-top:8px">
+      <div class="chips" id="posf"></div>
+      <div class="chips" id="sortf"></div>
+    </div>
+    <div id="fixbar"></div>
+    <div class="list" id="board"></div>
+    <button class="alt more" id="more">Show more</button>
+  </div>
+</div>
+
+<div class="col">
+  <div class="panel" id="mine"></div>
+  <div class="panel" id="pod"></div>
+  <div class="panel"><h2>Draft Log</h2><div class="log" id="log"></div><p class="note">Click a pick to fix it, then click the right player.</p></div>
+  <details class="panel" id="setupbox"><summary><h2>Setup</h2></summary>
+    <div class="grid3" style="margin-top:10px">
+      <label>Teams<input id="nT" type="number" min="2" max="12"></label>
+      <label>Rounds<input id="nR" type="number" min="1" max="20"></label>
+    </div>
+    <div class="ctl" style="margin-top:10px"><button id="save">Save to portfolio</button><button class="alt" id="newd">New draft</button></div>
+    <p class="note" id="savemsg"></p>
+    <h3>ADP</h3>
+    <input type="file" id="file" accept=".csv,text/csv" aria-label="DraftKings rankings CSV">
+    <div class="ctl" style="margin-top:8px"><button class="alt" id="adpreset">Use built-in ADP</button></div>
+    <p class="note" id="adpmsg"></p>
+    <h3>Weights</h3>
+    <div class="grid3" id="tune"></div>
+  </details>
+  <details class="panel"><summary><h2>Portfolio</h2></summary><div id="port" style="margin-top:10px"></div></details>
+</div>
+</div>
+<footer>Independent fan-made tool. Not affiliated with or endorsed by DraftKings. It does not connect to DraftKings in any way.</footer>
+
+<script src="core.js"></script>
+<script>
+{
+const KEY='draftCompanion.v1';
+const DEF={seat:1,T:6,R:12,picks:[],port:[],w:[1,1,1.2,1.6],alpha:.35,ceilW:.35,stackW:28,stackCap:5,confW:8,podW:1,byeMax:3,expCap:35,expW:12,
+  tgt:{QB:[2,3],RB:[2,4],WR:[4,6],TE:[2,3]},pos:'ALL',sort:'auto',adp:null,adpName:''};
+const TUNE=[['stackW','Stack bonus'],['stackCap','Max per team'],['confW','Other conf stack'],['byeMax','Max bye players'],['alpha','Team odds weight'],['ceilW','Ceiling weight'],['expCap','Portfolio stack cap %'],['expW','Portfolio penalty']];
+const RN=['WC','Div','Conf','SB'];
+let S,P=[],byId=new Map(),TD={},Ebar=1,R=null,M=[],teams=structuredClone(TEAMS),show=25,simBusy=false;
+
+const pc0=x=>x<.005?'0%':pct(x);
+const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
+const own=i=>{const T=S.T,rd=Math.floor(i/T),k=i%T;return rd%2?T-1-k:k};
+const isMine=i=>own(i)===S.seat-1;
+const ord=i=>`${Math.floor(i/S.T)+1}.${String(i%S.T+1).padStart(2,'0')}`;
+function phi(x){const t=1/(1+.3275911*Math.abs(x)/Math.SQRT2),y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x/2);return x>=0?(1+y)/2:(1-y)/2}
+
+// ---- players: ADP list (built-in or uploaded DK CSV) matched to nflverse for current team, status and ceiling ----
+function setPlayers(){
+  const src=S.adp||ADP;P=src.map(a=>({id:a[1]+'|'+a[0],name:a[0],pos:a[1],team:ALIAS[a[2]]||a[2],e:a[3],cl:0,pg:0,out:false,nid:null}));
+  if(PD.ready)for(const p of P){const id=matchPlayer(p.name,p.pos);if(!id)continue;const x=PD.byId[id];p.nid=id;if(x.team)p.team=ALIAS[x.team]||x.team;p.cl=x.pr.cl;p.pg=x.pr.pg;p.out=x.status==='CUT'||x.status==='RES'}
+  byId=new Map(P.map(p=>[p.id,p]));
+  const ref={};for(const pos of ['QB','RB','WR','TE']){const c=P.filter(p=>p.pos===pos&&p.cl>0).sort((a,b)=>a.e-b.e).slice(0,12).map(p=>p.cl);ref[pos]=c.length?c.reduce((a,b)=>a+b,0)/c.length:0}
+  for(const p of P)p.cf=p.cl>0&&ref[p.pos]>0?Math.max(.8,Math.min(1.25,Math.pow(p.cl/ref[p.pos],S.ceilW))):1}
+
+// ---- team odds from the sim: chance each team plays in each playoff round ----
+function derive(){
+  for(const c in CONF){const r=R&&R[c]?R[c]:{wc:0,div:0,conf:0,sb:0,bye:0,eg:0,make:0};const rr=[r.wc,r.div,r.conf,r.sb];const W=S.w.reduce((a,b)=>a+b,0)||1;
+    TD[c]={r:rr,E:rr.reduce((a,x,i)=>a+x*S.w[i],0)/W,bye:r.bye,sb:r.sb,make:r.make,eg:r.eg}}
+  const es=Object.values(TD).map(t=>t.E).sort((a,b)=>b-a).slice(0,14);Ebar=es.reduce((a,b)=>a+b,0)/14||1}
+
+function ctx(){
+  const N=S.T*S.R,cur=S.picks.length,taken=new Set(S.picks),mine=[],seats=Array.from({length:S.T},()=>({}));
+  S.picks.forEach((id,i)=>{const p=byId.get(id);if(!p)return;const s=own(i);seats[s][p.team]=(seats[s][p.team]||0)+1;if(s===S.seat-1)mine.push(p)});
+  const my=seats[S.seat-1],opp={};seats.forEach((m,s)=>{if(s!==S.seat-1)for(const t in m)opp[t]=(opp[t]||0)+m[t]});
+  const pc={QB:0,RB:0,WR:0,TE:0};mine.forEach(p=>pc[p.pos]=(pc[p.pos]||0)+1);
+  let nm=-1,nm2=-1;for(let i=cur;i<N;i++)if(isMine(i)){if(nm<0)nm=i;else{nm2=i;break}}
+  const target=cur<N&&isMine(cur)?nm2:nm;
+  let left=0;for(let i=cur;i<N;i++)if(isMine(i))left++;
+  const stackConf={AFC:0,NFC:0};for(const t in my)if(my[t]>=2&&CONF[t])stackConf[CONF[t]]++;
+  const share={},nP=S.port.length;if(nP){for(const d of S.port){const c={};d.teams.forEach(t=>c[t]=(c[t]||0)+1);for(const t in c)if(c[t]>=2)share[t]=(share[t]||0)+1}for(const t in share)share[t]/=nP}
+  const qbT=new Set(mine.filter(p=>p.pos==='QB').map(p=>p.team)),pcT=new Set(mine.filter(p=>p.pos==='WR'||p.pos==='TE').map(p=>p.team));
+  const byeMine=mine.filter(p=>TD[p.team]&&TD[p.team].bye>=.5).length;
+  return {N,cur,taken,mine,seats,my,opp,pc,target,left,stackConf,share,nP,qbT,pcT,byeMine,done:cur>=N,onMe:cur<N&&isMine(cur)}}
+
+function score(p,c){
+  const tags=[];const td=TD[p.team]||{E:0,r:[0,0,0,0],bye:0,sb:0};const rel=Math.min(td.E/Ebar,1.5);
+  const V=100*Math.exp(-(p.e-1)/30);const mult=Math.max(.15,Math.min(1.6,Math.pow(Math.max(td.E,1e-4)/Ebar,S.alpha)));
+  const vs=Math.max(.2,Math.sqrt(V/100));let s=V*mult*p.cf;
+  if(p.out){s*=.05;tags.push(['b','out'])}
+  if(mult<.6)tags.push(['b','long shot team']);if(p.cf>=1.1)tags.push(['g','high ceiling']);
+  const n=c.my[p.team]||0;
+  if(n>0){const b=n<S.stackCap?S.stackW*rel*vs*(1+.25*(n-1)):-S.stackW*.5*(n-S.stackCap+1);s+=b;tags.push([b>0?'g':'b',`${n} ${p.team} owned`])}
+  if((p.pos==='QB'&&c.pcT.has(p.team))||((p.pos==='WR'||p.pos==='TE')&&c.qbT.has(p.team))){s+=S.stackW*.5*rel*vs;tags.push(['g','QB pair'])}
+  if(CONF[p.team]&&n<2){const me=CONF[p.team],ot=me==='AFC'?'NFC':'AFC';if(c.stackConf[ot]>0&&c.stackConf[me]===0&&rel>=.8){s+=S.confW*vs;tags.push(['g',`${me} stack needed`])}}
+  if(td.bye>=.5&&c.byeMine>=S.byeMax){s-=14;tags.push(['b','bye-heavy'])}
+  const oc=c.opp[p.team]||0;if(oc){s-=Math.min(8,S.podW*oc)}if(oc>=3)tags.push(['','pod has '+oc]);
+  const sh=c.share[p.team]||0;if(n<2&&c.nP&&sh*100>S.expCap){s-=S.expW*Math.min(1,(sh*100-S.expCap)/S.expCap);tags.push(['b',`stacked in ${Math.round(sh*100)}% of drafts`])}
+  const t=S.tgt[p.pos];if(t&&!c.done){const cnt=c.pc[p.pos]||0;let miss=0;for(const k in S.tgt)miss+=Math.max(0,S.tgt[k][0]-(c.pc[k]||0));
+    if(cnt>=t[1]){s*=.25;tags.push(['b',`${p.pos} full`])}
+    else if(cnt<t[0]&&miss>=c.left-1){s+=miss>=c.left?25:8;tags.push(['g',`need ${p.pos}`])}
+    else if(cnt>=t[0]&&miss>=c.left){s*=.1;tags.push(['b','fill needs first'])}}
+  return {s,tags}}
+// chance a player is still there at your next pick, from ADP with spread that grows later in the draft
+function backP(p,c){if(c.target<0)return null;const sd=2+.2*p.e,a=1-phi((c.cur+.5-p.e)/sd),b=1-phi((c.target+.5-p.e)/sd);return a<=1e-6?0:Math.min(1,b/a)}
+const upside=p=>{const t=TD[p.team];return t&&!p.out?p.cl*(t.r[0]+t.r[1]+t.r[2]+2*t.r[3]):0};
+
+// ---- rendering ----
+function renderClock(c){const el=$('clock');
+  if(c.done){el.className='clock';el.innerHTML='<b>Draft complete</b><span class="sub">Save it to your portfolio in Setup.</span>';return}
+  const away=c.target<0||c.onMe?'':`Your next pick ${ord(c.target)}, ${c.target-c.cur} away`;
+  const nx=c.onMe&&c.target>=0?`After this: ${ord(c.target)}, ${c.target-c.cur} picks later`:'';
+  el.className='clock'+(c.onMe?' me':'');
+  el.innerHTML=`<span>Pick ${ord(c.cur)} · #${c.cur+1}</span><span class="sp"></span><b>${c.onMe?'You are up':'Seat '+(own(c.cur)+1)+' picking'}</b><span class="sub">${away||nx}</span>`}
+function renderBoard(c){
+  const q=$('q').value.trim().toLowerCase();const sortBy=S.sort==='auto'?(c.onMe?'best':'adp'):S.sort;
+  let rows=P.filter(p=>!c.taken.has(p.id)).map(p=>({p,...score(p,c),bp:backP(p,c),up:upside(p)}));
+  if(S.pos!=='ALL')rows=rows.filter(r=>r.p.pos===S.pos);
+  if(q)rows=rows.filter(r=>r.p.name.toLowerCase().includes(q)||nkey(r.p.name).includes(nkey(q))||r.p.team.toLowerCase()===q);
+  rows.sort(sortBy==='adp'?(a,b)=>a.p.e-b.p.e:sortBy==='up'?(a,b)=>b.up-a.up:(a,b)=>b.s-a.s);
+  const mx=Math.max(1,...rows.slice(0,40).map(r=>r.s));
+  $('board').innerHTML=rows.slice(0,show).map((r,i)=>{const p=r.p,td=TD[p.team];
+    const bp=r.bp===null?'':`<span class="back ${r.bp<.35?'lo':r.bp>.75?'hi':''}">back ${Math.round(r.bp*100)}%</span>`;
+    return `<button class="row" data-id="${esc(p.id)}"><span class="rk">${i+1}</span><span><span class="pos">${esc(p.pos)}</span><span class="n">${esc(p.name)}</span> <span class="sub">${esc(p.team)}</span></span>
+    <span class="r"><b>${Math.round(r.s/mx*100)}</b> <span class="sub">ADP ${p.e.toFixed(1)}</span></span>
+    <span class="tg"><span class="sub">SB ${td?pct(td.sb):'–'} · Up ${r.up?r.up.toFixed(1):'–'}</span> ${bp} ${r.tags.map(t=>`<span class="tag ${t[0]}">${esc(t[1])}</span>`).join('')}</span></button>`}).join('')||'<p class="note">No players match.</p>';
+  $('more').hidden=rows.length<=show;
+  $('posf').innerHTML=['ALL','QB','RB','WR','TE'].map(x=>`<button data-pos="${x}" aria-pressed="${S.pos===x}">${x==='ALL'?'All':x}</button>`).join('');
+  $('sortf').innerHTML=[['auto','Auto'],['best','Best'],['adp','ADP'],['up','Upside']].map(([k,l])=>`<button data-sort="${k}" aria-pressed="${S.sort===k}" title="${k==='auto'?'ADP while others pick, Best when you are up':''}">${l}</button>`).join('');
+  $('fixbar').innerHTML=S.fix!=null&&S.picks[S.fix]?`<div class="fixbar">Fixing pick ${ord(S.fix)} (${esc(byId.get(S.picks[S.fix])?.name||'?')}). Click the right player. <button class="alt" id="fixx" style="min-height:28px;padding:2px 8px">Cancel</button></div>`:''}
+function renderMine(c){
+  const ex=[0,1,2,3].map(i=>c.mine.reduce((a,p)=>a+(TD[p.team]?TD[p.team].r[i]:0),0));
+  const pairs=sbPairs(c),p5=pairs.filter(x=>x.k>=5).reduce((a,x)=>a+x.pr,0),p3=pairs.filter(x=>x.k>=3).reduce((a,x)=>a+x.pr,0);
+  const tms=Object.keys(c.my).sort((a,b)=>c.my[b]-c.my[a]||(TD[b]?.E||0)-(TD[a]?.E||0));
+  const qbs=c.pc.QB,wcActive=c.mine.filter(p=>TD[p.team]&&TD[p.team].bye<.5).length;
+  const byPos=['QB','RB','WR','TE'].map(pos=>`<span class="p">${pos} ${c.pc[pos]||0}</span><span>${c.mine.filter(p=>p.pos===pos).map(p=>`${esc(p.name)} <span class="sub">${esc(p.team)}</span>`).join(', ')||'<span class="sub">–</span>'}</span>`).join('');
+  const top=pairs.slice().sort((a,b)=>b.pr-a.pr).slice(0,5);
+  $('mine').innerHTML=`<h2>Your Team</h2><div class="slots">${byPos}</div>
+   <p class="note" style="color:var(--ink)">${tms.length?tms.map(t=>`<b>${esc(t)}</b> ${c.my[t]}`).join(' · '):'No picks yet'}</p>
+   <div class="facts"><span${c.byeMine>S.byeMax?' class="warn"':''}><b>${c.byeMine}</b>likely bye</span><span><b>${wcActive}</b>active WC</span><span${c.mine.length>=8&&qbs<2?' class="warn"':''}><b>${qbs}</b>QBs</span><span><b>${pc0(p3)}</b>3+ in SB</span><span><b>${pc0(p5)}</b>5+ in SB</span></div>
+   <h3>Players alive, by round</h3><div class="fun">${ex.map((v,i)=>`<div><b>${v.toFixed(1)}</b><span class="sub">${RN[i]}</span></div>`).join('')}</div>
+   <h3>Most likely Super Bowls</h3><table><tr><th>Matchup</th><th>Chance</th><th>Your players</th></tr>${top.map(x=>`<tr><td>${x.a} v ${x.n}</td><td>${pct(x.pr,1)}</td><td>${x.k}</td></tr>`).join('')}</table>`}
+function sbPairs(c){const out=[];if(M.length){for(const [k,v] of M){const [a,n]=k.split('-');out.push({a,n,pr:v,k:(c.my[a]||0)+(c.my[n]||0)})}return out}
+  const A=Object.keys(CONF).filter(t=>CONF[t]==='AFC'),N=Object.keys(CONF).filter(t=>CONF[t]==='NFC');const sa=A.reduce((x,t)=>x+(TD[t]?.sb||0),0)||1,sn=N.reduce((x,t)=>x+(TD[t]?.sb||0),0)||1;
+  for(const a of A)for(const n of N){const pr=(TD[a]?.sb||0)/sa*(TD[n]?.sb||0)/sn;if(pr>0)out.push({a,n,pr,k:(c.my[a]||0)+(c.my[n]||0)})}return out}
+function renderPod(c){
+  const rows=c.seats.map((m,s)=>{const st=Object.keys(m).filter(t=>m[t]>=2).sort((a,b)=>m[b]-m[a]);const qb=S.picks.map((id,i)=>[byId.get(id),i]).filter(([p,i])=>p&&own(i)===s&&p.pos==='QB').map(([p])=>p.team);
+    return `<div class="seat"><b>Seat ${s+1}${s===S.seat-1?' (you)':''}</b>${st.length?st.map(t=>`${esc(t)}×${m[t]}`).join(', '):'<span class="sub">no stacks yet</span>'}${qb.length?` <span class="sub">QB ${qb.map(esc).join(', ')}</span>`:''}</div>`}).join('');
+  const hot=Object.keys(c.opp).filter(t=>c.opp[t]>=3).sort((a,b)=>c.opp[b]-c.opp[a]);
+  $('pod').innerHTML=`<h2>Pod Stacks</h2>${rows}${hot.length?`<p class="note">Most taken by others: ${hot.map(t=>`${esc(t)} ${c.opp[t]}`).join(', ')}</p>`:''}`}
+function renderLog(){
+  $('log').innerHTML=S.picks.map((id,i)=>{const p=byId.get(id);return `<button data-i="${i}" class="${isMine(i)?'mine':''}${S.fix===i?' fix':''}">${ord(i)} · S${own(i)+1} · ${p?`${esc(p.name)} <span class="sub">${esc(p.pos)} ${esc(p.team)}</span>`:esc(id)}</button>`}).reverse().join('')||'<p class="note">No picks yet.</p>'}
+function renderPort(){
+  const n=S.port.length;if(!n){$('port').innerHTML='<p class="note">No saved drafts.</p>';return}
+  const ex={},st={};for(const d of S.port){const c={};d.teams.forEach(t=>c[t]=(c[t]||0)+1);for(const t in c){ex[t]=(ex[t]||0)+1;if(c[t]>=2)st[t]=(st[t]||0)+1}}
+  const ts=Object.keys(ex).sort((a,b)=>(st[b]||0)-(st[a]||0)||ex[b]-ex[a]);
+  $('port').innerHTML=`<table><tr><th>Team</th><th>Any</th><th>Stacked</th><th>SB</th></tr>${ts.map(t=>`<tr><td>${esc(t)}</td><td>${pct(ex[t]/n)}</td><td>${pct((st[t]||0)/n)}</td><td>${TD[t]?pct(TD[t].sb):'–'}</td></tr>`).join('')}</table>
+   <h3>Saved drafts (${n})</h3>${S.port.map((d,i)=>`<div class="seat"><b>${esc(d.at)}</b> seat ${d.seat} <span class="sub">${esc(d.names.join(', '))}</span> <button class="alt" data-del="${i}" style="min-height:26px;padding:0 8px">Delete</button></div>`).join('')}`}
+function renderSetup(){
+  $('seat').innerHTML=Array.from({length:S.T},(_,i)=>`<option value="${i+1}"${S.seat===i+1?' selected':''}>${i+1}</option>`).join('');
+  $('nT').value=S.T;$('nR').value=S.R;
+  $('tune').innerHTML=TUNE.map(([k,l])=>`<label>${l}<input type="number" step="any" data-k="${k}" value="${S[k]}"></label>`).join('');
+  $('adpmsg').textContent=S.adp?`Using ${S.adpName||'uploaded file'}: ${S.adp.length} players.`:`Using built-in ADP: ${ADP.length} players.`}
+function render(){derive();const c=ctx();renderClock(c);renderBoard(c);renderMine(c);renderPod(c);renderLog()}
+
+// ---- actions ----
+function pick(id){
+  if(S.fix!=null){if(!S.picks.includes(id))S.picks[S.fix]=id;S.fix=null}
+  else{if(S.picks.length>=S.T*S.R||S.picks.includes(id))return;S.picks.push(id)}
+  $('q').value='';save();render();$('q').focus()}
+$('board').onclick=e=>{const b=e.target.closest('.row');if(b)pick(b.dataset.id)};
+$('q').addEventListener('input',()=>{show=25;renderBoard(ctx())});
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter'){const b=$('board').querySelector('.row');if(b)pick(b.dataset.id)}else if(e.key==='Escape'){$('q').value='';S.fix=null;render()}});
+$('undo').onclick=()=>{if(S.fix!=null){S.fix=null}else S.picks.pop();save();render()};
+$('more').onclick=()=>{show+=25;renderBoard(ctx())};
+$('posf').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.pos=b.dataset.pos;save();renderBoard(ctx())};
+$('sortf').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.sort=b.dataset.sort;save();renderBoard(ctx())};
+$('fixbar').onclick=e=>{if(e.target.id==='fixx'){S.fix=null;render()}};
+$('log').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;S.fix=S.fix===i?null:i;render();$('q').focus()};
+$('seat').onchange=()=>{S.seat=+$('seat').value;save();render()};
+$('nT').onchange=()=>{S.T=Math.max(2,Math.min(12,+$('nT').value||6));S.seat=Math.min(S.seat,S.T);save();renderSetup();render()};
+$('nR').onchange=()=>{S.R=Math.max(1,Math.min(20,+$('nR').value||12));save();render()};
+$('tune').onchange=e=>{const k=e.target.dataset.k;if(!k)return;const v=parseFloat(e.target.value);if(!isNaN(v))S[k]=v;if(k==='ceilW')setPlayers();save();render()};
+$('newd').onclick=()=>{if(S.picks.length&&!confirm('Clear this draft? Save it to your portfolio first if you want to keep it.'))return;S.picks=[];S.fix=null;save();render()};
+$('save').onclick=()=>{const c=ctx();if(!c.mine.length){$('savemsg').textContent='No picks for your seat yet.';return}
+  S.port.push({at:new Date().toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}),seat:S.seat,teams:c.mine.map(p=>p.team),names:c.mine.map(p=>p.name)});
+  save();$('savemsg').textContent=`Saved. ${S.port.length} drafts in portfolio.`;renderPort();render()};
+$('port').onclick=e=>{const b=e.target.closest('[data-del]');if(!b)return;S.port.splice(+b.dataset.del,1);save();renderPort();render()};
+$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;const lines=(await f.text()).split(/\r?\n/);
+  const split=l=>{const o=[];let q=false,x='';for(const ch of l){if(ch==='"')q=!q;else if(ch===','&&!q){o.push(x);x=''}else x+=ch}o.push(x);return o.map(s=>s.trim())};
+  const h=split(lines[0]).map(s=>s.toLowerCase()),iN=h.indexOf('name'),iP=h.indexOf('position'),iA=h.indexOf('adp'),iT=h.indexOf('team');
+  if([iN,iP,iA,iT].some(i=>i<0)){$('adpmsg').textContent='That file is missing a Name, Position, ADP or Team column.';return}
+  const out=[];for(const l of lines.slice(1)){const r=split(l),a=parseFloat(r[iA]);if(!r[iN]||isNaN(a))continue;const t=(r[iT]||'').toUpperCase();out.push([r[iN],r[iP],ALIAS[t]||t,Math.round(a*10)/10])}
+  if(!out.length){$('adpmsg').textContent='No players with ADP in that file.';return}
+  const lost=S.picks.filter(id=>!out.some(a=>a[1]+'|'+a[0]===id)).length;
+  S.adp=out.sort((a,b)=>a[3]-b[3]);S.adpName=f.name;setPlayers();
+  // keep picks of players that dropped out of the file so the board stays in order
+  for(const id of S.picks)if(!byId.has(id)){const [pos,...n]=id.split('|');const p={id,name:n.join('|'),pos,team:'',e:999,cl:0,pg:0,cf:1,out:false};P.push(p);byId.set(id,p)}
+  save();renderSetup();render();if(lost)$('adpmsg').textContent+=` ${lost} drafted players were not in the file.`};
+$('adpreset').onclick=()=>{S.adp=null;S.adpName='';setPlayers();save();renderSetup();render()};
+document.addEventListener('keydown',e=>{if(e.key==='/'&&document.activeElement!==$('q')&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();$('q').focus()}});
+
+// ---- odds: same live Kalshi feed and sim as the research page ----
+function simulate(){if(simBusy)return;simBusy=true;setTimeout(()=>{try{const out=run(teams,{iters:12,calN:2500,N:15000});R=out.res;M=out.matchups;render();renderPort()}finally{simBusy=false}},20)}
+async function loadLive(){
+  try{const d=await getOdds();if(!d.teams||!Object.keys(d.teams).length)throw new Error('no NFL markets');
+    teams=fromLive(d);let at=new Date(d.updated);if(isNaN(at))at=new Date();
+    $('live').textContent=`Kalshi ${d.via==='relay'?'live':'feed'} · ${at.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}`;simulate()}
+  catch(e){$('live').textContent='Live odds unavailable · using saved snapshot';$('live').title=e.message}}
+async function boot(){
+  try{S=Object.assign(structuredClone(DEF),JSON.parse(localStorage.getItem(KEY))||{})}catch(e){S=structuredClone(DEF)}
+  S.fix=null;setPlayers();renderSetup();render();renderPort();$('q').focus();
+  const pl=getData('players.json').then(d=>{PD.byId=d.players;PD.lastWeek=d.last_week;
+    for(const id in PD.byId){const x=PD.byId[id];x.pr=projOf(x);const k=nkey(x.n);(PD.idx[k]=PD.idx[k]||[]).push(id);const w=k.split(' ');if(w.length>1){const ik=x.pos+'|'+w[0][0]+'|'+w.slice(1).join(' ');(PD.ini[ik]=PD.ini[ik]||[]).push(id)}}
+    PD.ready=true;setPlayers();render()}).catch(()=>{});
+  try{SCHED=await getData('schedule.json');const rec=recordsFromSched();for(const c in teams)if(rec[c])Object.assign(teams[c],rec[c])}catch(e){SCHED=null}
+  simulate();await loadLive();setInterval(loadLive,10*60e3);await pl}
+boot();
+}
+</script>
+</body></html>
