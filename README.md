@@ -1,4 +1,4 @@
-# NFL playoff best ball research page
+# DraftKings Playoff Bestball Research Station
 
 Live site: https://horsebot9000.github.io/nflplayoffbestball26/
 
@@ -24,6 +24,12 @@ The page rechecks every 5 minutes.
    To try it first without editing, open the site with `?relay=<that URL>`; the page remembers it in that browser.
 
 If you later edit Code.gs, use Deploy > Manage deployments > edit > New version so the same URL picks it up.
+
+## Season sim
+`scripts/build_schedule.py` pulls the nflverse schedule into `schedule.json`. The page plays out every
+remaining regular-season game (Kalshi game market if listed, else the sportsbook spread, else a power
+rating fit to those lines), applies tiebreakers (record, head-to-head, division, conference), seeds 1-7,
+and calibrates to Kalshi's make-playoff, seed and seed over/under markets. Click a team for its card.
 
 ## Player data
 `scripts/build_players.py` pulls nflverse (nflfastR) weekly rosters and player stats into `players.json`:

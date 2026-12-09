@@ -23,10 +23,10 @@ function doGet() {
   return ContentService.createTextOutput(body).setMimeType(ContentService.MimeType.JSON);
 }
 
-function markets(series) {
+function markets(series, status) {
   let out = [], cursor = '';
   for (let i = 0; i < 20; i++) {
-    const url = KALSHI + '/markets?series_ticker=' + series + '&limit=1000' + (cursor ? '&cursor=' + encodeURIComponent(cursor) : '');
+    const url = KALSHI + '/markets?series_ticker=' + series + '&limit=1000' + (status ? '&status=' + status : '') + (cursor ? '&cursor=' + encodeURIComponent(cursor) : '');
     const r = UrlFetchApp.fetch(url, {muteHttpExceptions: true, headers: {Accept: 'application/json'}});
     if (r.getResponseCode() !== 200) throw new Error('Kalshi HTTP ' + r.getResponseCode() + ' for ' + series);
     const d = JSON.parse(r.getContentText());
@@ -82,9 +82,15 @@ function build() {
     const k = parseInt(tag.slice(5), 10) - 1;
     if (k >= 0 && k < 7) { const t = team(m); t.seed[k] = price(m); t.cname = tag.slice(2, 5); }
   }
+  const code = t => { const c = t.split('-').pop().toUpperCase(); return ALIAS[c] || c; };
+  const games = markets('KXNFLGAME', 'open').map(m => ({ticker: m.ticker, event: m.event_ticker || '', team: code(m.ticker), p: price(m),
+    close: m.expected_expiration_time || m.close_time, title: m.title || ''}));
+  const seedou = markets('KXNFLSEEDOU', 'open').map(m => ({ticker: m.ticker, event: m.event_ticker || '', p: price(m), title: m.title || '',
+    sub: m.yes_sub_title || '', strike: m.floor_strike !== undefined ? m.floor_strike : m.cap_strike}));
+  raw.games = games; raw.seedou = seedou;
   const counts = {};
   for (const k in raw) counts[k] = raw[k].length;
-  return {updated: new Date().toISOString(), season: season, source: 'Kalshi public market data via Apps Script (bid/ask mid)', teams: teams, counts: counts};
+  return {updated: new Date().toISOString(), season: season, source: 'Kalshi public market data via Apps Script (bid/ask mid)', teams: teams, games: games, seedou: seedou, counts: counts};
 }
 
 /** Run this once from the editor to check it works (View > Logs). */
