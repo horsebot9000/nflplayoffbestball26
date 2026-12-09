@@ -220,7 +220,8 @@ function recordsFromSched(){if(!SCHED)return null;const r={};for(const c of TIX)
 function seedOuTargets(){ // KXNFLSEEDOU-27-<TEAM><k>: P(seed k or better)
   const o={};for(const m of SEEDOU){const mm=(m.ticker||'').match(/-([A-Z]+?)(\d)$/);if(!mm)continue;let c=ALIAS[mm[1]]||mm[1];if(!CONF[c])continue;(o[c]=o[c]||[]).push([+mm[2],m.p])}
   return o}
-async function loadSchedule(){try{const r=await fetch('schedule.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);SCHED=await r.json();
+async function getData(f){for(const u of [f,'data/'+f]){try{const r=await fetch(u+'?t='+Date.now(),{cache:'no-store'});if(r.ok)return await r.json()}catch(e){}}throw new Error(f+' not found')}
+async function loadSchedule(){try{SCHED=await getData('schedule.json');
     const rec=recordsFromSched();for(const c in teams)if(rec[c])Object.assign(teams[c],rec[c]);$('odds').value=oddsText(teams)}catch(e){SCHED=null}}
 function game(T,h,a,neutral){return Math.random()<pWin(T[h].r,T[a].r,!neutral)?h:a}
 function playoffs(T,field,acc){
@@ -350,8 +351,8 @@ function matchPlayer(name,pos){const k=nkey(name);let c=(PD.idx[k]||[]);const by
   if(c.length>1)return c.slice().sort((a,b)=>PD.byId[b].logs.length-PD.byId[a].logs.length)[0];return null}
 function applyPlayers(){if(!PD.ready)return;for(const p of adp){const id=matchPlayer(p[0],p[1]);p[4]=id;if(id){const x=PD.byId[id];if(x.team)p[2]=x.team}}}
 async function loadPlayers(){
-  try{const r=await fetch('players.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);const d=await r.json();
-    PD.byId=d.players;PD.updated=new Date(d.updated);PD.lastWeek=d.last_week;
+  try{const d=await getData('players.json');
+    PD.byId=d.players;PD.updated=d.updated?new Date(d.updated):null;PD.lastWeek=d.last_week;
     for(const id in PD.byId){const x=PD.byId[id];x.pr=projOf(x);const k=nkey(x.n);(PD.idx[k]=PD.idx[k]||[]).push(id);
       const w=k.split(' ');if(w.length>1){const ik=x.pos+'|'+w[0][0]+'|'+w.slice(1).join(' ');(PD.ini[ik]=PD.ini[ik]||[]).push(id)}}
     PD.ready=true;applyPlayers();teamSelect();if(R)renderAll();if(SLOT)runSlots()}
@@ -371,7 +372,7 @@ function openCard(id){const x=PD.byId[id];if(!x)return;const pr=x.pr,eg=(R&&R[x.
     <p class="sub" style="margin:.8em 0 .3em">${pr.gp} games, ${f1(pr.avg||0)} DK pts/game. ${line}.</p>
     <div class="scroll"><table><thead><tr>${head.map((h,i)=>`<th${i<2?' class="l"':''}>${h}</th>`).join('')}</tr></thead><tbody>${logs.map(l=>`<tr>${row(l).map((v,i)=>`<td${i<2?' class="l"':''}${i===2?' class="dk"':''}>${esc(String(v))}</td>`).join('')}</tr>`).join('')||'<tr><td class="l" colspan="10">No games this season.</td></tr>'}</tbody></table></div>
     <p class="note">Projection is a simple in-house estimate, not a published projection: recency-weighted DK points per game (each older game counts 15% less), ceiling is the 85th percentile game. Upside = ceiling × expected playoff games, with the Super Bowl counted double.${out?' Listed as '+STATUS[x.status]+', so the playoff projection is 0.':''}</p>
-    <p class="note">Stats through week ${PD.lastWeek}, updated ${PD.updated.toLocaleDateString([],{month:'short',day:'numeric'})}. DK points use full PPR, 4-pt pass TDs, +3 for 300 pass yd and 100 rec yd${SCORING.rush100?' and 100 rush yd':''}.</p>`;
+    <p class="note">Stats through week ${PD.lastWeek}. DK points use full PPR, 4-pt pass TDs, +3 for 300 pass yd and 100 rec yd${SCORING.rush100?' and 100 rush yd':''}.</p>`;
   if(!$('card').open)$('card').showModal();$('card').scrollTop=0}
 // ---- Draft slot study: which team stacks each DK seat can build (6 seats, 12-round snake) ----
 const SEATS=6,ROUNDS=12,SN=300;

@@ -8,7 +8,7 @@ on:
     - cron: "*/10 * * * *"  # every 10 minutes (GitHub may run scheduled jobs a few minutes late)
 
 permissions:
-  contents: read
+  contents: write   # to save a fallback copy of the nflverse data files in data/
   actions: read
   pages: write
   id-token: write
@@ -61,13 +61,30 @@ jobs:
           path: _site
 
       - id: deploy
+        continue-on-error: true
         uses: actions/deploy-pages@v4
+
+      - name: Retry the deploy once if GitHub hiccuped
+        if: steps.deploy.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+
+      - name: Save a fallback copy of the data files on main (only when they change)
+        continue-on-error: true
+        run: |
+          mkdir -p data
+          for f in players.json schedule.json; do [ -s "_site/$f" ] && python3 -c "import json,sys;d=json.load(open('_site/$f'));d.pop('updated',None);json.dump(d,open('data/$f','w'),separators=(',',':'))"; done
+          git add data
+          if ! git diff --cached --quiet; then
+            git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Update nflverse data snapshot"
+            git push
+          fi
 
       - name: Check the live site serves the data files
         run: |
           sleep 30
-          for f in odds.json players.json schedule.json; do
-            curl -sf "${{ steps.deploy.outputs.page_url }}$f?t=$(date +%s)" | head -c 120 || echo "MISSING $f"; echo
+          curl -sf "https://horsebot9000.github.io/nflplayoffbestball26/?t=$(date +%s)" | grep -c "getData(" || echo "MISSING new index.html"
+          for f in odds.json players.json schedule.json data/players.json; do
+            curl -sf "https://horsebot9000.github.io/nflplayoffbestball26/$f?t=$(date +%s)" | head -c 120 || echo "MISSING $f"; echo
           done
 
       - name: Check the Apps Script live relay
