@@ -66,7 +66,7 @@ th:first-child,td:first-child{text-align:left}
 .fun{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
 .fun b{font-family:"Roboto Condensed";font-size:24px;display:block;line-height:1.1}
 .facts{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px}.facts b{font-family:"Roboto Condensed";font-size:20px;color:var(--acc2);display:block;line-height:1}
-.facts .warn b{color:var(--acc)}
+.facts .warn b{color:#f5c542}.facts .bad b{color:#ff5a4f}
 .slots{display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:2px 8px}
 .slots .p{color:var(--mute);font-weight:700;font-size:12px;padding-top:1px}
 .seat{padding:5px 0;border-bottom:1px solid var(--rule)}.seat b{margin-right:6px}
@@ -138,9 +138,9 @@ footer{padding:12px;color:var(--mute);font-size:12px;text-align:center}
 <script>
 {
 const KEY='draftCompanion.v1';
-const DEF={seat:1,T:6,R:12,picks:[],port:[],w:[1,1,1.2,1.6],alpha:.35,ceilW:.35,stackW:28,stackCap:5,confW:8,podW:1,byeMax:3,expCap:35,expW:12,
+const DEF={seat:1,T:6,R:12,picks:[],port:[],w:[1,1,1.2,1.6],alpha:.35,ceilW:.35,stackW:28,wcW:20,stackCap:5,confW:8,podW:1,byeMax:3,expCap:35,expW:12,
   tgt:{QB:[2,3],RB:[2,4],WR:[4,6],TE:[2,3]},pos:'ALL',sort:'auto',adp:null,adpName:''};
-const TUNE=[['stackW','Stack bonus'],['stackCap','Max per team'],['confW','Other conf stack'],['byeMax','Max bye players'],['alpha','Team odds weight'],['ceilW','Ceiling weight'],['expCap','Portfolio stack cap %'],['expW','Portfolio penalty']];
+const TUNE=[['stackW','Stack bonus'],['stackCap','Max per team'],['confW','Other conf stack'],['byeMax','Max bye players'],['wcW','WC coverage weight'],['alpha','Team odds weight'],['ceilW','Ceiling weight'],['expCap','Portfolio stack cap %'],['expW','Portfolio penalty']];
 const RN=['WC','Div','Conf','SB'];
 let S,P=[],byId=new Map(),TD={},Ebar=1,R=null,M=[],teams=structuredClone(TEAMS),show=25,simBusy=false;
 
@@ -162,7 +162,7 @@ function setPlayers(){
 // ---- team odds from the sim: chance each team plays in each playoff round ----
 function derive(){
   for(const c in CONF){const r=R&&R[c]?R[c]:{wc:0,div:0,conf:0,sb:0,bye:0,eg:0,make:0};const rr=[r.wc,r.div,r.conf,r.sb];const W=S.w.reduce((a,b)=>a+b,0)||1;
-    TD[c]={r:rr,E:rr.reduce((a,x,i)=>a+x*S.w[i],0)/W,bye:r.bye,sb:r.sb,make:r.make,eg:r.eg}}
+    TD[c]={r:rr,E:rr.reduce((a,x,i)=>a+x*S.w[i],0)/W,bye:r.bye,sb:r.sb,make:r.make,eg:r.eg,wc:r.wc}}
   const es=Object.values(TD).map(t=>t.E).sort((a,b)=>b-a).slice(0,14);Ebar=es.reduce((a,b)=>a+b,0)/14||1}
 
 function ctx(){
@@ -177,7 +177,18 @@ function ctx(){
   const share={},nP=S.port.length;if(nP){for(const d of S.port){const c={};d.teams.forEach(t=>c[t]=(c[t]||0)+1);for(const t in c)if(c[t]>=2)share[t]=(share[t]||0)+1}for(const t in share)share[t]/=nP}
   const qbT=new Set(mine.filter(p=>p.pos==='QB').map(p=>p.team)),pcT=new Set(mine.filter(p=>p.pos==='WR'||p.pos==='TE').map(p=>p.team));
   const byeMine=mine.filter(p=>TD[p.team]&&TD[p.team].bye>=.5).length;
-  return {N,cur,taken,mine,seats,my,opp,pc,target,left,stackConf,share,nP,qbT,pcT,byeMine,done:cur>=N,onMe:cur<N&&isMine(cur)}}
+  const wcExp=mine.reduce((a,p)=>a+(p.out?0:TD[p.team]?.wc||0),0),wcPace=mine.length?wcExp/mine.length:1;
+  return {N,cur,taken,mine,seats,my,opp,pc,target,left,stackConf,share,nP,qbT,pcT,byeMine,wcExp,wcPace,wcl:wcLineup(mine),done:cur>=N,onMe:cur<N&&isMine(cur)}}
+// Wild Card lineup check: draw who gets each conference's #1 seed (and who misses), then try to fill QB, RB, 2 WR, TE, FLEX with active players
+function wcLineup(mine){if(mine.length<3||!R)return null;const N=1500,hole={QB:0,RB:0,WR:0,TE:0,FLEX:0};let full=0,n=0;
+  const byConf={AFC:[],NFC:[]};for(const t in TD)if(CONF[t]&&TD[t].make>0)byConf[CONF[t]].push(t);
+  for(let k=0;k<N;k++){const act={};
+    for(const cf in byConf){const ts=byConf[cf];let tot=0;for(const t of ts)tot+=TD[t].bye;let x=Math.random()*tot,top=null;for(const t of ts){x-=TD[t].bye;if(x<=0){top=t;break}}
+      for(const t of ts){if(t===top)continue;act[t]=Math.random()<Math.min(1,TD[t].wc/Math.max(.001,1-TD[t].bye))}}
+    const c={QB:0,RB:0,WR:0,TE:0};for(const p of mine)if(!p.out&&act[p.team])c[p.pos]++;
+    const h={QB:c.QB<1,RB:c.RB<1,WR:c.WR<2,TE:c.TE<1};const flex=Math.max(0,c.RB-1)+Math.max(0,c.WR-2)+Math.max(0,c.TE-1);h.FLEX=flex<1;
+    let ok=true;for(const k2 in h)if(h[k2]){hole[k2]++;ok=false}if(ok)full++;n++}
+  for(const k in hole)hole[k]/=n;return {full:full/n,hole}}
 
 function score(p,c){
   const tags=[];const td=TD[p.team]||{E:0,r:[0,0,0,0],bye:0,sb:0};const rel=Math.min(td.E/Ebar,1.5);
@@ -190,6 +201,9 @@ function score(p,c){
   if((p.pos==='QB'&&c.pcT.has(p.team))||((p.pos==='WR'||p.pos==='TE')&&c.qbT.has(p.team))){s+=S.stackW*.5*rel*vs;tags.push(['g','QB pair'])}
   if(CONF[p.team]&&n<2){const me=CONF[p.team],ot=me==='AFC'?'NFC':'AFC';if(c.stackConf[ot]>0&&c.stackConf[me]===0&&rel>=.8){s+=S.confW*vs;tags.push(['g',`${me} stack needed`])}}
   if(td.bye>=.5&&c.byeMine>=S.byeMax){s-=14;tags.push(['b','bye-heavy'])}
+  if(c.mine.length>=3){const def=Math.max(0,.67-c.wcPace)/.67,wq=td.wc||0;   // roster short on Wild Card players
+    let adj=S.wcW*def*(wq-.5)*2*vs;const h=c.wcl&&c.wcl.hole;const slot=h&&(h[p.pos]||0)>.3?h[p.pos]:0;if(slot)adj+=S.wcW*.6*slot*wq*vs;
+    if(Math.abs(adj)>=2){s+=adj;tags.push(adj>0?['g',slot?`WC ${p.pos} need`:'WC help']:['b','bye risk'])}}
   const oc=c.opp[p.team]||0;if(oc){s-=Math.min(8,S.podW*oc)}if(oc>=3)tags.push(['','pod has '+oc]);
   const sh=c.share[p.team]||0;if(n<2&&c.nP&&sh*100>S.expCap){s-=S.expW*Math.min(1,(sh*100-S.expCap)/S.expCap);tags.push(['b',`stacked in ${Math.round(sh*100)}% of drafts`])}
   const t=S.tgt[p.pos];if(t&&!c.done){const cnt=c.pc[p.pos]||0;let miss=0;for(const k in S.tgt)miss+=Math.max(0,S.tgt[k][0]-(c.pc[k]||0));
@@ -230,14 +244,15 @@ function renderMine(c){
   const ex=[0,1,2,3].map(i=>c.mine.reduce((a,p)=>a+(TD[p.team]?TD[p.team].r[i]:0),0));
   const pairs=sbPairs(c),p5=pairs.filter(x=>x.k>=5).reduce((a,x)=>a+x.pr,0),p3=pairs.filter(x=>x.k>=3).reduce((a,x)=>a+x.pr,0);
   const tms=Object.keys(c.my).sort((a,b)=>c.my[b]-c.my[a]||(TD[b]?.E||0)-(TD[a]?.E||0));
-  const qbs=c.pc.QB,wcActive=c.mine.filter(p=>TD[p.team]&&TD[p.team].bye<.5).length;
+  const qbs=c.pc.QB;
   const byPos=['QB','RB','WR','TE'].map(pos=>`<span class="p">${pos} ${c.pc[pos]||0}</span><span>${c.mine.filter(p=>p.pos===pos).map(p=>`${p.nid?`<button class="pn" data-card="${esc(p.nid)}">${esc(p.name)}</button>`:esc(p.name)} <span class="sub">${esc(p.team)}</span>${playerTags(p.nid&&PD.byId[p.nid])}`).join(', ')||'<span class="sub">–</span>'}</span>`).join('');
   const top=pairs.slice().sort((a,b)=>b.pr-a.pr).slice(0,5);
   $('mine').innerHTML=`<h2>Your Team</h2><div class="slots">${byPos}</div>
    <p class="note" style="color:var(--ink)">${tms.length?tms.map(t=>`<b>${esc(t)}</b> ${c.my[t]}`).join(' · '):'No picks yet'}</p>
-   <div class="facts"><span${c.byeMine>S.byeMax?' class="warn"':''}><b>${c.byeMine}</b>likely bye</span><span><b>${wcActive}</b>active WC</span><span${c.mine.length>=8&&qbs<2?' class="warn"':''}><b>${qbs}</b>QBs</span><span><b>${pc0(p3)}</b>3+ in SB</span><span><b>${pc0(p5)}</b>5+ in SB</span></div>
-   <h3>Players alive, by round</h3><div class="fun">${ex.map((v,i)=>`<div><b>${v.toFixed(1)}</b><span class="sub">${RN[i]}</span></div>`).join('')}</div>
+   <div class="facts"><span class="${wcCls(c)}"><b>${c.wcExp.toFixed(1)}</b>projected WC players</span><span${c.byeMine>S.byeMax?' class="warn"':''}><b>${c.byeMine}</b>likely bye</span><span${c.mine.length>=8&&qbs<2?' class="warn"':''}><b>${qbs}</b>QBs</span><span><b>${pc0(p3)}</b>3+ in SB</span><span><b>${pc0(p5)}</b>5+ in SB</span></div>
+   ${c.wcl?`<h3>Wild Card lineup</h3><div class="facts"><span class="${c.wcl.full<.5?'bad':c.wcl.full<.75?'warn':''}"><b>${pc0(c.wcl.full)}</b>full lineup</span>${Object.entries(c.wcl.hole).filter(([k,v])=>v>=.1&&!(k==='FLEX'&&Object.entries(c.wcl.hole).some(([k2,v2])=>k2!=='FLEX'&&v2>=v-.02))).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<span class="${v>=.4?'bad':'warn'}"><b>${pc0(v)}</b>no ${k}</span>`).join('')}</div>`:''}<h3>Players alive, by round</h3><div class="fun">${ex.map((v,i)=>`<div><b>${v.toFixed(1)}</b><span class="sub">${RN[i]}</span></div>`).join('')}</div>
    <h3>Most likely Super Bowls</h3><table><tr><th>Matchup</th><th>Chance</th><th>Your players</th></tr>${top.map(x=>`<tr><td>${x.a} v ${x.n}</td><td>${pct(x.pr,1)}</td><td>${x.k}</td></tr>`).join('')}</table>`}
+function wcCls(c){if(!c.mine.length)return '';const pace=c.wcExp/c.mine.length;return pace<.5?'bad':pace<.67?'warn':''}
 function sbPairs(c){const out=[];if(M.length){for(const [k,v] of M){const [a,n]=k.split('-');out.push({a,n,pr:v,k:(c.my[a]||0)+(c.my[n]||0)})}return out}
   const A=Object.keys(CONF).filter(t=>CONF[t]==='AFC'),N=Object.keys(CONF).filter(t=>CONF[t]==='NFC');const sa=A.reduce((x,t)=>x+(TD[t]?.sb||0),0)||1,sn=N.reduce((x,t)=>x+(TD[t]?.sb||0),0)||1;
   for(const a of A)for(const n of N){const pr=(TD[a]?.sb||0)/sa*(TD[n]?.sb||0)/sn;if(pr>0)out.push({a,n,pr,k:(c.my[a]||0)+(c.my[n]||0)})}return out}
@@ -277,13 +292,13 @@ function stackScan(c){
       for(const f of fut){if(n>=need)break;let best=-1;for(let j=0;j<pl.length;j++){if(got.has(j))continue;if(pl[j].e>f+1+REACH)break;if(at[j]>f+.5||(f===c.cur&&c.onMe)){best=j;break}}
         if(best<0)continue;got.add(best);n++;hit.set(pl[best].id,hit.get(pl[best].id)+1);if(pl[best].pos==='QB')q=true}
       tot+=n;if(n+have>=2)two++;if(q)qb++}
-    const exp=tot/N;out.push({t,have,exp,two:two/N,qb:qb/N,sb:td.sb,v:td.sb*(have+exp)*(1+.25*qb/N),pl:pl.map(p=>({p,h:hit.get(p.id)/N})).filter(x=>x.h>=.15).sort((a,b)=>b.h-a.h).slice(0,4)})}
+    const exp=tot/N;out.push({t,have,exp,two:two/N,qb:qb/N,sb:td.sb,v:td.sb*(have+exp)*(1+.25*qb/N)*(c.mine.length>=3&&c.wcPace<.67?.6+.8*(td.wc||0):1),pl:pl.map(p=>({p,h:hit.get(p.id)/N})).filter(x=>x.h>=.15).sort((a,b)=>b.h-a.h).slice(0,4)})}
   out.sort((a,b)=>b.v-a.v);return {want,fut,list:out.slice(0,5)}}
 function renderStack(c){const r=c.done?null:stackScan(c);
   if(!r||!r.list.length){$('stk').innerHTML='<h2>Stack Targets</h2><p class="note">'+(c.done?'Draft complete.':'Nothing left to scan.')+'</p>';return}
   $('stk').innerHTML=`<h2>${r.want?r.want+' Stack Targets':'Stack Targets'}</h2><p class="sub" style="margin:0 0 6px">From your next ${r.fut.length} picks: ${r.fut.map(ord).join(', ')}</p>`+
    r.list.map(x=>`<div class="seat"><b>${esc(x.t)}</b> <span class="sub">SB ${pct(x.sb)}${x.have?` · you have ${x.have}`:''} · get ${x.exp.toFixed(1)} more · 2+ total ${pc0(x.two)} · QB ${pc0(x.qb)}${c.opp[x.t]?` · pod has ${c.opp[x.t]}`:''}</span>
-    <div>${x.pl.map(y=>`<span style="white-space:nowrap;margin-right:12px"><span class="pos">${esc(y.p.pos)}</span>${y.p.nid?`<button class="pn" data-card="${esc(y.p.nid)}">${esc(y.p.name)}</button>`:esc(y.p.name)}${playerTags(y.p.nid&&PD.byId[y.p.nid])} <span class="sub">${pct(y.h)}</span></span>`).join('')}</div></div>`).join('')+
+    <div style="display:flex;flex-wrap:wrap">${x.pl.map(y=>`<span style="white-space:nowrap;margin-right:12px"><span class="pos">${esc(y.p.pos)}</span>${y.p.nid?`<button class="pn" data-card="${esc(y.p.nid)}">${esc(y.p.name)}</button>`:esc(y.p.name)}${playerTags(y.p.nid&&PD.byId[y.p.nid])} <span class="sub">${pct(y.h)}</span></span>`).join('')}</div></div>`).join('')+
    `<p class="note">Get = players from this team you'd likely land at those picks. Percent next to a name = how often he ends up yours in the scan.</p>`}
 $('stk').onclick=e=>{const n=e.target.closest('.pn');if(n)openCard(n.dataset.card)};
 $('mine').onclick=e=>{const n=e.target.closest('.pn');if(n)openCard(n.dataset.card)};
