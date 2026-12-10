@@ -107,8 +107,8 @@ footer{padding:12px;color:var(--mute);font-size:12px;text-align:center}
 <div class="col">
   <div class="clock" id="clock"><div id="clockt"></div><span class="sp"></span><button class="alt" id="undo">Undo</button><label style="color:var(--mute);font-size:12px">Seat <select id="seat" aria-label="Your seat"></select></label></div>
   <div class="panel">
-    <input id="q" type="search" placeholder="Name + Enter = gone · Shift+Enter = mine · 1-8 tiles · Ctrl+Z undo" autocomplete="off" aria-label="Find player" style="width:100%">
-    <div id="fixbar"></div>
+    <input id="q" type="search" placeholder="Paste the board anywhere · Name + Enter = gone · Shift+Enter = mine · 1-8 tiles · Ctrl+Z undo" autocomplete="off" aria-label="Find player" style="width:100%">
+    <div id="fixbar"></div><div id="pastemsg" class="note" style="margin-top:6px"></div>
     <div class="tiles" id="tiles"></div>
   </div>
   <div class="panel" id="rec"></div>
@@ -188,8 +188,9 @@ function ctx(){
   const share={},nP=S.port.length;if(nP){for(const d of S.port){const c={};d.teams.forEach(t=>c[t]=(c[t]||0)+1);for(const t in c)if(c[t]>=2)share[t]=(share[t]||0)+1}for(const t in share)share[t]/=nP}
   const qbT=new Set(mine.filter(p=>p.pos==='QB').map(p=>p.team)),pcT=new Set(mine.filter(p=>p.pos==='WR'||p.pos==='TE').map(p=>p.team));
   const byeMine=mine.filter(p=>TD[p.team]&&TD[p.team].bye>=.5).length;
+  const cc={AFC:0,NFC:0};mine.forEach(p=>{if(CONF[p.team])cc[CONF[p.team]]++});const ccN=cc.AFC+cc.NFC,heavy=ccN>=4&&Math.max(cc.AFC,cc.NFC)/ccN>=.75?(cc.AFC>cc.NFC?'AFC':'NFC'):null;
   const wcExp=mine.reduce((a,p)=>a+(p.out?0:TD[p.team]?.wc||0),0),wcPace=mine.length?wcExp/mine.length:1;
-  return {N,cur,taken,mine,seats,my,opp,pc,target,left,stackConf,share,nP,qbT,pcT,byeMine,wcExp,wcPace,wcl:wcLineup(mine),done:cur>=N,onMe:cur<N&&isMine(cur)}}
+  return {N,cur,taken,mine,seats,my,opp,pc,target,left,stackConf,share,nP,qbT,pcT,byeMine,cc,ccN,heavy,wcExp,wcPace,wcl:wcLineup(mine),done:cur>=N,onMe:cur<N&&isMine(cur)}}
 // Wild Card lineup check: draw who gets each conference's #1 seed (and who misses), then try to fill QB, RB, 2 WR, TE, FLEX with active players
 function wcLineup(mine){if(mine.length<3||!R)return null;const N=1500,hole={QB:0,RB:0,WR:0,TE:0,FLEX:0};let full=0,n=0;
   const byConf={AFC:[],NFC:[]};for(const t in TD)if(CONF[t]&&TD[t].make>0)byConf[CONF[t]].push(t);
@@ -211,6 +212,7 @@ function score(p,c){
   if(n>0){const b=n<S.stackCap?S.stackW*rel*vs*(1+.25*(n-1)):-S.stackW*.5*(n-S.stackCap+1);s+=b;tags.push([b>0?'g':'b',`${n} ${p.team} owned`])}
   if((p.pos==='QB'&&c.pcT.has(p.team))||((p.pos==='WR'||p.pos==='TE')&&c.qbT.has(p.team))){s+=S.stackW*.5*rel*vs;tags.push(['g','QB pair'])}
   if(CONF[p.team]&&n<2){const me=CONF[p.team],ot=me==='AFC'?'NFC':'AFC';if(c.stackConf[ot]>0&&c.stackConf[me]===0&&rel>=.8){s+=S.confW*vs;tags.push(['g',`${me} stack needed`])}}
+  if(c.heavy&&CONF[p.team]&&CONF[p.team]!==c.heavy&&rel>=.6){s+=S.confW*vs;tags.push(['g',`${CONF[p.team]} balance`])}
   if(td.bye>=.5&&c.byeMine>=S.byeMax){s-=14;tags.push(['b','bye-heavy'])}
   if(c.mine.length>=3){const def=Math.max(0,.67-c.wcPace)/.67,wq=td.wc||0;   // roster short on Wild Card players
     let adj=S.wcW*def*(wq-.5)*2*vs;const h=c.wcl&&c.wcl.hole;const slot=h&&(h[p.pos]||0)>.3?h[p.pos]:0;if(slot)adj+=S.wcW*.6*slot*wq*vs;
@@ -250,14 +252,15 @@ function renderRec(c){const el=$('rec');if(c.done){el.className='panel';el.inner
     return `<div class="rec"><span class="n1">${i+1}</span><span><span class="pos">${esc(p.pos)}</span>${nm} <span class="sub">${esc(p.team)} · ADP ${p.e.toFixed(1)}</span>${playerTags(p.nid&&PD.byId[p.nid])}${c.onMe?'':` <span class="sub">${Math.round(r.av*100)}% there</span>`}</span>
     ${c.onMe?`<button class="dft" data-id="${esc(p.id)}">Draft</button>`:''}<span class="why">${why(r,c)}</span></div>`}).join('')}
 function renderTiles(c){const q=$('q').value.trim().toLowerCase();
-  let rows=P.filter(p=>!c.taken.has(p.id));
+  let rows=P.filter(p=>q?!S.mine.includes(p.id):!c.taken.has(p.id));
   if(q)rows=rows.filter(p=>p.name.toLowerCase().includes(q)||nkey(p.name).includes(nkey(q))||p.team.toLowerCase()===q);
   rows=rows.sort((a,b)=>(a.out-b.out)||a.e-b.e).slice(0,8);
   const full=S.gone.length>=S.T*S.R-S.R&&S.fix==null,mfull=S.mine.length>=S.R&&S.fix==null;
-  $('tiles').innerHTML=rows.map((p,i)=>`<div class="tile ${esc(p.pos)}"><button class="tg" data-id="${esc(p.id)}" title="${S.fix!=null?'Swap into '+ord(S.fix):'Gone (key '+(i+1)+')'}"${full?' disabled':''}><span class="k">${i+1}</span><b>${esc(shortName(p.name))}</b><span class="sub">${esc(p.pos)} ${esc(p.team)} · ${p.e.toFixed(0)}</span>${playerTags(p.nid&&PD.byId[p.nid])}</button><button class="me" data-id="${esc(p.id)}" title="My pick (Shift+${i+1})"${mfull?' disabled':''}>Mine</button></div>`).join('')||'<p class="note">No match.</p>'}
+  $('tiles').innerHTML=rows.map((p,i)=>`<div class="tile ${esc(p.pos)}"><button class="tg" data-id="${esc(p.id)}" title="${S.fix!=null?'Swap into '+ord(S.fix):'Gone (key '+(i+1)+')'}"${full?' disabled':''}><span class="k">${i+1}</span><b>${esc(shortName(p.name))}</b><span class="sub">${S.gone.includes(p.id)?'gone · ':''}${esc(p.pos)} ${esc(p.team)} · ${p.e.toFixed(0)}</span>${playerTags(p.nid&&PD.byId[p.nid])}</button><button class="me" data-id="${esc(p.id)}" title="My pick (Shift+${i+1})"${mfull?' disabled':''}>Mine</button></div>`).join('')||'<p class="note">No match.</p>'}
+function confCls(c){if(!c.heavy)return '';const sh=Math.max(c.cc.AFC,c.cc.NFC)/c.ccN;return sh>=.85&&c.ccN>=6||sh===1&&c.ccN>=5?'bad':'warn'}
 function renderSum(c){if(!c.mine.length){$('sum').innerHTML='<span class="sub">No picks yet</span>';return}
   const tms=Object.keys(c.my).sort((a,b)=>c.my[b]-c.my[a]);const pairs=sbPairs(c),p5=pairs.filter(x=>x.k>=5).reduce((a,x)=>a+x.pr,0);
-  $('sum').innerHTML=`<span>${['QB','RB','WR','TE'].map(k=>`${k} <b>${c.pc[k]||0}</b>`).join(' ')}</span><span>${tms.map(t=>`${esc(t)} <b>${c.my[t]}</b>`).join(' ')}</span>
+  $('sum').innerHTML=`<span>${['QB','RB','WR','TE'].map(k=>`${k} <b>${c.pc[k]||0}</b>`).join(' ')}</span><span>${tms.map(t=>`${esc(t)} <b>${c.my[t]}</b>`).join(' ')}</span><span class="${confCls(c)}">AFC <b>${c.cc.AFC}</b> NFC <b>${c.cc.NFC}</b></span>
    <span class="${wcCls(c)}">WC <b>${c.wcExp.toFixed(1)}</b></span>${c.wcl&&c.mine.length>=6?`<span class="${c.wcl.full<.5?'bad':c.wcl.full<.75?'warn':''}">WC lineup <b>${pc0(c.wcl.full)}</b></span>`:''}<span>5+ in SB <b>${pc0(p5)}</b></span>`}
 function renderBoard(c){
   const q=$('q').value.trim().toLowerCase();const sortBy=S.sort==='auto'?(c.onMe?'best':'adp'):S.sort;
@@ -353,8 +356,9 @@ function render(){derive();setRepl();const c=ctx();renderGrid(c);renderStack(c);
 // mine=true: your pick. Otherwise it just goes on the gone list; order between you and others never matters.
 function pick(id,mine){
   if(S.fix!=null){const old=SEQ[S.fix];if(old&&!S.mine.includes(id)&&!S.gone.includes(id)){const L=S.mine.includes(old)?S.mine:S.gone;L[L.indexOf(old)]=id;S.hist=S.hist.map(h=>h[1]===old?[h[0],id]:h)}S.fix=null}
-  else{if(S.mine.includes(id)||S.gone.includes(id))return;const c=ctx();
-    if(mine){if(S.mine.length>=S.R)return;S.mine.push(id)}else{if(S.gone.length>=S.T*S.R-S.R)return;S.gone.push(id)}S.hist.push([mine?'m':'g',id])}
+  else{if(mine&&S.gone.includes(id)&&!S.mine.includes(id)&&S.mine.length<S.R){S.gone.splice(S.gone.indexOf(id),1);S.mine.push(id);S.hist.push(['m',id])}
+    else{if(S.mine.includes(id)||S.gone.includes(id))return;
+    if(mine){if(S.mine.length>=S.R)return;S.mine.push(id)}else{if(S.gone.length>=S.T*S.R-S.R)return;S.gone.push(id)}S.hist.push([mine?'m':'g',id])}}
   $('q').value='';save();render();$('q').focus()}
 $('board').onclick=e=>{const d=e.target.closest('.dft');if(d)return pick(d.dataset.id,true);const g=e.target.closest('.gn');if(g)return pick(g.dataset.id);const n=e.target.closest('.pn');if(n)openCard(n.dataset.card)};
 function openCard(id){const x=PD.byId[id];if(!x)return;$('cardbody').innerHTML=cardHTML(id,R&&R[x.team],false);if(!$('card').open)$('card').showModal();$('card').scrollTop=0}
@@ -364,6 +368,23 @@ $('q').addEventListener('input',()=>{show=25;const c=ctx();renderTiles(c);render
 $('tiles').onclick=e=>{const m=e.target.closest('.me');if(m)return pick(m.dataset.id,true);const b=e.target.closest('.tile');if(b)pick(b.dataset.id)};
 $('rec').onclick=e=>{const d=e.target.closest('.dft');if(d)return pick(d.dataset.id,true);const n=e.target.closest('.pn');if(n)openCard(n.dataset.card)};
 $('q').addEventListener('keydown',e=>{if(e.key==='Enter'){const b=$('tiles').querySelector(e.shiftKey?'.me':'.tg');if(b&&!b.disabled)pick(b.dataset.id,e.shiftKey);else $('q').select()}else if(e.key==='Escape'){$('q').value='';S.fix=null;render()}});
+// ---- paste sync: copy the draft board or pick list by hand, paste anywhere here ----
+// Every player name found in the text is marked gone (your own picks stay yours). Pasting again only adds what's new.
+function findNames(text){const T=' '+nkey(text.replace(/[^A-Za-z0-9'’.\- ]+/g,' '))+' ',hits=[],seen=new Set();
+  const ini={};for(const p of P){const w=nkey(p.name).split(' ');if(w.length>1){const k=w[0][0]+' '+w.slice(1).join(' ');(ini[k]=ini[k]||[]).push(p)}}
+  for(const p of P){const k=nkey(p.name);let i=T.indexOf(' '+k+' ');
+    if(i<0){const w=k.split(' ');if(w.length>1){const ik=w[0][0]+' '+w.slice(1).join(' ');if(ini[ik].length===1)i=T.indexOf(' '+ik+' ')}}
+    if(i>=0&&!seen.has(p.id)){seen.add(p.id);hits.push([i,p])}}
+  return hits.sort((a,b)=>a[0]-b[0]).map(h=>h[1])}
+function pasteSync(text){const found=findNames(text),max=S.T*S.R;
+  if(!found.length){$('pastemsg').textContent='Paste: no player names found.';return}
+  if(found.length>max){$('pastemsg').textContent=`Paste: found ${found.length} names, more than a full draft. Copy just the draft board or pick list, not the player list.`;return}
+  let add=0;for(const p of found){if(S.mine.includes(p.id)||S.gone.includes(p.id))continue;if(S.gone.length>=max-S.R)break;S.gone.push(p.id);S.hist.push(['g',p.id]);add++}
+  const t=new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit',second:'2-digit'});
+  $('pastemsg').textContent=`Paste ${t}: ${found.length} drafted players found, ${add} new.`;save();render();$('q').focus()}
+document.addEventListener('paste',e=>{const t=(e.clipboardData||window.clipboardData).getData('text')||'';const a=document.activeElement;
+  if(a&&a!==$('q')&&/INPUT|TEXTAREA/.test(a.tagName))return;if(a===$('q')&&t.length<40&&!/\n/.test(t))return;
+  e.preventDefault();pasteSync(t)});
 function undo(){if(S.fix!=null){S.fix=null}else{const h=S.hist.pop();if(h){const L=h[0]==='m'?S.mine:S.gone;const i=L.lastIndexOf(h[1]);if(i>=0)L.splice(i,1)}}save();render();$('q').focus()}
 $('undo').onclick=undo;
 $('more').onclick=()=>{show+=25;renderBoard(ctx())};
