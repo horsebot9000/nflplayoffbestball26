@@ -189,6 +189,8 @@ function playerTags(x){if(!x)return '';const t=[];
 function injHTML(x){const i=x&&x.inj;if(!i)return '';
   const head=[i.s?`<b class="i${esc(i.s)}">${esc(INJ[i.s]||i.s)}</b>`:'',i.what?esc(i.what):'',i.prac?esc(i.prac):'',i.wk?`week ${i.wk} report`:''].filter(Boolean).join(' · ');
   return `<div class="injbox">${head}${i.ret?` · est. return ${esc(i.ret)}`:''}${i.note?`<p>${esc(i.note)}</p>`:''}${i.date?`<span class="sub">Updated ${esc(i.date)}</span>`:''}</div>`}
+function roundsHTML(r){if(!r)return '';
+  return `<div class="rounds">${[['Bye',r.bye],['Wild Card',r.wc],['Divisional',r.div],['Conf Champ',r.conf],['Super Bowl',r.sb]].map(([h,v])=>`<span><b>${pct(v||0)}</b>${h}</span>`).join('')}</div>`}
 function cardHTML(id,TR,teamBtn){const x=PD.byId[id];if(!x)return '';const pr=x.pr,sbp=TR?TR.sb:null,up=TR?pr.cl*(TR.wc+TR.div+TR.conf+2*TR.sb):0,out=isOut(x);
   const f1=v=>v.toFixed(1),logs=x.logs.slice().reverse(),isQB=x.pos==='QB';
   const head=isQB?['Wk','Opp','DK','Cmp/Att','Pass yd','TD','INT','Car','Rush yd','TD']:['Wk','Opp','DK','Car','Rush yd','TD','Tgt','Rec','Rec yd','TD'];
@@ -196,8 +198,8 @@ function cardHTML(id,TR,teamBtn){const x=PD.byId[id];if(!x)return '';const pr=x.
   const tot=k=>x.logs.reduce((a,l)=>a+l[k],0);
   const line=isQB?`${tot(5)} pass yd, ${tot(6)} TD, ${tot(7)} INT, ${tot(9)} rush yd, ${tot(10)} rush TD`:`${tot(8)} car, ${tot(9)} rush yd, ${tot(10)} rush TD, ${tot(12)}/${tot(11)} rec/tgt, ${tot(13)} rec yd, ${tot(14)} rec TD`;
   return `<div class="chead">${x.hs?`<img src="${esc(x.hs)}" alt="" onerror="this.remove()" width="84" height="60" loading="lazy">`:''}<div><h2 style="margin:0">${esc(x.n)}</h2>
-    <div class="sub"><span class="pos">${esc(x.pos)}</span> ${teamBtn&&TEAMS[x.team]?`<button class="tn" data-t="${esc(x.team)}">${esc(x.team)}</button>`:esc(x.team)}${x.team==='FA'&&x.last_team?' (last on '+esc(x.last_team)+')':''}${playerTags(x)}</div></div></div>
-    ${injHTML(x)}
-    <div class="facts cf"><span><b>${f1(pr.cl)}</b>ceiling/game</span><span><b>${f1(pr.pg)}</b>proj/game</span><span><b>${sbp===null?'–':pct(sbp)}</b>reach SB</span><span><b>${out?'0.0':f1(pr.cl)}</b>SB-week ceiling</span><span><b>${out?'0.0':f1(up)}</b>upside</span></div>
+    <div class="sub"><span class="pos">${esc(x.pos)}</span> ${teamBtn&&TEAMS[x.team]?`<button class="tn" data-t="${esc(x.team)}">${esc(x.team)}</button>`:esc(x.team)}${CONF[x.team]?' <span class="conf">'+CONF[x.team]+'</span>':''}${x.team==='FA'&&x.last_team?' (last on '+esc(x.last_team)+')':''}${playerTags(x)}</div></div></div>
+    ${injHTML(x)}${roundsHTML(TR)}
+    <div class="facts cf"><span><b>${f1(pr.cl)}</b>ceiling/game</span><span><b>${f1(pr.pg)}</b>proj/game</span><span><b>${out?'0.0':f1(pr.cl)}</b>SB-week ceiling</span><span><b>${out?'0.0':f1(up)}</b>upside</span></div>
     <p class="sub" style="margin:.8em 0 .3em">${pr.gp} games, ${f1(pr.avg||0)} DK pts/game. ${line}.</p>
     <div class="scroll"><table><thead><tr>${head.map((h,i)=>`<th${i<2?' class="l"':''}>${h}</th>`).join('')}</tr></thead><tbody>${logs.map(l=>`<tr>${row(l).map((v,i)=>`<td${i<2?' class="l"':''}${i===2?' class="dk"':''}>${esc(String(v))}</td>`).join('')}</tr>`).join('')||'<tr><td class="l" colspan="10">No games this season.</td></tr>'}</tbody></table></div>`}
