@@ -31,6 +31,9 @@ a{color:var(--acc2)}
 .rec .nm{font-size:17px}.rec .why{grid-column:2/3;color:var(--mute);font-size:13px}.rec .why .g{color:var(--acc2)}.rec .why .b{color:var(--acc)}
 .rec .dft{grid-row:1/3;grid-column:3;min-height:46px;padding:4px 18px;font-size:16px}.rec .n1{font-family:"Roboto Condensed";font-size:20px;color:var(--mute);grid-row:1/3}
 .sum{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;padding:8px 12px}.sum b{font-family:"Roboto Condensed";font-size:16px}.sum .warn b{color:#f5c542}.sum .bad b{color:#ff5a4f}
+.sync{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap;margin-bottom:6px}.sync #pastebtn{min-height:44px;padding:6px 18px;font-size:16px}
+.sync details{flex:1 1 240px}.sync summary{padding-top:12px}.sync ol{margin:4px 0 0;padding-left:1.3em;font-size:13px}.sync li{margin:2px 0}
+.seatpick:not(:empty){margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--rule)}.seatpick .bt{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.seatpick button{min-width:52px;min-height:44px;font-size:17px;background:var(--panel2);color:var(--ink);border:1px solid #4a4a4a}.seatpick button[aria-pressed=true]{background:var(--acc2);color:#000}
 .clock #clockt{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline}
 .dg{display:grid;gap:2px;font-size:11px;line-height:1.2}
 .dg .h{color:var(--mute);font-weight:700;text-align:center;padding:2px 0;position:sticky;top:0;background:var(--panel);z-index:1}.dg .h.me{color:var(--acc2)}
@@ -107,9 +110,16 @@ footer{padding:12px;color:var(--mute);font-size:12px;text-align:center}
 <div class="col">
   <div class="clock" id="clock"><div id="clockt"></div><span class="sp"></span><button class="alt" id="undo">Undo</button><label style="color:var(--mute);font-size:12px">Seat <select id="seat" aria-label="Your seat"></select></label></div>
   <div class="panel">
-    <input id="q" type="search" placeholder="Paste the board anywhere · Name + Enter = gone · Shift+Enter = mine · 1-8 tiles · Ctrl+Z undo" autocomplete="off" aria-label="Find player" style="width:100%">
-    <div id="fixbar"></div><div id="pastemsg" class="note" style="margin-top:6px"></div>
+    <div class="seatpick" id="seatpick"></div>
+    <div class="sync"><button id="pastebtn">Paste picks</button><details id="howto" data-k="howto" open><summary class="sub">How to sync</summary><ol>
+      <li>In the DraftKings draft room, open the <b>Draft Board</b>.</li>
+      <li>Highlight the board with your mouse and press <b>Ctrl+C</b>.</li>
+      <li>Click <b>Paste picks</b>. Repeat any time to catch up.</li></ol></details></div>
+    <div id="pastemsg" class="note" style="margin:0 0 8px"></div>
+    <input id="q" type="search" placeholder="Find a player" autocomplete="off" aria-label="Find a player" style="width:100%">
+    <div id="fixbar"></div>
     <div class="tiles" id="tiles"></div>
+    <p class="note">Click a player when he gets taken. Click <b style="color:var(--acc2)">Mine</b> when you take him.</p>
   </div>
   <div class="panel" id="rec"></div>
   <div class="panel sum" id="sum"></div>
@@ -133,6 +143,7 @@ footer{padding:12px;color:var(--mute);font-size:12px;text-align:center}
     <input type="file" id="file" accept=".csv,text/csv" aria-label="DraftKings rankings CSV">
     <div class="ctl" style="margin-top:8px"><button class="alt" id="adpreset">Use built-in ADP</button></div>
     <p class="note" id="adpmsg"></p>
+    <h3>Keyboard</h3><p class="note" style="margin-top:0">Ctrl+V sync · 1-8 mark a tile taken · Shift+1-8 mine · type a name + Enter taken, Shift+Enter mine · Ctrl+Z undo</p>
     <h3>Weights</h3>
     <div class="grid3" id="tune"></div>
   </details>
@@ -350,7 +361,9 @@ function renderGrid(c){const T=S.T,Rn=S.R;let h=`<span></span>`+Array.from({leng
   const now=g.querySelector('.now');if(now&&c.cur>0){const box=g.closest('.gridcol'),b=box.getBoundingClientRect(),n=now.getBoundingClientRect();if(n.bottom>b.bottom-10||n.top<b.top+30)box.scrollTop+=n.top-b.top-90}}
 function shortName(n){const w=n.split(' ').filter(x=>!/^(Jr\.?|Sr\.?|II|III|IV|V)$/.test(x));return w.length>1?w[0][0]+'. '+w.slice(1).join(' '):n}
 $('grid').onclick=e=>{const b=e.target.closest('.c.f');if(!b)return;const i=+b.dataset.i;S.fix=S.fix===i?null:i;render();$('q').focus()};
-function render(){derive();setRepl();const c=ctx();renderGrid(c);renderStack(c);renderClock(c);renderRec(c);renderTiles(c);renderSum(c);renderBoard(c);renderMine(c);renderPod(c);renderLog()}
+function renderSeatPick(){const show=!S.mine.length&&!S.gone.length;$('seatpick').innerHTML=show?`<b>Your draft spot</b><div class="bt">${Array.from({length:S.T},(_,i)=>`<button data-s="${i+1}" aria-pressed="${S.seat===i+1}">${i+1}</button>`).join('')}</div>`:''}
+$('seatpick').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;S.seat=+b.dataset.s;$('seat').value=S.seat;save();render()};
+function render(){derive();setRepl();const c=ctx();renderSeatPick();renderGrid(c);renderStack(c);renderClock(c);renderRec(c);renderTiles(c);renderSum(c);renderBoard(c);renderMine(c);renderPod(c);renderLog()}
 
 // ---- actions ----
 // mine=true: your pick. Otherwise it just goes on the gone list; order between you and others never matters.
@@ -377,14 +390,15 @@ function findNames(text){const T=' '+nkey(text.replace(/[^A-Za-z0-9'’.\- ]+/g,
     if(i>=0&&!seen.has(p.id)){seen.add(p.id);hits.push([i,p])}}
   return hits.sort((a,b)=>a[0]-b[0]).map(h=>h[1])}
 function pasteSync(text){const found=findNames(text),max=S.T*S.R;
-  if(!found.length){$('pastemsg').textContent='Paste: no player names found.';return}
-  if(found.length>max){$('pastemsg').textContent=`Paste: found ${found.length} names, more than a full draft. Copy just the draft board or pick list, not the player list.`;return}
+  if(!found.length){$('pastemsg').textContent='No players found. Copy the Draft Board, then try again.';return}
+  if(found.length>max){$('pastemsg').textContent='That copied the whole player list. Highlight only the Draft Board and try again.';return}
   let add=0;for(const p of found){if(S.mine.includes(p.id)||S.gone.includes(p.id))continue;if(S.gone.length>=max-S.R)break;S.gone.push(p.id);S.hist.push(['g',p.id]);add++}
   const t=new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit',second:'2-digit'});
-  $('pastemsg').textContent=`Paste ${t}: ${found.length} drafted players found, ${add} new.`;save();render();$('q').focus()}
+  $('pastemsg').textContent=`Synced ${t}: ${found.length} picks found, ${add} new.`;if(add&&$('howto').open){$('howto').open=false;S.open.howto=false}save();render();$('q').focus()}
 document.addEventListener('paste',e=>{const t=(e.clipboardData||window.clipboardData).getData('text')||'';const a=document.activeElement;
   if(a&&a!==$('q')&&/INPUT|TEXTAREA/.test(a.tagName))return;if(a===$('q')&&t.length<40&&!/\n/.test(t))return;
   e.preventDefault();pasteSync(t)});
+$('pastebtn').onclick=async()=>{try{const t=await navigator.clipboard.readText();pasteSync(t)}catch(e){$('pastemsg').textContent='Your browser blocked the button. Press Ctrl+V instead.'}};
 function undo(){if(S.fix!=null){S.fix=null}else{const h=S.hist.pop();if(h){const L=h[0]==='m'?S.mine:S.gone;const i=L.lastIndexOf(h[1]);if(i>=0)L.splice(i,1)}}save();render();$('q').focus()}
 $('undo').onclick=undo;
 $('more').onclick=()=>{show+=25;renderBoard(ctx())};
