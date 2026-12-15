@@ -37,6 +37,7 @@ a{color:var(--acc2)}
 .sync{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap;margin-bottom:6px}.sync #pastebtn{min-height:44px;padding:6px 18px;font-size:16px}
 .sync details{flex:1 1 240px}.sync summary{padding-top:12px}.sync ol{margin:4px 0 0;padding-left:1.3em;font-size:13px}.sync li{margin:2px 0}
 .seatpick:not(:empty){margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--rule)}.seatpick .bt{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.seatpick button{min-width:52px;min-height:44px;font-size:17px;background:var(--panel2);color:var(--ink);border:1px solid #4a4a4a}.seatpick button[aria-pressed=true]{background:var(--acc2);color:#000}
+.claim{background:#16260f;border:1px solid var(--acc2);border-radius:6px;padding:8px 10px;margin-bottom:8px}.claim b{font-size:15px}.claim .bt{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.claim button{background:var(--panel2);color:var(--ink);border:1px solid #4a4a4a;font-weight:500}.claim button:hover{border-color:var(--acc2)}
 .clock #clockt{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline}
 .dg{display:grid;gap:2px;font-size:11px;line-height:1.2}
 .dg .h{color:var(--mute);font-weight:700;text-align:center;padding:2px 0;position:sticky;top:0;background:var(--panel);z-index:1}.dg .h.me{color:var(--acc2)}
@@ -118,7 +119,7 @@ footer{padding:12px;color:var(--mute);font-size:12px;text-align:center}
       <li>In the DraftKings draft room, open the <b>Draft Board</b>.</li>
       <li>Highlight the board with your mouse and press <b>Ctrl+C</b>.</li>
       <li>Click <b>Paste picks</b>. Repeat any time to catch up.</li></ol></details></div>
-    <div id="pastemsg" class="note" style="margin:0 0 8px"></div>
+    <div id="pastemsg" class="note" style="margin:0 0 8px"></div><div id="claim"></div>
     <input id="q" type="search" placeholder="Find a player" autocomplete="off" aria-label="Find a player" style="width:100%">
     <div id="fixbar"></div>
     <div class="tiles" id="tiles"></div>
@@ -272,6 +273,14 @@ function renderTiles(c){const q=$('q').value.trim().toLowerCase();
   const full=S.gone.length>=S.T*S.R-S.R&&S.fix==null,mfull=S.mine.length>=S.R&&S.fix==null;
   $('tiles').innerHTML=rows.map((p,i)=>`<div class="tile ${esc(p.pos)}"><button class="tg" data-id="${esc(p.id)}" title="${S.fix!=null?'Swap into '+ord(S.fix):'Gone (key '+(i+1)+')'}"${full?' disabled':''}><span class="k">${i+1}</span><b>${esc(shortName(p.name))}</b><span class="sub">${S.gone.includes(p.id)?'gone · ':''}${esc(p.pos)} ${esc(p.team)} · ${p.e.toFixed(0)}</span>${playerTags(p.nid&&PD.byId[p.nid])}</button><button class="me" data-id="${esc(p.id)}" title="My pick (Shift+${i+1})"${mfull?' disabled':''}>Mine</button></div>`).join('')||'<p class="note">No match.</p>'}
 function confCls(c){if(!c.heavy)return '';const sh=Math.max(c.cc.AFC,c.cc.NFC)/c.ccN;return sh>=.85&&c.ccN>=6||sh===1&&c.ccN>=5?'bad':'warn'}
+// After a paste your own picks land in the taken list. For each of your spots already passed with no pick of yours,
+// ask which player was yours, offering the players logged around that spot.
+function renderClaim(){const L=S.mine.length+S.gone.length;let mySlots=[];for(let i=0;i<L&&i<S.T*S.R;i++)if(isMine(i))mySlots.push(i);
+  if(S.mine.length>=mySlots.length||!S.gone.length){$('claim').innerHTML='';return}
+  const i=mySlots[S.mine.length],g=i-S.mine.length,cand=[];
+  for(let d=0;d<=4;d++)for(const k of d?[g+d-1,g-d]:[g])if(k>=0&&k<S.gone.length&&!cand.includes(S.gone[k]))cand.push(S.gone[k]);
+  $('claim').innerHTML=`<div class="claim"><b>Which player did you take at ${ord(i)}?</b><div class="bt">${cand.slice(0,6).map(id=>{const p=byId.get(id);return `<button data-id="${esc(id)}"><span class="pos">${esc(p?.pos||'')}</span>${esc(p?.name||id)} <span class="sub">${esc(p?.team||'')}</span></button>`}).join('')}</div><p class="note">Not listed? Type his name and click Mine.</p></div>`}
+$('claim').onclick=e=>{const b=e.target.closest('[data-id]');if(b)pick(b.dataset.id,true)};
 function renderSnap(c){const m=c.mine;if(!m.length){$('snap').innerHTML='<table><tr><td>Your team</td><td class="sub">No picks yet</td></tr></table>';return}
   const st=Object.keys(c.my).filter(t=>c.my[t]>=2).sort((a,b)=>c.my[b]-c.my[a]);
   const stk=st.length?st.map(t=>`<b>${esc(t)} ${c.my[t]}</b>${c.qbT.has(t)?' <span class="ok">QB</span>':''} <span class="sub">${CONF[t]||''}</span>`).join(' · '):'<span class="sub">none yet</span>';
@@ -382,7 +391,7 @@ function shortName(n){const w=n.split(' ').filter(x=>!/^(Jr\.?|Sr\.?|II|III|IV|V
 $('grid').onclick=e=>{const b=e.target.closest('.c.f');if(!b)return;const i=+b.dataset.i;S.fix=S.fix===i?null:i;render();$('q').focus()};
 function renderSeatPick(){const show=!S.mine.length&&!S.gone.length;$('seatpick').innerHTML=show?`<b>Your draft spot</b><div class="bt">${Array.from({length:S.T},(_,i)=>`<button data-s="${i+1}" aria-pressed="${S.seat===i+1}">${i+1}</button>`).join('')}</div>`:''}
 $('seatpick').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;S.seat=+b.dataset.s;$('seat').value=S.seat;save();render()};
-function render(){derive();setRepl();const c=ctx();renderSeatPick();renderSnap(c);renderGrid(c);renderStack(c);renderClock(c);renderRec(c);renderTiles(c);renderSum(c);renderBoard(c);renderMine(c);renderPod(c);renderLog()}
+function render(){derive();setRepl();const c=ctx();renderSeatPick();renderClaim();renderSnap(c);renderGrid(c);renderStack(c);renderClock(c);renderRec(c);renderTiles(c);renderSum(c);renderBoard(c);renderMine(c);renderPod(c);renderLog()}
 
 // ---- actions ----
 // mine=true: your pick. Otherwise it just goes on the gone list; order between you and others never matters.
