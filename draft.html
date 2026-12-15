@@ -155,7 +155,7 @@ footer{padding:12px;color:var(--mute);font-size:12px;text-align:center}
 </div>
 </div>
 <dialog id="card" aria-label="Player card"><button class="alt" id="cardx" aria-label="Close">Close</button><div id="cardbody"></div></dialog>
-<footer>Version Dec 15b · Independent fan-made tool. Not affiliated with or endorsed by DraftKings. It does not connect to DraftKings in any way.</footer>
+<footer>Version Dec 15c · Independent fan-made tool. Not affiliated with or endorsed by DraftKings. It does not connect to DraftKings in any way.</footer>
 
 <script src="core.js"></script>
 <script>
@@ -277,7 +277,7 @@ function renderTiles(c){const q=$('q').value.trim().toLowerCase();
 function confCls(c){if(!c.heavy)return '';const sh=Math.max(c.cc.AFC,c.cc.NFC)/c.ccN;return sh>=.85&&c.ccN>=6||sh===1&&c.ccN>=5?'bad':'warn'}
 // After a paste your own picks land in the taken list. For each of your spots already passed with no pick of yours,
 // ask which player was yours, offering the players logged around that spot.
-function renderClaim(){const L=S.mine.length+S.gone.length;let mySlots=[];for(let i=0;i<L&&i<S.T*S.R;i++)if(isMine(i))mySlots.push(i);
+function renderClaim(){$('claim').innerHTML='';return;const L=S.mine.length+S.gone.length;let mySlots=[];for(let i=0;i<L&&i<S.T*S.R;i++)if(isMine(i))mySlots.push(i);
   if(S.mine.length>=mySlots.length||!S.gone.length){$('claim').innerHTML='';return}
   const i=mySlots[S.mine.length],g=i-S.mine.length,cand=[];
   for(let d=0;d<=4;d++)for(const k of d?[g+d-1,g-d]:[g])if(k>=0&&k<S.gone.length&&!cand.includes(S.gone[k]))cand.push(S.gone[k]);
@@ -391,8 +391,7 @@ function renderGrid(c){const T=S.T,Rn=S.R;let h=`<span></span>`+Array.from({leng
   const now=g.querySelector('.now');if(now&&c.cur>0){const box=g.closest('.gridcol'),b=box.getBoundingClientRect(),n=now.getBoundingClientRect();if(n.bottom>b.bottom-10||n.top<b.top+30)box.scrollTop+=n.top-b.top-90}}
 function shortName(n){const w=n.split(' ').filter(x=>!/^(Jr\.?|Sr\.?|II|III|IV|V)$/.test(x));return w.length>1?w[0][0]+'. '+w.slice(1).join(' '):n}
 $('grid').onclick=e=>{const b=e.target.closest('.c.f');if(!b)return;const i=+b.dataset.i;S.fix=S.fix===i?null:i;render();$('q').focus()};
-function renderSeatPick(){if(S.heads&&S.heads.length===S.T&&!(S.dkName&&S.heads.includes(S.dkName))){$('seatpick').innerHTML=`<b>Which one is you?</b><div class="bt">${S.heads.map((h,i)=>`<button data-h="${i}" style="font-size:14px">${esc(h)}</button>`).join('')}</div>`;return}
-  const show=!S.mine.length&&!S.gone.length;$('seatpick').innerHTML=show?`<b>Your draft spot</b><div class="bt">${Array.from({length:S.T},(_,i)=>`<button data-s="${i+1}" aria-pressed="${S.seat===i+1}">${i+1}</button>`).join('')}</div>`:''}
+function renderSeatPick(){$('seatpick').innerHTML='';return;const show=false;$('seatpick').innerHTML=show?`<b>Your draft spot</b><div class="bt">${Array.from({length:S.T},(_,i)=>`<button data-s="${i+1}" aria-pressed="${S.seat===i+1}">${i+1}</button>`).join('')}</div>`:''}
 $('seatpick').onclick=e=>{const h=e.target.closest('[data-h]');if(h){S.dkName=S.heads[+h.dataset.h];S.seat=+h.dataset.h+1;$('seat').value=S.seat;save();if(S.lastPaste)pasteSync(S.lastPaste,true);else render();return}const b=e.target.closest('[data-s]');if(!b)return;S.seat=+b.dataset.s;$('seat').value=S.seat;save();render()};
 function render(){derive();setRepl();const c=ctx();renderSeatPick();renderClaim();renderSnap(c);renderGrid(c);renderStack(c);renderClock(c);renderRec(c);renderTiles(c);renderSum(c);renderBoard(c);renderMine(c);renderPod(c);renderLog()}
 
@@ -428,16 +427,27 @@ function resolve(name,pos,team){team=DKT[team]||team;const k=nkey(name),w=k.spli
   let c=P.filter(p=>p.pos===pos&&p.team===team&&ab(p));if(!c.length)c=P.filter(p=>p.pos===pos&&ab(p));
   if(!c.length){const f=findNames(name);c=f.filter(p=>p.pos===pos)}
   return c.length?c.sort((a,b)=>a.e-b.e)[0]:null}
-function parseBoard(text){const t=text.replace(/[←-⇿•·|]/g,' ').replace(/ /g,' ');const T=S.T,raw=[];
+function parseBoard(text){const t=text.replace(/\r/g,'').replace(/[←-⇿•●·|]/g,' ').replace(/ /g,' ');const T=S.T,raw=[];
   // cell: round.pick, optional overall pick number, abbreviated or full name, position, team (whitespace between parts optional)
-  const re=/(?:^|[^\d.])(\d{1,2})\.(\d{1,2})\s*(?:(\d{1,3})\s*)?([A-Z][A-Za-z.'’\- ]{1,40}?)\s*(QB|RB|WR|TE)\s*([A-Z]{2,3})(?![a-z])/g;let m;
+  const re=/(?:^|[^\d.])(\d{1,2})\.(\d{1,2})\s*(?:(\d{1,3})\s*)?(?:([A-Z][^\n]{1,40}?) icon\s*)?([A-Z][A-Za-z.'’\- ]{1,40}?)\s*(QB|RB|WR|TE)\s*([A-Z]{2,3})(?![a-z])/g;let m;
   while((m=re.exec(t))){const r=+m[1],k=+m[2];if(r<1||r>S.R||k<1||k>T)continue;const n=(r-1)*T+k;if(m[3]&&+m[3]!==n)continue;
-    raw.push({n,has:!!m[3],name:m[4].trim(),pos:m[5],team:m[6]});re.lastIndex=m.index+m[0].length-1}
+    raw.push({n,has:!!m[3],name:(m[4]||m[5]).trim(),pos:m[6],team:m[7]});re.lastIndex=m.index+m[0].length-1}
   const anyHas=raw.some(c=>c.has),cells=[],seen=new Set();
-  for(const c of raw){if(anyHas&&!c.has)continue;if(seen.has(c.n))continue;const p=resolve(c.name,c.pos,c.team);if(p&&cells.some(x=>x.p&&x.p.id===p.id))continue;seen.add(c.n);cells.push({n:c.n,p,name:c.name})}
-  let heads=[...t.matchAll(/(\S+)\s+QB\s*RB\s*WR\s*TE\b/g)].map(x=>x[1]);if(heads.length!==T)heads=[...t.matchAll(/(\S+)\s+QB\s+\d+\s+RB\s+\d+\s+WR\s+\d+\s+TE\s+\d+/g)].map(x=>x[1]);return {cells,heads}}
-function pasteSync(text,quiet){const max=S.T*S.R,{cells,heads}=parseBoard(text);
-  if(heads.length===S.T){S.heads=heads;if(S.dkName&&heads.includes(S.dkName))S.seat=heads.indexOf(S.dkName)+1}
+  for(const c of raw){if(anyHas&&!c.has)continue;if(seen.has(c.n))continue;const p=resolve(c.name,c.pos,c.team);if(p&&cells.some(x=>x.p&&x.p.id===p.id))continue;seen.add(c.n);cells.push({n:c.n,p,name:c.name,pos:c.pos})}
+  // your seat, from what DK shows only to you: "You are on the clock in 3 picks / Round 9 · Pick 6",
+  // or "Autodraft would be" while you're on the clock ("On the clock: Pick 54"); else your username in the board header
+  let mySeat=0;const nx=t.match(/on the clock in\s+\d+\s+picks?\s+round\s+(\d+)\s+pick\s+(\d+)/i);
+  if(nx){const n=(+nx[1]-1)*T+(+nx[2]);if(n>=1&&n<=T*S.R)mySeat=own(n-1)+1}
+  else if(/autodraft would be/i.test(t)){const oc=t.match(/on the clock:?\s*pick\s+(\d+)/i);if(oc&&+oc[1]>=1&&+oc[1]<=T*S.R)mySeat=own(+oc[1]-1)+1}
+  let heads=[...t.matchAll(/(\S+)\s+QB\s*RB\s*WR\s*TE\b/g)].map(x=>x[1]);if(heads.length!==T)heads=[...t.matchAll(/(\S+)\s+QB\s+\d+\s+RB\s+\d+\s+WR\s+\d+\s+TE\s+\d+/g)].map(x=>x[1]);if(!mySeat&&S.dkName&&heads.includes(S.dkName))mySeat=heads.indexOf(S.dkName)+1;
+  // else the Roster panel ("QB 1/1 RB 2/1 WR 4/2 TE 1/1") matched against each seat's position counts on the board
+  const ro=t.match(/Roster\s+QB\s+(\d+)\s*\/\s*\d+\s+RB\s+(\d+)\s*\/\s*\d+\s+WR\s+(\d+)\s*\/\s*\d+\s+TE\s+(\d+)\s*\/\s*\d+/i);
+  if(!mySeat&&ro&&cells.length){const want=ro.slice(1,5).join(','),cnt=[...Array(T)].map(()=>({QB:0,RB:0,WR:0,TE:0}));
+    for(const c of cells){const pos=c.p?c.p.pos:c.pos;if(cnt[own(c.n-1)]&&pos in cnt[own(c.n-1)])cnt[own(c.n-1)][pos]++}
+    const hit=cnt.map((x,i)=>[x.QB,x.RB,x.WR,x.TE].join(',')===want?i+1:0).filter(Boolean);if(hit.length===1)mySeat=hit[0]}
+  return {cells,heads,mySeat}}
+function pasteSync(text,quiet){const max=S.T*S.R,{cells,heads,mySeat}=parseBoard(text);
+  if(mySeat){S.seat=mySeat;$('seat').value=S.seat;if(heads.length===S.T)S.dkName=heads[mySeat-1]}
   const t=new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit',second:'2-digit'});
   if(cells.length){S.lastPaste=text.slice(0,20000);const byN=new Map();for(const c of cells)if(c.p&&!byN.has(c.n))byN.set(c.n,c.p.id);
     const ns=[...byN.keys()].sort((a,b)=>a-b),inPaste=new Set(byN.values()),mine=[],gone=[];S.pn={};for(const n of ns)S.pn[byN.get(n)]=n;
@@ -463,7 +473,7 @@ $('posf').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.pos=b.da
 $('sortf').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.sort=b.dataset.sort;save();renderBoard(ctx())};
 $('fixbar').onclick=e=>{if(e.target.id==='fixx'){S.fix=null;render()}};
 $('log').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;S.fix=S.fix===i?null:i;render();$('q').focus()};
-$('seat').onchange=()=>{S.seat=+$('seat').value;if(S.heads)S.dkName=S.heads[S.seat-1];save();if(S.lastPaste)pasteSync(S.lastPaste,true);else render()};
+$('seat').onchange=()=>{S.seat=+$('seat').value;save();if(S.lastPaste)pasteSync(S.lastPaste,true);else render()};
 $('nT').onchange=()=>{S.T=Math.max(2,Math.min(12,+$('nT').value||6));S.seat=Math.min(S.seat,S.T);save();renderSetup();render()};
 $('nR').onchange=()=>{S.R=Math.max(1,Math.min(20,+$('nR').value||12));save();render()};
 $('tune').onchange=e=>{const k=e.target.dataset.k;if(!k)return;const v=parseFloat(e.target.value);if(!isNaN(v))S[k]=v;if(k==='ceilW')setPlayers();save();render()};
