@@ -19,6 +19,9 @@ a{color:var(--acc2)}
 @media(max-width:999px){.gridcol{order:2}}
 .gridcol .panel{padding:8px}.gridcol{display:grid;gap:8px}
 .snap table{font-size:13px}.snap td{padding:4px 6px;white-space:normal;text-align:left}.snap td:first-child{color:var(--mute);font-size:11px;text-transform:uppercase;font-weight:700;width:6.5em}
+.tchips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.tc{display:flex;align-items:baseline;gap:6px;padding:5px 9px;border-radius:5px;background:var(--panel2);border-left:4px solid #3d7be0}.tc.afc{border-left-color:#e0464e}
+.tc b{font-size:14px}.tc i{font-style:normal;font-family:"Roboto Condensed";font-weight:700;font-size:15px;color:var(--mute)}.tc span{font-size:11px;color:var(--mute)}.tc.big b{font-size:20px}.tc.big i{font-size:20px;color:var(--acc2)}.tc.big span{color:var(--ink)}
+.snap .sline{font-size:12px;color:var(--mute)}.snap .sline b{font-size:13px;color:var(--ink)}.snap .sline b.ok{color:var(--acc2)}.snap .sline b.warn{color:#f5c542}.snap .sline b.bad{color:#ff5a4f}
 .snap .cov{width:100%;border-collapse:collapse;margin:2px 0 6px}.snap .cov th{font-size:10px;color:var(--mute);font-weight:700;padding:2px 4px;text-align:center}.snap .cov td{text-align:center;padding:3px 4px;font-family:"Roboto Condensed";font-size:14px;font-weight:700;border-radius:3px}
 .snap .cov td:first-child{text-align:left;font-family:inherit}.snap .cov td.g{background:rgba(83,211,55,.18);color:var(--acc2)}.snap .cov td.y{background:rgba(245,197,66,.18);color:#f5c542}.snap .cov td.r{background:rgba(255,90,79,.2);color:#ff5a4f}
 .snap .cbar{display:flex;height:16px;border-radius:3px;overflow:hidden;font-size:11px;font-weight:700;margin:2px 0 6px}.snap .cbar span{display:flex;align-items:center;justify-content:center;color:#111;min-width:0}.snap .cbar .a{background:#e0464e}.snap .cbar .n{background:#3d7be0;color:#fff}
@@ -37,10 +40,9 @@ a{color:var(--acc2)}
 .rec .nm{font-size:17px}.rec .why{grid-column:2/3;color:var(--mute);font-size:13px}.rec .why .g{color:var(--acc2)}.rec .why .b{color:var(--acc)}
 .rec .dft{grid-row:1/3;grid-column:3;min-height:46px;padding:4px 18px;font-size:16px}.rec .n1{font-family:"Roboto Condensed";font-size:20px;color:var(--mute);grid-row:1/3}
 .sum{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;padding:8px 12px}.sum b{font-family:"Roboto Condensed";font-size:16px}.sum .warn b{color:#f5c542}.sum .bad b{color:#ff5a4f}
+.clock #pastebtn{min-height:44px;padding:6px 18px;font-size:16px}.pmsg{font-size:12px;color:var(--mute);max-width:40ch}.pmsg.err{color:#ff5a4f}
 .sync{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap;margin-bottom:6px}.sync #pastebtn{min-height:44px;padding:6px 18px;font-size:16px}
 .sync details{flex:1 1 240px}.sync summary{padding-top:12px}.sync ol{margin:4px 0 0;padding-left:1.3em;font-size:13px}.sync li{margin:2px 0}
-.seatpick:not(:empty){margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--rule)}.seatpick .bt{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.seatpick button{min-width:52px;min-height:44px;font-size:17px;background:var(--panel2);color:var(--ink);border:1px solid #4a4a4a}.seatpick button[aria-pressed=true]{background:var(--acc2);color:#000}
-.claim{background:#16260f;border:1px solid var(--acc2);border-radius:6px;padding:8px 10px;margin-bottom:8px}.claim b{font-size:15px}.claim .bt{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.claim button{background:var(--panel2);color:var(--ink);border:1px solid #4a4a4a;font-weight:500}.claim button:hover{border-color:var(--acc2)}
 .clock #clockt{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline}
 .dg{display:grid;gap:2px;font-size:11px;line-height:1.2}
 .dg .h{color:var(--mute);font-weight:700;text-align:center;padding:2px 0;position:sticky;top:0;background:var(--panel);z-index:1}.dg .h.me{color:var(--acc2)}
@@ -115,18 +117,11 @@ footer{padding:12px;color:var(--mute);font-size:12px;text-align:center}
 <div class="main">
 <aside class="gridcol"><div class="panel snap" id="snap"></div><details class="panel" id="gridbox" data-k="grid" open><summary><h2>Draft Grid</h2></summary><div class="dg" id="grid"></div></details></aside>
 <div class="col">
-  <div class="clock" id="clock"><div id="clockt"></div><span class="sp"></span><button class="alt" id="undo">Undo</button><label style="color:var(--mute);font-size:12px">Seat <select id="seat" aria-label="Your seat"></select></label></div>
+  <div class="clock" id="clock"><button id="pastebtn" title="DraftKings Draft Board tab, Ctrl+A, Ctrl+C, then click here">Paste picks</button><div id="clockt"></div><span class="sp"></span><span id="pastemsg" class="pmsg"></span><button class="alt" id="undo">Undo</button></div>
   <div class="panel">
-    <div class="seatpick" id="seatpick"></div>
-    <div class="sync"><button id="pastebtn">Paste picks</button><details id="howto" data-k="howto" open><summary class="sub">How to sync</summary><ol>
-      <li>In the DraftKings draft room, click the <b>Draft Board</b> tab.</li>
-      <li>Press <b>Ctrl+A</b>, then <b>Ctrl+C</b>.</li>
-      <li>Click <b>Paste picks</b>. Repeat any time to catch up.</li></ol></details></div>
-    <div id="pastemsg" class="note" style="margin:0 0 8px"></div><div id="claim"></div>
     <input id="q" type="search" placeholder="Find a player" autocomplete="off" aria-label="Find a player" style="width:100%">
     <div id="fixbar"></div>
     <div class="tiles" id="tiles"></div>
-    <p class="note">Click a player when he gets taken. Click <b style="color:var(--acc2)">Mine</b> when you take him.</p>
   </div>
   <div class="panel" id="rec"></div>
   <div class="panel sum" id="sum"></div>
@@ -143,6 +138,7 @@ footer{padding:12px;color:var(--mute);font-size:12px;text-align:center}
     <div class="grid3" style="margin-top:10px">
       <label>Teams<input id="nT" type="number" min="2" max="12"></label>
       <label>Rounds<input id="nR" type="number" min="1" max="20"></label>
+      <label>Your seat<select id="seat" aria-label="Your seat"></select></label>
     </div>
     <div class="ctl" style="margin-top:10px"><button id="save">Save to portfolio</button><button class="alt" id="newd">New draft</button></div>
     <p class="note" id="savemsg"></p>
@@ -158,7 +154,7 @@ footer{padding:12px;color:var(--mute);font-size:12px;text-align:center}
 </div>
 </div>
 <dialog id="card" aria-label="Player card"><button class="alt" id="cardx" aria-label="Close">Close</button><div id="cardbody"></div></dialog>
-<footer>Version Dec 15d · Independent fan-made tool. Not affiliated with or endorsed by DraftKings. It does not connect to DraftKings in any way.</footer>
+<footer>Version Dec 15e · Independent fan-made tool. Not affiliated with or endorsed by DraftKings. It does not connect to DraftKings in any way.</footer>
 
 <script src="core.js"></script>
 <script>
@@ -280,13 +276,7 @@ function renderTiles(c){const q=$('q').value.trim().toLowerCase();
 function confCls(c){if(!c.heavy)return '';const sh=Math.max(c.cc.AFC,c.cc.NFC)/c.ccN;return sh>=.85&&c.ccN>=6||sh===1&&c.ccN>=5?'bad':'warn'}
 // After a paste your own picks land in the taken list. For each of your spots already passed with no pick of yours,
 // ask which player was yours, offering the players logged around that spot.
-function renderClaim(){$('claim').innerHTML='';return;const L=S.mine.length+S.gone.length;let mySlots=[];for(let i=0;i<L&&i<S.T*S.R;i++)if(isMine(i))mySlots.push(i);
-  if(S.mine.length>=mySlots.length||!S.gone.length){$('claim').innerHTML='';return}
-  const i=mySlots[S.mine.length],g=i-S.mine.length,cand=[];
-  for(let d=0;d<=4;d++)for(const k of d?[g+d-1,g-d]:[g])if(k>=0&&k<S.gone.length&&!cand.includes(S.gone[k]))cand.push(S.gone[k]);
-  $('claim').innerHTML=`<div class="claim"><b>Which player did you take at ${ord(i)}?</b><div class="bt">${cand.slice(0,6).map(id=>{const p=byId.get(id);return `<button data-id="${esc(id)}"><span class="pos">${esc(p?.pos||'')}</span>${esc(p?.name||id)} <span class="sub">${esc(p?.team||'')}</span></button>`}).join('')}</div><p class="note">Not listed? Type his name and click Mine.</p></div>`}
-$('claim').onclick=e=>{const b=e.target.closest('[data-id]');if(b)pick(b.dataset.id,true)};
-function renderSnap(c){const m=c.mine;if(!m.length){$('snap').innerHTML='<table><tr><td>Your team</td><td class="sub">No picks yet</td></tr></table>';return}
+function renderSnap(c){const m=c.mine;if(!m.length){$('snap').innerHTML='<div class="sline">No picks yet</div>';return}
   const st=Object.keys(c.my).filter(t=>c.my[t]>=2).sort((a,b)=>c.my[b]-c.my[a]);
   const stk=st.length?st.map(t=>`<b>${esc(t)} ${c.my[t]}</b>${c.qbT.has(t)?' <span class="ok">QB</span>':''} <span class="sub">${CONF[t]||''}</span>`).join(' · '):'<span class="sub">none yet</span>';
   const singles=Object.keys(c.my).filter(t=>c.my[t]===1);
@@ -299,14 +289,10 @@ function renderSnap(c){const m=c.mine;if(!m.length){$('snap').innerHTML='<table>
   const tip=(i,k)=>i===0&&c.wcl?` title="${pc0(c.wcl.hole[k])} chance this slot is empty in the Wild Card round"`:'';
   const cov=`<table class="cov"><tr><th></th>${['QB','RB','WR','TE'].map(k=>`<th>${k}</th>`).join('')}<th>Total</th></tr>${RN.map((r,i)=>`<tr><td>${r}</td>${['QB','RB','WR','TE'].map(k=>`<td class="${cl(i,k)}"${tip(i,k)}>${ex[i][k].toFixed(1)}</td>`).join('')}<td>${ex[i].all.toFixed(1)}</td></tr>`).join('')}</table>`;
   const an=c.cc.AFC,nn=c.cc.NFC,cbar=an+nn?`<div class="cbar">${an?`<span class="a" style="flex:${an}">AFC ${an}</span>`:''}${nn?`<span class="n" style="flex:${nn}">NFC ${nn}</span>`:''}</div>${c.heavy?`<div class="${confCls(c)}" style="font-size:12px;margin:-4px 0 6px">Too ${c.heavy}-heavy</div>`:''}`:'';
-  $('snap').innerHTML=`${cbar}${cov}<table>
-   <tr><td>Stacks</td><td>${stk}${singles.length?` <span class="sub">+ ${singles.map(esc).join(', ')}</span>`:''}</td></tr>
-   <tr><td>Wild Card</td><td><span class="${wc}"><b>${c.wcExp.toFixed(1)}</b> of ${m.length} play</span>${c.wcl&&m.length>=6?` · <span class="${c.wcl.full<.5?'bad':c.wcl.full<.75?'warn':'ok'}">full lineup <b>${pc0(c.wcl.full)}</b></span>`:''}${holes.length?` · <span class="bad">short ${holes.join(', ')}</span>`:''}</td></tr>
-   <tr><td>Byes</td><td class="${c.byeMine>S.byeMax?'warn':''}"><b>${c.byeMine}</b> likely #1 seed</td></tr>
-   <tr><td>Positions</td><td>${['QB','RB','WR','TE'].map(k=>`${k} <b>${c.pc[k]||0}</b>`).join(' &nbsp;')}${m.length>=7&&c.pc.QB<2?' · <span class="warn">need QB2</span>':''}${m.length>=7&&c.pc.TE<1?' · <span class="warn">need TE</span>':''}</td></tr>
-   <tr><td>Super Bowl</td><td>3+ players <b>${pc0(p3)}</b> · 5+ <b>${pc0(p5)}</b></td></tr>
-   ${nx<c.N?`<tr><td>Next pick</td><td><b>${ord(nx)}</b>${c.onMe?' <span class="ok">now</span>':` <span class="sub">in ${nx-c.cur}</span>`}</td></tr>`:''}
-  </table>`}
+  const tms=Object.keys(c.my).sort((a,b)=>c.my[b]-c.my[a]||(TD[b]?.E||0)-(TD[a]?.E||0)),po={QB:0,RB:1,WR:2,TE:3};
+  const chips=tms.map(t=>{const ps=m.filter(p=>p.team===t).sort((a,b)=>po[a.pos]-po[b.pos]).map(p=>p.pos);return `<div class="tc ${c.my[t]>=2?'big':''} ${CONF[t]==='AFC'?'afc':'nfc'}"><b>${esc(t)}</b><i>${c.my[t]}</i><span>${ps.join(' ')}</span></div>`}).join('');
+  const warn=[];if(c.byeMine>S.byeMax)warn.push(`<span class="warn">${c.byeMine} likely byes</span>`);if(m.length>=7&&c.pc.QB<2)warn.push('<span class="warn">need QB2</span>');if(m.length>=7&&c.pc.TE<1)warn.push('<span class="warn">need TE</span>');
+  $('snap').innerHTML=`<div class="tchips">${chips}</div>${cbar}${cov}<div class="sline">Super Bowl: 3+ <b>${pc0(p3)}</b> · 5+ <b>${pc0(p5)}</b>${c.wcl&&m.length>=6?` · WC full lineup <b class="${c.wcl.full<.5?'bad':c.wcl.full<.75?'warn':'ok'}">${pc0(c.wcl.full)}</b>`:''}${warn.length?' · '+warn.join(' · '):''}</div>`}
 function renderSum(c){if(!c.mine.length){$('sum').innerHTML='<span class="sub">No picks yet</span>';return}
   const tms=Object.keys(c.my).sort((a,b)=>c.my[b]-c.my[a]);const pairs=sbPairs(c),p5=pairs.filter(x=>x.k>=5).reduce((a,x)=>a+x.pr,0);
   $('sum').innerHTML=`<span>${['QB','RB','WR','TE'].map(k=>`${k} <b>${c.pc[k]||0}</b>`).join(' ')}</span><span>${tms.map(t=>`${esc(t)} <b>${c.my[t]}</b>`).join(' ')}</span><span class="${confCls(c)}">AFC <b>${c.cc.AFC}</b> NFC <b>${c.cc.NFC}</b></span>
@@ -399,9 +385,7 @@ function renderGrid(c){const T=S.T,Rn=S.R;let h=`<span></span>`+Array.from({leng
   const now=g.querySelector('.now');if(now&&c.cur>0){const box=g.closest('.gridcol'),b=box.getBoundingClientRect(),n=now.getBoundingClientRect();if(n.bottom>b.bottom-10||n.top<b.top+30)box.scrollTop+=n.top-b.top-90}}
 function shortName(n){const w=n.split(' ').filter(x=>!/^(Jr\.?|Sr\.?|II|III|IV|V)$/.test(x));return w.length>1?w[0][0]+'. '+w.slice(1).join(' '):n}
 $('grid').onclick=e=>{const b=e.target.closest('.c.f');if(!b)return;const i=+b.dataset.i;S.fix=S.fix===i?null:i;render();$('q').focus()};
-function renderSeatPick(){$('seatpick').innerHTML='';return;const show=false;$('seatpick').innerHTML=show?`<b>Your draft spot</b><div class="bt">${Array.from({length:S.T},(_,i)=>`<button data-s="${i+1}" aria-pressed="${S.seat===i+1}">${i+1}</button>`).join('')}</div>`:''}
-$('seatpick').onclick=e=>{const h=e.target.closest('[data-h]');if(h){S.dkName=S.heads[+h.dataset.h];S.seat=+h.dataset.h+1;$('seat').value=S.seat;save();if(S.lastPaste)pasteSync(S.lastPaste,true);else render();return}const b=e.target.closest('[data-s]');if(!b)return;S.seat=+b.dataset.s;$('seat').value=S.seat;save();render()};
-function render(){derive();setRepl();const c=ctx();renderSeatPick();renderClaim();renderSnap(c);renderGrid(c);renderStack(c);renderClock(c);renderRec(c);renderTiles(c);renderSum(c);renderBoard(c);renderMine(c);renderPod(c);renderLog()}
+function render(){derive();setRepl();const c=ctx();renderSnap(c);renderGrid(c);renderStack(c);renderClock(c);renderRec(c);renderTiles(c);renderSum(c);renderBoard(c);renderMine(c);renderPod(c);renderLog()}
 
 // ---- actions ----
 // mine=true: your pick. Otherwise it just goes on the gone list; order between you and others never matters.
@@ -463,13 +447,13 @@ function pasteSync(text,quiet){const max=S.T*S.R,{cells,heads,mySeat}=parseBoard
     for(const id of S.mine)if(!inPaste.has(id)&&mine.length<S.R)mine.push(id);for(const id of S.gone)if(!inPaste.has(id))gone.push(id);
     const before=S.mine.length+S.gone.length;S.mine=mine;S.gone=gone;S.hist=ns.map(n=>[own(n-1)===S.seat-1?'m':'g',byN.get(n)]);
     const miss=cells.filter(c=>!c.p).map(c=>c.name);
-    $('pastemsg').textContent=`Synced ${t}: ${ns.length} picks${S.mine.length+S.gone.length>before?`, ${S.mine.length+S.gone.length-before} new`:''}.${miss.length?' Not found: '+miss.join(', '):''}`;
-    if($('howto').open){$('howto').open=false;S.open.howto=false}save();render();$('q').focus();return}
+    $('pastemsg').textContent=`Synced ${t} · ${ns.length} picks${miss.length?' · not found: '+miss.join(', '):''}`;
+    save();render();$('q').focus();return}
   const found=findNames(text);
   if(!found.length){if(!quiet)$('pastemsg').textContent='No picks found. Open the Draft Board, press Ctrl+A then Ctrl+C, and try again.';return}
   if(found.length>max){$('pastemsg').textContent='That copied the player list. Open the Draft Board tab first, then copy again.';return}
   let add=0;for(const p of found){if(S.mine.includes(p.id)||S.gone.includes(p.id))continue;if(S.gone.length>=max-S.R)break;S.gone.push(p.id);S.hist.push(['g',p.id]);add++}
-  $('pastemsg').textContent=`Synced ${t}: ${found.length} picks found, ${add} new.`;if(add&&$('howto').open){$('howto').open=false;S.open.howto=false}save();render();$('q').focus()}
+  $('pastemsg').textContent=`Synced ${t} · ${found.length} names`;save();render();$('q').focus()}
 document.addEventListener('paste',e=>{const t=(e.clipboardData||window.clipboardData).getData('text')||'';const a=document.activeElement;
   if(a&&a!==$('q')&&/INPUT|TEXTAREA/.test(a.tagName))return;if(a===$('q')&&t.length<40&&!/\n/.test(t))return;
   e.preventDefault();pasteSync(t)});
