@@ -116,8 +116,8 @@ footer{padding:12px;color:var(--mute);font-size:12px;text-align:center}
   <div class="panel">
     <div class="seatpick" id="seatpick"></div>
     <div class="sync"><button id="pastebtn">Paste picks</button><details id="howto" data-k="howto" open><summary class="sub">How to sync</summary><ol>
-      <li>In the DraftKings draft room, open the <b>Draft Board</b>.</li>
-      <li>Highlight the board with your mouse and press <b>Ctrl+C</b>.</li>
+      <li>In the DraftKings draft room, click the <b>Draft Board</b> tab.</li>
+      <li>Press <b>Ctrl+A</b>, then <b>Ctrl+C</b>.</li>
       <li>Click <b>Paste picks</b>. Repeat any time to catch up.</li></ol></details></div>
     <div id="pastemsg" class="note" style="margin:0 0 8px"></div><div id="claim"></div>
     <input id="q" type="search" placeholder="Find a player" autocomplete="off" aria-label="Find a player" style="width:100%">
@@ -189,8 +189,10 @@ function derive(){
   const es=Object.values(TD).map(t=>t.E).sort((a,b)=>b-a).slice(0,14);Ebar=es.reduce((a,b)=>a+b,0)/14||1}
 
 let SEQ=[];
-function buildSeq(){const N=S.T*S.R;SEQ=new Array(N).fill(null);let m=0,g=0;
-  for(let i=0;i<N;i++){if(isMine(i)){if(m<S.mine.length)SEQ[i]=S.mine[m++]}else if(g<S.gone.length)SEQ[i]=S.gone[g++]}}
+function buildSeq(){const N=S.T*S.R;SEQ=new Array(N).fill(null);const pn=S.pn||{},placed=new Set();
+  for(const id of S.mine.concat(S.gone)){const n=pn[id];if(n&&n<=N&&!SEQ[n-1]&&(isMine(n-1)===S.mine.includes(id))){SEQ[n-1]=id;placed.add(id)}}
+  const m=S.mine.filter(id=>!placed.has(id)),g=S.gone.filter(id=>!placed.has(id));let a=0,b=0;
+  for(let i=0;i<N;i++){if(SEQ[i])continue;if(isMine(i)){if(a<m.length)SEQ[i]=m[a++]}else if(b<g.length)SEQ[i]=g[b++]}}
 function ctx(){
   buildSeq();const N=S.T*S.R,taken=new Set(S.mine.concat(S.gone)),mine=[],seats=Array.from({length:S.T},()=>({}));let cur=SEQ.indexOf(null);if(cur<0)cur=N;
   SEQ.forEach((id,i)=>{const p=id&&byId.get(id);if(!p)return;const s=own(i);seats[s][p.team]=(seats[s][p.team]||0)+1;if(s===S.seat-1)mine.push(p)});
@@ -389,8 +391,9 @@ function renderGrid(c){const T=S.T,Rn=S.R;let h=`<span></span>`+Array.from({leng
   const now=g.querySelector('.now');if(now&&c.cur>0){const box=g.closest('.gridcol'),b=box.getBoundingClientRect(),n=now.getBoundingClientRect();if(n.bottom>b.bottom-10||n.top<b.top+30)box.scrollTop+=n.top-b.top-90}}
 function shortName(n){const w=n.split(' ').filter(x=>!/^(Jr\.?|Sr\.?|II|III|IV|V)$/.test(x));return w.length>1?w[0][0]+'. '+w.slice(1).join(' '):n}
 $('grid').onclick=e=>{const b=e.target.closest('.c.f');if(!b)return;const i=+b.dataset.i;S.fix=S.fix===i?null:i;render();$('q').focus()};
-function renderSeatPick(){const show=!S.mine.length&&!S.gone.length;$('seatpick').innerHTML=show?`<b>Your draft spot</b><div class="bt">${Array.from({length:S.T},(_,i)=>`<button data-s="${i+1}" aria-pressed="${S.seat===i+1}">${i+1}</button>`).join('')}</div>`:''}
-$('seatpick').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;S.seat=+b.dataset.s;$('seat').value=S.seat;save();render()};
+function renderSeatPick(){if(S.heads&&S.heads.length===S.T&&!(S.dkName&&S.heads.includes(S.dkName))){$('seatpick').innerHTML=`<b>Which one is you?</b><div class="bt">${S.heads.map((h,i)=>`<button data-h="${i}" style="font-size:14px">${esc(h)}</button>`).join('')}</div>`;return}
+  const show=!S.mine.length&&!S.gone.length;$('seatpick').innerHTML=show?`<b>Your draft spot</b><div class="bt">${Array.from({length:S.T},(_,i)=>`<button data-s="${i+1}" aria-pressed="${S.seat===i+1}">${i+1}</button>`).join('')}</div>`:''}
+$('seatpick').onclick=e=>{const h=e.target.closest('[data-h]');if(h){S.dkName=S.heads[+h.dataset.h];S.seat=+h.dataset.h+1;$('seat').value=S.seat;save();if(S.lastPaste)pasteSync(S.lastPaste,true);else render();return}const b=e.target.closest('[data-s]');if(!b)return;S.seat=+b.dataset.s;$('seat').value=S.seat;save();render()};
 function render(){derive();setRepl();const c=ctx();renderSeatPick();renderClaim();renderSnap(c);renderGrid(c);renderStack(c);renderClock(c);renderRec(c);renderTiles(c);renderSum(c);renderBoard(c);renderMine(c);renderPod(c);renderLog()}
 
 // ---- actions ----
@@ -417,11 +420,32 @@ function findNames(text){const T=' '+nkey(text.replace(/[^A-Za-z0-9'’.\- ]+/g,
     if(i<0){const w=k.split(' ');if(w.length>1){const ik=w[0][0]+' '+w.slice(1).join(' ');if(ini[ik].length===1)i=T.indexOf(' '+ik+' ')}}
     if(i>=0&&!seen.has(p.id)){seen.add(p.id);hits.push([i,p])}}
   return hits.sort((a,b)=>a[0]-b[0]).map(h=>h[1])}
-function pasteSync(text){const found=findNames(text),max=S.T*S.R;
-  if(!found.length){$('pastemsg').textContent='No players found. Copy the Draft Board, then try again.';return}
-  if(found.length>max){$('pastemsg').textContent='That copied the whole player list. Highlight only the Draft Board and try again.';return}
-  let add=0;for(const p of found){if(S.mine.includes(p.id)||S.gone.includes(p.id))continue;if(S.gone.length>=max-S.R)break;S.gone.push(p.id);S.hist.push(['g',p.id]);add++}
+// DraftKings' Draft Board copies as cells like "1.6  6  J. Burrow  QB CIN" (round.pick, overall pick, name, pos team),
+// under a header of usernames each followed by "QB RB WR TE". Overall pick numbers put every pick in its exact seat.
+const DKT={JAX:'JAC',LA:'LAR',WSH:'WAS',LVR:'LV'};
+function resolve(name,pos,team){team=DKT[team]||team;const k=nkey(name),w=k.split(' ');
+  const last=w.slice(1).join(' '),ab=p=>{const x=nkey(p.name);return x===k||(w.length>1&&w[0].length===1&&x[0]===w[0]&&(x.endsWith(' '+last)))};
+  let c=P.filter(p=>p.pos===pos&&p.team===team&&ab(p));if(!c.length)c=P.filter(p=>p.pos===pos&&ab(p));
+  if(!c.length){const f=findNames(name);c=f.filter(p=>p.pos===pos)}
+  return c.length?c.sort((a,b)=>a.e-b.e)[0]:null}
+function parseBoard(text){const t=text.replace(/[←-⇿]/g,' ');const cells=[],re=/\b(\d{1,2})\.(\d{1,2})\s+(?:(\d{1,3})\s+)?([A-Z][A-Za-z.'’\- ]{1,40}?)\s+(QB|RB|WR|TE)\s+([A-Z]{2,3})\b/g;let m;
+  while((m=re.exec(t))){const n=m[3]?+m[3]:(+m[1]-1)*S.T+(+m[2]);if(n<1||n>S.T*S.R)continue;const p=resolve(m[4].trim(),m[5],m[6]);cells.push({n,p,name:m[4].trim()})}
+  const heads=[...t.matchAll(/(\S+)\s+QB\s+RB\s+WR\s+TE\b/g)].map(x=>x[1]);return {cells,heads}}
+function pasteSync(text,quiet){const max=S.T*S.R,{cells,heads}=parseBoard(text);
+  if(heads.length===S.T){S.heads=heads;if(S.dkName&&heads.includes(S.dkName))S.seat=heads.indexOf(S.dkName)+1}
   const t=new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit',second:'2-digit'});
+  if(cells.length){S.lastPaste=text.slice(0,20000);const byN=new Map();for(const c of cells)if(c.p&&!byN.has(c.n))byN.set(c.n,c.p.id);
+    const ns=[...byN.keys()].sort((a,b)=>a-b),inPaste=new Set(byN.values()),mine=[],gone=[];S.pn={};for(const n of ns)S.pn[byN.get(n)]=n;
+    for(const n of ns)(own(n-1)===S.seat-1?mine:gone).push(byN.get(n));
+    for(const id of S.mine)if(!inPaste.has(id)&&mine.length<S.R)mine.push(id);for(const id of S.gone)if(!inPaste.has(id))gone.push(id);
+    const before=S.mine.length+S.gone.length;S.mine=mine;S.gone=gone;S.hist=ns.map(n=>[own(n-1)===S.seat-1?'m':'g',byN.get(n)]);
+    const miss=cells.filter(c=>!c.p).map(c=>c.name);
+    $('pastemsg').textContent=`Synced ${t}: ${ns.length} picks${S.mine.length+S.gone.length>before?`, ${S.mine.length+S.gone.length-before} new`:''}.${miss.length?' Not found: '+miss.join(', '):''}`;
+    if($('howto').open){$('howto').open=false;S.open.howto=false}save();render();$('q').focus();return}
+  const found=findNames(text);
+  if(!found.length){if(!quiet)$('pastemsg').textContent='No picks found. Open the Draft Board, press Ctrl+A then Ctrl+C, and try again.';return}
+  if(found.length>max){$('pastemsg').textContent='That copied the player list. Open the Draft Board tab first, then copy again.';return}
+  let add=0;for(const p of found){if(S.mine.includes(p.id)||S.gone.includes(p.id))continue;if(S.gone.length>=max-S.R)break;S.gone.push(p.id);S.hist.push(['g',p.id]);add++}
   $('pastemsg').textContent=`Synced ${t}: ${found.length} picks found, ${add} new.`;if(add&&$('howto').open){$('howto').open=false;S.open.howto=false}save();render();$('q').focus()}
 document.addEventListener('paste',e=>{const t=(e.clipboardData||window.clipboardData).getData('text')||'';const a=document.activeElement;
   if(a&&a!==$('q')&&/INPUT|TEXTAREA/.test(a.tagName))return;if(a===$('q')&&t.length<40&&!/\n/.test(t))return;
@@ -434,11 +458,11 @@ $('posf').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.pos=b.da
 $('sortf').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.sort=b.dataset.sort;save();renderBoard(ctx())};
 $('fixbar').onclick=e=>{if(e.target.id==='fixx'){S.fix=null;render()}};
 $('log').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;S.fix=S.fix===i?null:i;render();$('q').focus()};
-$('seat').onchange=()=>{S.seat=+$('seat').value;save();render()};
+$('seat').onchange=()=>{S.seat=+$('seat').value;if(S.heads)S.dkName=S.heads[S.seat-1];save();if(S.lastPaste)pasteSync(S.lastPaste,true);else render()};
 $('nT').onchange=()=>{S.T=Math.max(2,Math.min(12,+$('nT').value||6));S.seat=Math.min(S.seat,S.T);save();renderSetup();render()};
 $('nR').onchange=()=>{S.R=Math.max(1,Math.min(20,+$('nR').value||12));save();render()};
 $('tune').onchange=e=>{const k=e.target.dataset.k;if(!k)return;const v=parseFloat(e.target.value);if(!isNaN(v))S[k]=v;if(k==='ceilW')setPlayers();save();render()};
-$('newd').onclick=()=>{if((S.mine.length||S.gone.length)&&!confirm('Clear this draft? Save it to your portfolio first if you want to keep it.'))return;S.mine=[];S.gone=[];S.hist=[];S.fix=null;save();render()};
+$('newd').onclick=()=>{if((S.mine.length||S.gone.length)&&!confirm('Clear this draft? Save it to your portfolio first if you want to keep it.'))return;S.mine=[];S.gone=[];S.hist=[];S.fix=null;S.lastPaste='';S.pn={};S.heads=null;save();render()};
 $('save').onclick=()=>{const c=ctx();if(!c.mine.length){$('savemsg').textContent='No picks for your seat yet.';return}
   S.port.push({at:new Date().toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}),seat:S.seat,teams:c.mine.map(p=>p.team),names:c.mine.map(p=>p.name)});
   save();$('savemsg').textContent=`Saved. ${S.port.length} drafts in portfolio.`;renderPort();render()};
