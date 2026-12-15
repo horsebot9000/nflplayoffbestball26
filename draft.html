@@ -19,6 +19,9 @@ a{color:var(--acc2)}
 @media(max-width:999px){.gridcol{order:2}}
 .gridcol .panel{padding:8px}.gridcol{display:grid;gap:8px}
 .snap table{font-size:13px}.snap td{padding:4px 6px;white-space:normal;text-align:left}.snap td:first-child{color:var(--mute);font-size:11px;text-transform:uppercase;font-weight:700;width:6.5em}
+.snap .cov{width:100%;border-collapse:collapse;margin:2px 0 6px}.snap .cov th{font-size:10px;color:var(--mute);font-weight:700;padding:2px 4px;text-align:center}.snap .cov td{text-align:center;padding:3px 4px;font-family:"Roboto Condensed";font-size:14px;font-weight:700;border-radius:3px}
+.snap .cov td:first-child{text-align:left;font-family:inherit}.snap .cov td.g{background:rgba(83,211,55,.18);color:var(--acc2)}.snap .cov td.y{background:rgba(245,197,66,.18);color:#f5c542}.snap .cov td.r{background:rgba(255,90,79,.2);color:#ff5a4f}
+.snap .cbar{display:flex;height:16px;border-radius:3px;overflow:hidden;font-size:11px;font-weight:700;margin:2px 0 6px}.snap .cbar span{display:flex;align-items:center;justify-content:center;color:#111;min-width:0}.snap .cbar .a{background:#e0464e}.snap .cbar .n{background:#3d7be0;color:#fff}
 .snap b{font-family:"Roboto Condensed";font-size:15px}.snap .warn{color:#f5c542}.snap .bad{color:#ff5a4f}.snap .ok{color:var(--acc2)}
 @media(min-width:1000px){.sum{display:none!important}.dg .c{min-height:31px!important;padding:2px 4px!important}.dg .c b{font-size:11px!important}.snap{position:sticky;top:0;z-index:4}.col>.clock{position:sticky;top:50px;z-index:4}}
 .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}
@@ -155,7 +158,7 @@ footer{padding:12px;color:var(--mute);font-size:12px;text-align:center}
 </div>
 </div>
 <dialog id="card" aria-label="Player card"><button class="alt" id="cardx" aria-label="Close">Close</button><div id="cardbody"></div></dialog>
-<footer>Version Dec 15c · Independent fan-made tool. Not affiliated with or endorsed by DraftKings. It does not connect to DraftKings in any way.</footer>
+<footer>Version Dec 15d · Independent fan-made tool. Not affiliated with or endorsed by DraftKings. It does not connect to DraftKings in any way.</footer>
 
 <script src="core.js"></script>
 <script>
@@ -290,9 +293,14 @@ function renderSnap(c){const m=c.mine;if(!m.length){$('snap').innerHTML='<table>
   const cc=confCls(c),wc=wcCls(c),pairs=sbPairs(c),p5=pairs.filter(x=>x.k>=5).reduce((a,x)=>a+x.pr,0),p3=pairs.filter(x=>x.k>=3).reduce((a,x)=>a+x.pr,0);
   const holes=c.wcl&&m.length>=6?Object.entries(c.wcl.hole).filter(([k,v])=>v>=.25).map(([k])=>k):[];
   let nx=c.cur;while(nx<c.N&&!isMine(nx))nx++;
-  $('snap').innerHTML=`<table>
+  // projected active players by round and position: WC uses the lineup draw (chance of an empty slot), later rounds use team odds
+  const RN=['WC','Div','Conf','SB'],need={QB:1,RB:1,WR:2,TE:1},ex=RN.map((_,i)=>{const o={QB:0,RB:0,WR:0,TE:0,all:0};for(const p of m){if(p.out)continue;const v=(TD[p.team]?.r||[0,0,0,0])[i];o[p.pos]+=v;o.all+=v}return o});
+  const cl=(i,k)=>{if(i===0&&c.wcl){const h=c.wcl.hole[k];return h>=.25?'r':h>=.1?'y':'g'}const f=ex[i][k]/need[k];return f<.6?'r':f<1?'y':'g'};
+  const tip=(i,k)=>i===0&&c.wcl?` title="${pc0(c.wcl.hole[k])} chance this slot is empty in the Wild Card round"`:'';
+  const cov=`<table class="cov"><tr><th></th>${['QB','RB','WR','TE'].map(k=>`<th>${k}</th>`).join('')}<th>Total</th></tr>${RN.map((r,i)=>`<tr><td>${r}</td>${['QB','RB','WR','TE'].map(k=>`<td class="${cl(i,k)}"${tip(i,k)}>${ex[i][k].toFixed(1)}</td>`).join('')}<td>${ex[i].all.toFixed(1)}</td></tr>`).join('')}</table>`;
+  const an=c.cc.AFC,nn=c.cc.NFC,cbar=an+nn?`<div class="cbar">${an?`<span class="a" style="flex:${an}">AFC ${an}</span>`:''}${nn?`<span class="n" style="flex:${nn}">NFC ${nn}</span>`:''}</div>${c.heavy?`<div class="${confCls(c)}" style="font-size:12px;margin:-4px 0 6px">Too ${c.heavy}-heavy</div>`:''}`:'';
+  $('snap').innerHTML=`${cbar}${cov}<table>
    <tr><td>Stacks</td><td>${stk}${singles.length?` <span class="sub">+ ${singles.map(esc).join(', ')}</span>`:''}</td></tr>
-   <tr><td>Conference</td><td class="${cc}"><b>AFC ${c.cc.AFC}</b> · <b>NFC ${c.cc.NFC}</b>${c.heavy?` · too ${c.heavy}-heavy`:''}</td></tr>
    <tr><td>Wild Card</td><td><span class="${wc}"><b>${c.wcExp.toFixed(1)}</b> of ${m.length} play</span>${c.wcl&&m.length>=6?` · <span class="${c.wcl.full<.5?'bad':c.wcl.full<.75?'warn':'ok'}">full lineup <b>${pc0(c.wcl.full)}</b></span>`:''}${holes.length?` · <span class="bad">short ${holes.join(', ')}</span>`:''}</td></tr>
    <tr><td>Byes</td><td class="${c.byeMine>S.byeMax?'warn':''}"><b>${c.byeMine}</b> likely #1 seed</td></tr>
    <tr><td>Positions</td><td>${['QB','RB','WR','TE'].map(k=>`${k} <b>${c.pc[k]||0}</b>`).join(' &nbsp;')}${m.length>=7&&c.pc.QB<2?' · <span class="warn">need QB2</span>':''}${m.length>=7&&c.pc.TE<1?' · <span class="warn">need TE</span>':''}</td></tr>
