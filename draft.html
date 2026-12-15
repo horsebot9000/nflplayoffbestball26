@@ -20,6 +20,10 @@ a{color:var(--acc2)}
 .gridcol .panel{padding:8px}.gridcol{display:grid;gap:8px}
 .snap table{font-size:13px}.snap td{padding:4px 6px;white-space:normal;text-align:left}.snap td:first-child{color:var(--mute);font-size:11px;text-transform:uppercase;font-weight:700;width:6.5em}
 .sides{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}.side h3{margin:0 0 5px;padding:3px 8px;border-radius:3px;font-size:12px;font-weight:700;color:#fff;background:#3d7be0;display:flex;justify-content:space-between}.side.afc h3{background:#e0464e}.side h3 b{font-size:13px}
+.odds{padding:8px 10px}.og{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}.odds{max-width:560px}.ot{width:100%;border-collapse:collapse;font-size:13px}
+.ot th{font-size:11px;font-weight:700;color:var(--mute);text-align:right;padding:2px 6px;border-bottom:2px solid #3d7be0}.ot.afc th{border-bottom-color:#e0464e}.ot th:first-child{text-align:left;color:#fff}
+.ot td{padding:1px 6px!important;line-height:1.25;height:auto!important;text-align:right;font-family:"Roboto Condensed";color:var(--mute);border-bottom:1px solid var(--rule)}.ot td:first-child{text-align:left;font-weight:700;color:var(--ink);font-family:inherit}.ot td:last-child{color:var(--ink);font-weight:700}
+.ot tr.own td{background:#1d3315}.ot tr.own td:first-child{color:var(--acc2)}.ot i{font-style:normal;font-size:11px;color:var(--acc2)}
 .tchips{display:flex;flex-wrap:wrap;gap:5px}.tc{display:flex;align-items:baseline;gap:6px;padding:5px 9px;border-radius:5px;background:var(--panel2);border-left:4px solid #3d7be0}.tc.afc{border-left-color:#e0464e}
 .tc b{font-size:14px}.tc i{font-style:normal;font-family:"Roboto Condensed";font-weight:700;font-size:15px;color:var(--mute)}.tc span{font-size:11px;color:var(--mute)}.tc.big b{font-size:20px}.tc.big i{font-size:20px;color:var(--acc2)}.tc.big span{color:var(--ink)}
 .snap .sline{font-size:12px;color:var(--mute)}.snap .sline b{font-size:13px;color:var(--ink)}.snap .sline b.ok{color:var(--acc2)}.snap .sline b.warn{color:#f5c542}.snap .sline b.bad{color:#ff5a4f}
@@ -125,6 +129,7 @@ footer{padding:12px;color:var(--mute);font-size:12px;text-align:center}
     <div class="tiles" id="tiles"></div>
   </div>
   <div class="panel" id="rec"></div>
+  <div class="panel odds" id="odds"></div>
   <div class="panel sum" id="sum"></div>
   <details class="panel" data-k="board"><summary><h2>All Players</h2></summary>
     <div class="ctl" style="margin-top:8px"><div class="chips" id="posf"></div><div class="chips" id="sortf"></div></div>
@@ -155,7 +160,7 @@ footer{padding:12px;color:var(--mute);font-size:12px;text-align:center}
 </div>
 </div>
 <dialog id="card" aria-label="Player card"><button class="alt" id="cardx" aria-label="Close">Close</button><div id="cardbody"></div></dialog>
-<footer>Version Dec 15h · Independent fan-made tool. Not affiliated with or endorsed by DraftKings. It does not connect to DraftKings in any way.</footer>
+<footer>Version Dec 15i · Independent fan-made tool. Not affiliated with or endorsed by DraftKings. It does not connect to DraftKings in any way.</footer>
 
 <script src="core.js"></script>
 <script>
@@ -300,6 +305,10 @@ function renderSnap(c){const m=c.mine;if(!m.length){$('snap').innerHTML='<div cl
   const side=cf=>`<div class="side ${cf.toLowerCase()}"><h3>${cf} <b>${c.cc[cf]}</b></h3><div class="tchips">${tms.filter(t=>CONF[t]===cf).map(chip).join('')||'<span class="sub">none</span>'}</div></div>`;
   const warn=[];if(c.byeMine>S.byeMax)warn.push(`<span class="warn">${c.byeMine} likely byes</span>`);if(m.length>=7&&c.pc.QB<2)warn.push('<span class="warn">need QB2</span>');if(m.length>=7&&c.pc.TE<1)warn.push('<span class="warn">need TE</span>');
   $('snap').innerHTML=`<div class="sides">${side('AFC')}${side('NFC')}</div>${c.heavy?`<div class="${confCls(c)}" style="font-size:12px;margin:-2px 0 6px">Too ${c.heavy}-heavy</div>`:''}${cov}<div class="sline">Super Bowl: 3+ <b>${pc0(p3)}</b> · 5+ <b>${pc0(p5)}</b>${c.wcl&&m.length>=6?` · WC full lineup <b class="${c.wcl.full<.5?'bad':c.wcl.full<.75?'warn':'ok'}">${pc0(c.wcl.full)}</b>`:''}${warn.length?' · '+warn.join(' · '):''}</div>`}
+function renderOdds(c){const f=v=>v>=.995?'99%':v<.01?'<1%':Math.round(v*100)+'%';
+  const tb=cf=>{const ts=Object.keys(CONF).filter(t=>CONF[t]===cf&&TD[t]&&TD[t].make>=.05).sort((a,b)=>TD[b].sb-TD[a].sb||TD[b].make-TD[a].make);
+    return `<table class="ot ${cf.toLowerCase()}"><tr><th>${cf}</th><th>Make</th><th>SB</th></tr>${ts.map(t=>`<tr${c.my[t]?' class="own"':''}><td>${esc(t)}${c.my[t]?` <i>${c.my[t]}</i>`:''}</td><td>${f(TD[t].make)}</td><td>${f(TD[t].sb)}</td></tr>`).join('')}</table>`};
+  $('odds').innerHTML=`<div class="og">${tb('AFC')}${tb('NFC')}</div>`}
 function renderSum(c){if(!c.mine.length){$('sum').innerHTML='<span class="sub">No picks yet</span>';return}
   const tms=Object.keys(c.my).sort((a,b)=>c.my[b]-c.my[a]);const pairs=sbPairs(c),p5=pairs.filter(x=>x.k>=5).reduce((a,x)=>a+x.pr,0);
   $('sum').innerHTML=`<span>${['QB','RB','WR','TE'].map(k=>`${k} <b>${c.pc[k]||0}</b>`).join(' ')}</span><span>${tms.map(t=>`${esc(t)} <b>${c.my[t]}</b>`).join(' ')}</span><span class="${confCls(c)}">AFC <b>${c.cc.AFC}</b> NFC <b>${c.cc.NFC}</b></span>
@@ -392,7 +401,7 @@ function renderGrid(c){const T=S.T,Rn=S.R;let h=`<span></span>`+Array.from({leng
   const now=g.querySelector('.now');if(now&&c.cur>0){const box=g.closest('.gridcol'),b=box.getBoundingClientRect(),n=now.getBoundingClientRect();if(n.bottom>b.bottom-10||n.top<b.top+30)box.scrollTop+=n.top-b.top-90}}
 function shortName(n){const w=n.split(' ').filter(x=>!/^(Jr\.?|Sr\.?|II|III|IV|V)$/.test(x));return w.length>1?w[0][0]+'. '+w.slice(1).join(' '):n}
 $('grid').onclick=e=>{const b=e.target.closest('.c.f');if(!b)return;const i=+b.dataset.i;S.fix=S.fix===i?null:i;render();$('q').focus()};
-function render(){derive();setRepl();const c=ctx();renderSnap(c);renderGrid(c);renderStack(c);renderClock(c);renderRec(c);renderTiles(c);renderSum(c);renderBoard(c);renderMine(c);renderPod(c);renderLog()}
+function render(){derive();setRepl();const c=ctx();renderSnap(c);renderGrid(c);renderStack(c);renderClock(c);renderRec(c);renderTiles(c);renderSum(c);renderOdds(c);renderBoard(c);renderMine(c);renderPod(c);renderLog()}
 
 // ---- actions ----
 // mine=true: your pick. Otherwise it just goes on the gone list; order between you and others never matters.
