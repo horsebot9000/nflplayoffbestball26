@@ -155,7 +155,7 @@ footer{padding:12px;color:var(--mute);font-size:12px;text-align:center}
 </div>
 </div>
 <dialog id="card" aria-label="Player card"><button class="alt" id="cardx" aria-label="Close">Close</button><div id="cardbody"></div></dialog>
-<footer>Independent fan-made tool. Not affiliated with or endorsed by DraftKings. It does not connect to DraftKings in any way.</footer>
+<footer>Version Dec 15b · Independent fan-made tool. Not affiliated with or endorsed by DraftKings. It does not connect to DraftKings in any way.</footer>
 
 <script src="core.js"></script>
 <script>
@@ -428,9 +428,14 @@ function resolve(name,pos,team){team=DKT[team]||team;const k=nkey(name),w=k.spli
   let c=P.filter(p=>p.pos===pos&&p.team===team&&ab(p));if(!c.length)c=P.filter(p=>p.pos===pos&&ab(p));
   if(!c.length){const f=findNames(name);c=f.filter(p=>p.pos===pos)}
   return c.length?c.sort((a,b)=>a.e-b.e)[0]:null}
-function parseBoard(text){const t=text.replace(/[←-⇿]/g,' ');const cells=[],re=/\b(\d{1,2})\.(\d{1,2})\s+(?:(\d{1,3})\s+)?([A-Z][A-Za-z.'’\- ]{1,40}?)\s+(QB|RB|WR|TE)\s+([A-Z]{2,3})\b/g;let m;
-  while((m=re.exec(t))){const n=m[3]?+m[3]:(+m[1]-1)*S.T+(+m[2]);if(n<1||n>S.T*S.R)continue;const p=resolve(m[4].trim(),m[5],m[6]);cells.push({n,p,name:m[4].trim()})}
-  const heads=[...t.matchAll(/(\S+)\s+QB\s+RB\s+WR\s+TE\b/g)].map(x=>x[1]);return {cells,heads}}
+function parseBoard(text){const t=text.replace(/[←-⇿•·|]/g,' ').replace(/ /g,' ');const T=S.T,raw=[];
+  // cell: round.pick, optional overall pick number, abbreviated or full name, position, team (whitespace between parts optional)
+  const re=/(?:^|[^\d.])(\d{1,2})\.(\d{1,2})\s*(?:(\d{1,3})\s*)?([A-Z][A-Za-z.'’\- ]{1,40}?)\s*(QB|RB|WR|TE)\s*([A-Z]{2,3})(?![a-z])/g;let m;
+  while((m=re.exec(t))){const r=+m[1],k=+m[2];if(r<1||r>S.R||k<1||k>T)continue;const n=(r-1)*T+k;if(m[3]&&+m[3]!==n)continue;
+    raw.push({n,has:!!m[3],name:m[4].trim(),pos:m[5],team:m[6]});re.lastIndex=m.index+m[0].length-1}
+  const anyHas=raw.some(c=>c.has),cells=[],seen=new Set();
+  for(const c of raw){if(anyHas&&!c.has)continue;if(seen.has(c.n))continue;const p=resolve(c.name,c.pos,c.team);if(p&&cells.some(x=>x.p&&x.p.id===p.id))continue;seen.add(c.n);cells.push({n:c.n,p,name:c.name})}
+  let heads=[...t.matchAll(/(\S+)\s+QB\s*RB\s*WR\s*TE\b/g)].map(x=>x[1]);if(heads.length!==T)heads=[...t.matchAll(/(\S+)\s+QB\s+\d+\s+RB\s+\d+\s+WR\s+\d+\s+TE\s+\d+/g)].map(x=>x[1]);return {cells,heads}}
 function pasteSync(text,quiet){const max=S.T*S.R,{cells,heads}=parseBoard(text);
   if(heads.length===S.T){S.heads=heads;if(S.dkName&&heads.includes(S.dkName))S.seat=heads.indexOf(S.dkName)+1}
   const t=new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit',second:'2-digit'});
