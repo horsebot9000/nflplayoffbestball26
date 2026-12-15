@@ -17,7 +17,10 @@ a{color:var(--acc2)}
 .main{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:12px;max-width:1300px;margin:0 auto}
 @media(min-width:1000px){.main{grid-template-columns:minmax(360px,500px) minmax(0,760px)}.gridcol{position:sticky;top:56px;align-self:start;max-height:calc(100vh - 68px);overflow:auto}}
 @media(max-width:999px){.gridcol{order:2}}
-.gridcol .panel{padding:8px}
+.gridcol .panel{padding:8px}.gridcol{display:grid;gap:8px}
+.snap table{font-size:13px}.snap td{padding:4px 6px;white-space:normal;text-align:left}.snap td:first-child{color:var(--mute);font-size:11px;text-transform:uppercase;font-weight:700;width:6.5em}
+.snap b{font-family:"Roboto Condensed";font-size:15px}.snap .warn{color:#f5c542}.snap .bad{color:#ff5a4f}.snap .ok{color:var(--acc2)}
+@media(min-width:1000px){.sum{display:none!important}.dg .c{min-height:31px!important;padding:2px 4px!important}.dg .c b{font-size:11px!important}.snap{position:sticky;top:0;z-index:4}.col>.clock{position:sticky;top:50px;z-index:4}}
 .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}
 @media(max-width:520px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .tile{position:relative;background:var(--panel2);border:1px solid #444;border-left:4px solid #666;border-radius:4px}
@@ -106,7 +109,7 @@ footer{padding:12px;color:var(--mute);font-size:12px;text-align:center}
 </header>
 
 <div class="main">
-<aside class="gridcol"><details class="panel" id="gridbox" data-k="grid" open><summary><h2>Draft Grid</h2></summary><div class="dg" id="grid"></div></details></aside>
+<aside class="gridcol"><div class="panel snap" id="snap"></div><details class="panel" id="gridbox" data-k="grid" open><summary><h2>Draft Grid</h2></summary><div class="dg" id="grid"></div></details></aside>
 <div class="col">
   <div class="clock" id="clock"><div id="clockt"></div><span class="sp"></span><button class="alt" id="undo">Undo</button><label style="color:var(--mute);font-size:12px">Seat <select id="seat" aria-label="Your seat"></select></label></div>
   <div class="panel">
@@ -269,6 +272,22 @@ function renderTiles(c){const q=$('q').value.trim().toLowerCase();
   const full=S.gone.length>=S.T*S.R-S.R&&S.fix==null,mfull=S.mine.length>=S.R&&S.fix==null;
   $('tiles').innerHTML=rows.map((p,i)=>`<div class="tile ${esc(p.pos)}"><button class="tg" data-id="${esc(p.id)}" title="${S.fix!=null?'Swap into '+ord(S.fix):'Gone (key '+(i+1)+')'}"${full?' disabled':''}><span class="k">${i+1}</span><b>${esc(shortName(p.name))}</b><span class="sub">${S.gone.includes(p.id)?'gone · ':''}${esc(p.pos)} ${esc(p.team)} · ${p.e.toFixed(0)}</span>${playerTags(p.nid&&PD.byId[p.nid])}</button><button class="me" data-id="${esc(p.id)}" title="My pick (Shift+${i+1})"${mfull?' disabled':''}>Mine</button></div>`).join('')||'<p class="note">No match.</p>'}
 function confCls(c){if(!c.heavy)return '';const sh=Math.max(c.cc.AFC,c.cc.NFC)/c.ccN;return sh>=.85&&c.ccN>=6||sh===1&&c.ccN>=5?'bad':'warn'}
+function renderSnap(c){const m=c.mine;if(!m.length){$('snap').innerHTML='<table><tr><td>Your team</td><td class="sub">No picks yet</td></tr></table>';return}
+  const st=Object.keys(c.my).filter(t=>c.my[t]>=2).sort((a,b)=>c.my[b]-c.my[a]);
+  const stk=st.length?st.map(t=>`<b>${esc(t)} ${c.my[t]}</b>${c.qbT.has(t)?' <span class="ok">QB</span>':''} <span class="sub">${CONF[t]||''}</span>`).join(' · '):'<span class="sub">none yet</span>';
+  const singles=Object.keys(c.my).filter(t=>c.my[t]===1);
+  const cc=confCls(c),wc=wcCls(c),pairs=sbPairs(c),p5=pairs.filter(x=>x.k>=5).reduce((a,x)=>a+x.pr,0),p3=pairs.filter(x=>x.k>=3).reduce((a,x)=>a+x.pr,0);
+  const holes=c.wcl&&m.length>=6?Object.entries(c.wcl.hole).filter(([k,v])=>v>=.25).map(([k])=>k):[];
+  let nx=c.cur;while(nx<c.N&&!isMine(nx))nx++;
+  $('snap').innerHTML=`<table>
+   <tr><td>Stacks</td><td>${stk}${singles.length?` <span class="sub">+ ${singles.map(esc).join(', ')}</span>`:''}</td></tr>
+   <tr><td>Conference</td><td class="${cc}"><b>AFC ${c.cc.AFC}</b> · <b>NFC ${c.cc.NFC}</b>${c.heavy?` · too ${c.heavy}-heavy`:''}</td></tr>
+   <tr><td>Wild Card</td><td><span class="${wc}"><b>${c.wcExp.toFixed(1)}</b> of ${m.length} play</span>${c.wcl&&m.length>=6?` · <span class="${c.wcl.full<.5?'bad':c.wcl.full<.75?'warn':'ok'}">full lineup <b>${pc0(c.wcl.full)}</b></span>`:''}${holes.length?` · <span class="bad">short ${holes.join(', ')}</span>`:''}</td></tr>
+   <tr><td>Byes</td><td class="${c.byeMine>S.byeMax?'warn':''}"><b>${c.byeMine}</b> likely #1 seed</td></tr>
+   <tr><td>Positions</td><td>${['QB','RB','WR','TE'].map(k=>`${k} <b>${c.pc[k]||0}</b>`).join(' &nbsp;')}${m.length>=7&&c.pc.QB<2?' · <span class="warn">need QB2</span>':''}${m.length>=7&&c.pc.TE<1?' · <span class="warn">need TE</span>':''}</td></tr>
+   <tr><td>Super Bowl</td><td>3+ players <b>${pc0(p3)}</b> · 5+ <b>${pc0(p5)}</b></td></tr>
+   ${nx<c.N?`<tr><td>Next pick</td><td><b>${ord(nx)}</b>${c.onMe?' <span class="ok">now</span>':` <span class="sub">in ${nx-c.cur}</span>`}</td></tr>`:''}
+  </table>`}
 function renderSum(c){if(!c.mine.length){$('sum').innerHTML='<span class="sub">No picks yet</span>';return}
   const tms=Object.keys(c.my).sort((a,b)=>c.my[b]-c.my[a]);const pairs=sbPairs(c),p5=pairs.filter(x=>x.k>=5).reduce((a,x)=>a+x.pr,0);
   $('sum').innerHTML=`<span>${['QB','RB','WR','TE'].map(k=>`${k} <b>${c.pc[k]||0}</b>`).join(' ')}</span><span>${tms.map(t=>`${esc(t)} <b>${c.my[t]}</b>`).join(' ')}</span><span class="${confCls(c)}">AFC <b>${c.cc.AFC}</b> NFC <b>${c.cc.NFC}</b></span>
@@ -363,7 +382,7 @@ function shortName(n){const w=n.split(' ').filter(x=>!/^(Jr\.?|Sr\.?|II|III|IV|V
 $('grid').onclick=e=>{const b=e.target.closest('.c.f');if(!b)return;const i=+b.dataset.i;S.fix=S.fix===i?null:i;render();$('q').focus()};
 function renderSeatPick(){const show=!S.mine.length&&!S.gone.length;$('seatpick').innerHTML=show?`<b>Your draft spot</b><div class="bt">${Array.from({length:S.T},(_,i)=>`<button data-s="${i+1}" aria-pressed="${S.seat===i+1}">${i+1}</button>`).join('')}</div>`:''}
 $('seatpick').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;S.seat=+b.dataset.s;$('seat').value=S.seat;save();render()};
-function render(){derive();setRepl();const c=ctx();renderSeatPick();renderGrid(c);renderStack(c);renderClock(c);renderRec(c);renderTiles(c);renderSum(c);renderBoard(c);renderMine(c);renderPod(c);renderLog()}
+function render(){derive();setRepl();const c=ctx();renderSeatPick();renderSnap(c);renderGrid(c);renderStack(c);renderClock(c);renderRec(c);renderTiles(c);renderSum(c);renderBoard(c);renderMine(c);renderPod(c);renderLog()}
 
 // ---- actions ----
 // mine=true: your pick. Otherwise it just goes on the gone list; order between you and others never matters.
