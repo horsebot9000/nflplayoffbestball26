@@ -165,7 +165,7 @@ async function getOdds(){
   catch(e){throw new Error((why?why+'; ':'')+'odds.json: '+e.message)}}
 // ---- nflverse player data: current teams, game logs, projections ----
 const PD={ready:false,byId:{},idx:{},ini:{},updated:null,lastWeek:0};
-const SCORING={passYd:.04,passTd:4,int:-1,pass300:3,rushYd:.1,rushTd:6,rush100:0,rec:1,recYd:.1,recTd:6,rec100:3,fl:-1,two:2}; // rush100: set to 3 if the contest pays a 100-yd rushing bonus
+const SCORING={passYd:.04,passTd:4,int:-1,pass300:3,rushYd:.1,rushTd:6,rush100:3,rec:1,recYd:.1,recTd:6,rec100:3,fl:-1,two:2}; // DK playoff best ball rules (08/13/2026): +3 for 100+ rushing yards
 const STATUS={RES:'IR/reserve',CUT:'released'};
 function nkey(n){return n.toLowerCase().replace(/[.'’]/g,'').replace(/-/g,' ').split(/\s+/).filter(w=>w&&!['jr','sr','ii','iii','iv','v'].includes(w)).join(' ')}
 function dkPts(l){const S=SCORING;return l[5]*S.passYd+l[6]*S.passTd+l[7]*S.int+(l[5]>=300?S.pass300:0)+l[9]*S.rushYd+l[10]*S.rushTd+(l[9]>=100?S.rush100:0)
