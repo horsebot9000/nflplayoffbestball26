@@ -179,7 +179,7 @@ footer{padding:12px;color:var(--mute);font-size:12px;text-align:center}
 </div>
 <dialog id="card" aria-label="Player card"><button class="alt" id="cardx" aria-label="Close">Close</button><div id="cardbody"></div></dialog>
 <div class="shade" id="shade"></div>
-<footer>Version Dec 16h · Independent fan-made tool. Not affiliated with or endorsed by DraftKings. It does not connect to DraftKings in any way.</footer>
+<footer>Version Dec 16i · Independent fan-made tool. Not affiliated with or endorsed by DraftKings. It does not connect to DraftKings in any way.</footer>
 
 <script src="core.js"></script>
 <script>
@@ -358,7 +358,9 @@ function renderSnap(c){const m=c.mine;if(!m.length){$('snap').innerHTML='<div cl
   const wneed={QB:1,RB:1,WR:2,TE:1},wline=`<div class="wcl"><span class="lbl">Wild Card players</span>${['QB','RB','WR','TE'].map(k=>`<span class="${wcp[k]===0?'r':wcp[k]<wneed[k]?'y':'g'}">${k} <b>${wcp[k]}</b></span>`).join('')}</div>`;
   $('snap').innerHTML=`<div class="sides">${side('AFC')}${side('NFC')}</div>${c.heavy?`<div class="${confCls(c)}" style="font-size:12px;margin:-2px 0 6px">Too ${c.heavy}-heavy</div>`:''}<div class="sline">Super Bowl: 3+ <b>${pc0(p3)}</b> · 5+ <b>${pc0(p5)}</b>${c.wcl&&m.length>=6?` · WC full lineup <b class="${c.wcl.full<.5?'bad':c.wcl.full<.75?'warn':'ok'}">${pc0(c.wcl.full)}</b>`:''}${warn.length?' · '+warn.join(' · '):''}</div>`}
 function renderOdds(c){const f=v=>v>=.995?'99%':v<.01?'<1%':Math.round(v*100)+'%';
-  const tb=cf=>{const ts=Object.keys(CONF).filter(t=>CONF[t]===cf&&TD[t]&&TD[t].make>=.05).sort((a,b)=>TD[b].sb-TD[a].sb||TD[b].make-TD[a].make);
+  const tb=cf=>{const ts=Object.keys(CONF).filter(t=>CONF[t]===cf&&TD[t]&&TD[t].make>=.05);
+    // by Make % until all 7 playoff spots in the conference are clinched, then by Super Bowl %
+    const locked=ts.filter(t=>TD[t].make>=.995).length>=7;ts.sort(locked?(a,b)=>TD[b].sb-TD[a].sb:(a,b)=>TD[b].make-TD[a].make||TD[b].sb-TD[a].sb);
     return `<table class="ot ${cf.toLowerCase()}"><tr><th>${cf}</th><th>Make</th><th>WC</th><th>SB</th></tr>${ts.map(t=>`<tr${c.my[t]?' class="own"':''}><td>${esc(t)}${c.my[t]?` <i>${c.my[t]}</i>`:''}</td><td>${f(TD[t].make)}</td><td>${f(TD[t].wc)}</td><td>${f(TD[t].sb)}</td></tr>`).join('')}</table>`};
   $('odds').innerHTML=`<div class="og">${tb('AFC')}${tb('NFC')}</div>`}
 function renderSum(c){if(!c.mine.length){$('sum').innerHTML='<span class="sub">No picks yet</span>';return}
