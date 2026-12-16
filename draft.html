@@ -182,7 +182,7 @@ footer{padding:12px;color:var(--mute);font-size:12px;text-align:center}
 </div>
 <dialog id="card" aria-label="Player card"><button class="alt" id="cardx" aria-label="Close">Close</button><div id="cardbody"></div></dialog>
 <div class="shade" id="shade"></div>
-<!-- version Dec 16q -->
+<!-- version Dec 16r -->
 
 <script src="core.js"></script>
 <script>
@@ -548,7 +548,7 @@ function pasteSync(text,quiet){const max=S.T*S.R,{cells,heads,mySeat}=parseBoard
   if(cells.length){S.lastPaste=text.slice(0,20000);const byN=new Map();for(const c of cells)if(c.p&&!byN.has(c.n))byN.set(c.n,c.p.id);
     const ns=[...byN.keys()].sort((a,b)=>a-b),inPaste=new Set(byN.values()),mine=[],gone=[];S.pn={};for(const n of ns)S.pn[byN.get(n)]=n;
     for(const n of ns)(own(n-1)===S.seat-1?mine:gone).push(byN.get(n));
-    for(const id of S.mine)if(!inPaste.has(id)&&mine.length<S.R)mine.push(id);for(const id of S.gone)if(!inPaste.has(id))gone.push(id);
+    // the board is the truth: anything logged by hand that isn't on it is dropped
     const before=S.mine.length+S.gone.length;S.mine=mine;S.gone=gone;S.hist=ns.map(n=>[own(n-1)===S.seat-1?'m':'g',byN.get(n)]);
     const miss=cells.filter(c=>!c.p).map(c=>c.name);
     $('pastemsg').textContent=`Synced ${t} · ${ns.length} picks${miss.length?' · not found: '+miss.join(', '):''}`;
