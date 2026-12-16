@@ -182,7 +182,7 @@ footer{padding:12px;color:var(--mute);font-size:12px;text-align:center}
 </div>
 <dialog id="card" aria-label="Player card"><button class="alt" id="cardx" aria-label="Close">Close</button><div id="cardbody"></div></dialog>
 <div class="shade" id="shade"></div>
-<!-- version Dec 16s -->
+<!-- version Dec 16t -->
 
 <script src="core.js"></script>
 <script>
@@ -270,6 +270,8 @@ function score(p,c){
   const n=c.my[p.team]||0;
   // stack bonus with diminishing returns: the 2nd-4th player from a team is worth the most, the 5th little, a 6th+ is penalized
   if(n>0){const cap=S.stackCap,b=n>=cap?-S.stackW*.6*(n-cap+1):S.stackW*rel*vs*([0,1,1.15,.9,.3][n]??.3);s+=b;tags.push([b>0?'g':'b',`${n} ${p.team} owned`])}
+  // a 2nd QB or TE from a team you already have one from can't start alongside him: no stack credit
+  if((p.pos==='QB'||p.pos==='TE')&&c.mine.some(m=>m.pos===p.pos&&m.team===p.team)){const k=tags.findIndex(t=>t[1].endsWith(' owned'));if(k>=0&&n<S.stackCap){s-=S.stackW*rel*vs*([0,1,1.15,.9,.3][n]??.3);tags.splice(k,1)}s*=.4;tags.push(['b',`2nd ${p.team} ${p.pos}`])}
   if(n>=3){}else if((p.pos==='QB'&&c.pcT.has(p.team))||((p.pos==='WR'||p.pos==='TE')&&c.qbT.has(p.team))){s+=S.stackW*.5*rel*vs;tags.push(['g','QB pair'])}
   else if(n<3&&((p.pos==='QB'&&!p.bk&&c.rbT.has(p.team))||(p.pos==='RB'&&c.qbT.has(p.team)))){s+=S.stackW*.35*rel*vs;tags.push(['g','QB + RB'])}
   if(CONF[p.team]&&n<2){const me=CONF[p.team],ot=me==='AFC'?'NFC':'AFC';if(c.stackConf[ot]>0&&c.stackConf[me]===0&&rel>=.8){s+=S.confW*vs;tags.push(['g',`${me} stack needed`])}}
