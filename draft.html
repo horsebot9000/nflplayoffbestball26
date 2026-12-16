@@ -180,7 +180,7 @@ footer{padding:12px;color:var(--mute);font-size:12px;text-align:center}
 </div>
 <dialog id="card" aria-label="Player card"><button class="alt" id="cardx" aria-label="Close">Close</button><div id="cardbody"></div></dialog>
 <div class="shade" id="shade"></div>
-<!-- version Dec 16o -->
+<!-- version Dec 16p -->
 
 <script src="core.js"></script>
 <script>
@@ -465,7 +465,7 @@ function renderGrid(c){const T=S.T,Rn=S.R;let h=`<span></span>`+Array.from({leng
 // real team colors for the draft grid: cell = primary, stripe = secondary, text = secondary when it reads well on the primary, else white or black
 const TPAL={ARI:['#97233F','#FFB612'],ATL:['#A71930','#000000'],BAL:['#241773','#9E7C0C'],BUF:['#00338D','#C60C30'],CAR:['#0085CA','#101820'],CHI:['#0B162A','#C83803'],CIN:['#FB4F14','#000000'],CLE:['#311D00','#FF3C00'],DAL:['#003594','#869397'],DEN:['#FB4F14','#002244'],DET:['#0076B6','#B0B7BC'],GB:['#203731','#FFB612'],HOU:['#03202F','#A71930'],IND:['#002C5F','#A2AAAD'],JAC:['#006778','#D7A22A'],KC:['#E31837','#FFB81C'],LV:['#000000','#A5ACAF'],LAC:['#0080C6','#FFC20E'],LAR:['#003594','#FFA300'],MIA:['#008E97','#FC4C02'],MIN:['#4F2683','#FFC62F'],NE:['#002244','#C60C30'],NO:['#D3BC8D','#101820'],NYG:['#0B2265','#A71930'],NYJ:['#125740','#FFFFFF'],PHI:['#004C54','#A5ACAF'],PIT:['#FFB612','#101820'],SF:['#AA0000','#B3995D'],SEA:['#002244','#69BE28'],TB:['#D50A0A','#FF7900'],TEN:['#0C2340','#4B92DB'],WAS:['#5A1414','#FFB612']};
 const lum=h=>{const v=[1,3,5].map(i=>{const c=parseInt(h.substr(i,2),16)/255;return c<=.03928?c/12.92:Math.pow((c+.055)/1.055,2.4)});return .2126*v[0]+.7152*v[1]+.0722*v[2]},cr=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
-const gsty=t=>{const p=TPAL[t];if(!p)return '';const[a,b]=p,tx=cr(a,b)>=4.5?b:cr(a,'#FFFFFF')>=cr(a,'#000000')?'#FFFFFF':'#000000',st=cr(a,b)>=1.6?b:tx;return ` style="background:${a};color:${tx};border-left-color:${st}"`};
+const gsty=t=>{const p=TPAL[t];if(!p)return '';const[a,b]=p,tx=cr(a,b)>=4.5?b:cr(a,'#FFFFFF')>=cr(a,'#000000')?'#FFFFFF':'#000000',st=cr(a,b)>=1.6?b:tx;return ` style="background:${a};color:${tx};border-left:0"`};
 // team logos (ESPN's CDN); a logo that fails to load just disappears
 const LGA={JAC:'jax',WAS:'wsh'},lg=t=>t&&TCOL0[t]?`<img class="lg" src="https://a.espncdn.com/i/teamlogos/nfl/500/${LGA[t]||t.toLowerCase()}.png" alt="" loading="lazy" onerror="this.remove()">`:'';
 const TCOL0={ARI:1,ATL:1,BAL:1,BUF:1,CAR:1,CHI:1,CIN:1,CLE:1,DAL:1,DEN:1,DET:1,GB:1,HOU:1,IND:1,JAC:1,KC:1,LV:1,LAC:1,LAR:1,MIA:1,MIN:1,NE:1,NO:1,NYG:1,NYJ:1,PHI:1,PIT:1,SF:1,SEA:1,TB:1,TEN:1,WAS:1};
