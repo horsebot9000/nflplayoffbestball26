@@ -48,6 +48,7 @@ details.pop>summary{cursor:default;list-style:none}details.pop>summary::-webkit-
 .tile:hover{border-color:var(--acc2)}.tile b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tile .k{float:right;color:var(--mute);font-size:11px;font-weight:700}
 .tile.QB,.dg .QB{border-left-color:#e05d8a}.tile.RB,.dg .RB{border-left-color:#3fb6a8}.tile.WR,.dg .WR{border-left-color:#5b9bf0}.tile.TE,.dg .TE{border-left-color:#f0a23b}
 #rec h2{margin-bottom:6px}#rec.me{border-color:var(--acc2);background:#16260f}
+.pnum{color:var(--mute);font-weight:500}.then{color:var(--mute);font-size:.75em;font-weight:500;margin-left:8px;text-transform:none}
 .rec{display:grid;grid-template-columns:1.2em minmax(0,1fr) auto;gap:0 8px;align-items:center;padding:3px 0;border-top:1px solid var(--rule)}
 .rec .nm{font-size:15px}.rec .why{grid-column:2/3;color:var(--mute);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rec .why .g{color:var(--acc2)}.rec .why .b{color:var(--acc)}
 .rec .dft{grid-row:1/3;grid-column:3;min-height:32px;padding:2px 14px;font-size:14px}.rec .n1{font-family:"Roboto Condensed";font-size:16px;color:var(--mute);grid-row:1/3}
@@ -168,7 +169,7 @@ footer{padding:12px;color:var(--mute);font-size:12px;text-align:center}
 </div>
 <dialog id="card" aria-label="Player card"><button class="alt" id="cardx" aria-label="Close">Close</button><div id="cardbody"></div></dialog>
 <div class="shade" id="shade"></div>
-<footer>Version Dec 16b · Independent fan-made tool. Not affiliated with or endorsed by DraftKings. It does not connect to DraftKings in any way.</footer>
+<footer>Version Dec 16c · Independent fan-made tool. Not affiliated with or endorsed by DraftKings. It does not connect to DraftKings in any way.</footer>
 
 <script src="core.js"></script>
 <script>
@@ -282,6 +283,8 @@ function renderRec(c){const el=$('rec');if(c.done){el.className='panel';el.inner
   else{let nx=c.cur;while(nx<c.N&&!isMine(nx))nx++;if(nx>=c.N){el.innerHTML='';return}
     const sd=p=>2+.2*p.e,av=p=>{const a=1-phi((c.cur+.5-p.e)/sd(p)),b=1-phi((nx+.5-p.e)/sd(p));return a<=1e-6?0:Math.min(1,b/a)};
     top=all.map(r=>({...r,av:av(r.p)})).sort((a,b)=>b.s*b.av-a.s*a.av).slice(0,8);head=`Your next pick ${ord(nx)}`}
+  {let a=c.cur;while(a<c.N&&!isMine(a))a++;let b2=a+1;while(b2<c.N&&!isMine(b2))b2++;
+   head=`${c.onMe?'Your pick':'Your next pick'} ${ord(a)} <span class="pnum">(${a+1})</span>${b2<c.N?` <span class="then">then ${ord(b2)} (${b2+1})</span>`:''}`}
   el.className='panel'+(c.onMe?' me':'');
   el.innerHTML=`<h2>${head}</h2>`+top.map((r,i)=>{const p=r.p,nm=p.nid?`<button class="pn nm" data-card="${esc(p.nid)}">${esc(p.name)}</button>`:`<b class="nm">${esc(p.name)}</b>`;
     return `<div class="rec"><span class="n1">${i+1}</span><span><span class="pos">${esc(p.pos)}</span>${nm} <span class="sub">${esc(p.team)} · ADP ${p.e.toFixed(1)}</span>${playerTags(p.nid&&PD.byId[p.nid])}${c.onMe?'':` <span class="sub">${Math.round(r.av*100)}% there</span>`}</span>
