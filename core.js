@@ -201,3 +201,16 @@ function cardHTML(id,TR,teamBtn){const x=PD.byId[id];if(!x)return '';const pr=x.
     <div class="facts cf"><span><b>${f1(pr.cl)}</b>ceiling/game</span><span><b>${f1(pr.pg)}</b>proj/game</span><span><b>${sbp===null?'–':pct(sbp)}</b>reach SB</span><span><b>${out?'0.0':f1(pr.cl)}</b>SB-week ceiling</span><span><b>${out?'0.0':f1(up)}</b>upside</span></div>
     <p class="sub" style="margin:.8em 0 .3em">${pr.gp} games, ${f1(pr.avg||0)} DK pts/game. ${line}.</p>
     <div class="scroll"><table><thead><tr>${head.map((h,i)=>`<th${i<2?' class="l"':''}>${h}</th>`).join('')}</tr></thead><tbody>${logs.map(l=>`<tr>${row(l).map((v,i)=>`<td${i<2?' class="l"':''}${i===2?' class="dk"':''}>${esc(String(v))}</td>`).join('')}</tr>`).join('')||'<tr><td class="l" colspan="10">No games this season.</td></tr>'}</tbody></table></div>`}
+// Super Bowl lineup check: how many of the 6 starting slots (QB, RB, 2 WR, TE, FLEX) a roster can fill from two teams.
+// Out-for-season players and backup QBs (p.bk) don't count.
+function sbSlots(players,a,b){const c={QB:0,RB:0,WR:0,TE:0};
+  for(const p of players)if(!p.out&&!(p.pos==='QB'&&p.bk)&&(p.team===a||p.team===b)&&p.pos in c)c[p.pos]++;
+  const flex=Math.max(0,c.RB-1)+Math.max(0,c.WR-2)+Math.max(0,c.TE-1);
+  return Math.min(c.QB,1)+Math.min(c.RB,1)+Math.min(c.WR,2)+Math.min(c.TE,1)+Math.min(flex,1)}
+// Extra SB slots a pick fills, averaged over the Super Bowls its team plays in. Only matchups where the roster
+// already has 2+ players count (the combos the roster is built around). pairs: [{a,n,pr}], pr = chance of that matchup.
+function sbGain(p,mine,pairs){let g=0,tot=0;const add=mine.concat([p]);
+  for(const x of pairs){if(x.a!==p.team&&x.n!==p.team)continue;tot+=x.pr;
+    if(mine.filter(q=>q.team===x.a||q.team===x.n).length<2)continue;
+    g+=x.pr*(sbSlots(add,x.a,x.n)-sbSlots(mine,x.a,x.n))}
+  return tot>0?g/tot:0}

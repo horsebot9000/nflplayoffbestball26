@@ -185,9 +185,9 @@ footer{padding:12px;color:var(--mute);font-size:12px;text-align:center}
 <script>
 {
 const KEY='draftCompanion.v1';
-const DEF={seat:1,T:6,R:12,mine:[],gone:[],hist:[],port:[],w:[1,1,1.2,1.6],alpha:.35,ceilW:.35,stackW:28,wcW:20,stackCap:5,confW:8,podW:1,byeMax:3,expCap:35,expW:12,
+const DEF={seat:1,T:6,R:12,mine:[],gone:[],hist:[],port:[],w:[1,1,1.2,1.6],alpha:.35,ceilW:.35,stackW:28,wcW:20,stackCap:5,confW:8,sbW:16,byeMax:3,expCap:35,expW:12,
   tgt:{QB:[2,3],RB:[2,4],WR:[4,6],TE:[2,3]},pos:'ALL',sort:'adp',v:2,adp:null,adpName:''};
-const TUNE=[['stackW','Stack bonus'],['stackCap','Max per team'],['confW','Other conf stack'],['byeMax','Max bye players'],['wcW','WC coverage weight'],['alpha','Team odds weight'],['ceilW','Ceiling weight'],['expCap','Portfolio stack cap %'],['expW','Portfolio penalty']];
+const TUNE=[['stackW','Stack bonus'],['stackCap','Max per team'],['confW','Other conf stack'],['sbW','SB slot fill'],['byeMax','Max bye players'],['wcW','WC coverage weight'],['alpha','Team odds weight'],['ceilW','Ceiling weight'],['expCap','Portfolio stack cap %'],['expW','Portfolio penalty']];
 const RN=['WC','Div','Conf','SB'];
 let S,P=[],byId=new Map(),TD={},Ebar=1,R=null,M=[],teams=structuredClone(TEAMS),show=25,simBusy=false;
 
@@ -266,7 +266,7 @@ function score(p,c){
   if(c.mine.length>=3){const def=Math.max(0,.67-c.wcPace)/.67,wq=td.wc||0;   // roster short on Wild Card players
     let adj=S.wcW*def*(wq-.5)*2*vs;const h=c.wcl&&c.wcl.hole;const slot=h&&(h[p.pos]||0)>.3?h[p.pos]:0;if(slot)adj+=S.wcW*.6*slot*wq*vs;
     if(Math.abs(adj)>=2){s+=adj;tags.push(adj>0?['g',slot?`WC ${p.pos} need`:'WC help']:['b','bye risk'])}}
-  const oc=c.opp[p.team]||0;if(oc){s-=Math.min(8,S.podW*oc)}if(oc>=3)tags.push(['','pod has '+oc]);
+  if(c.mine.length>=3){c.pairs=c.pairs||sbPairs(c);const g=sbGain(p,c.mine,c.pairs);if(g>=.15){s+=S.sbW*g*vs;tags.push(['g','fills SB slot'])}} // empty QB/RB/WR/TE/FLEX slot in a likely Super Bowl you're built for
   const sh=c.share[p.team]||0;if(n<2&&c.nP&&sh*100>S.expCap){s-=S.expW*Math.min(1,(sh*100-S.expCap)/S.expCap);tags.push(['b',`stacked in ${Math.round(sh*100)}% of drafts`])}
   const t=S.tgt[p.pos];if(t&&!c.done){const cnt=c.pc[p.pos]||0;let miss=0;for(const k in S.tgt)miss+=Math.max(0,S.tgt[k][0]-(c.pc[k]||0));
     if(cnt>=t[1]){s*=.25;tags.push(['b',`${p.pos} full`])}
