@@ -23,7 +23,7 @@ a{color:var(--acc2)}
 .odds{padding:8px 10px}.og{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}.odds{max-width:640px}.ot{width:100%;border-collapse:collapse;font-size:13px}
 .ot th{font-size:11px;font-weight:700;color:var(--mute);text-align:right;padding:2px 6px;border-bottom:2px solid #3d7be0}.ot.afc th{border-bottom-color:#e0464e}.ot th:first-child{text-align:left;color:#fff}
 .ot td{padding:1px 6px!important;line-height:1.25;height:auto!important;text-align:right;font-family:Calibri,Carlito,sans-serif;color:var(--mute);border-bottom:1px solid var(--rule)}.ot td.tm{border-left:4px solid #666}.ot td:first-child{text-align:left;font-weight:700;color:var(--ink);font-family:inherit}.ot td:last-child{color:var(--ink);font-weight:700}
-.ot tr.own td{background:#1d3315}.ot tr.own td:first-child{color:var(--acc2)}.ot i{font-style:normal;font-size:11px;color:var(--acc2)}
+.ot tr.own td{background:rgba(255,255,255,.07)}.ot tr.own td:first-child{color:#fff}.ot i{font-style:normal;font-size:11px;font-weight:700;color:#fff;background:rgba(255,255,255,.18);border-radius:8px;padding:0 5px;margin-left:3px}
 .wcl{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:0 0 6px;font-size:12px}.wcl .lbl{color:var(--mute);font-weight:700;text-transform:uppercase;font-size:11px;margin-right:2px}.wcl span:not(.lbl){padding:2px 8px;border-radius:3px;font-weight:700}
 .wcl b{font-size:14px}.wcl .g{background:rgba(83,211,55,.18);color:var(--acc2)}.wcl .y{background:rgba(245,197,66,.18);color:#f5c542}.wcl .r{background:#ff5a4f;color:#111}.wcl .r b{color:#111}
 .nav{display:flex;flex-wrap:wrap;gap:4px;margin-left:auto}.nav button{background:transparent;color:var(--ink);border:1px solid #3a3a3a;padding:4px 10px;min-height:30px;font-size:13px;font-weight:700}.nav button:hover{border-color:var(--acc2);color:var(--acc2)}.nav .reset{border-color:#7a2a26;color:#ff7a70}.nav .reset:hover{background:#ff5a4f;color:#111;border-color:#ff5a4f}
@@ -58,7 +58,7 @@ img.lg{width:14px;height:14px;vertical-align:-2px;margin-right:3px;object-fit:co
 .tile .me{position:absolute;right:3px;bottom:3px;min-height:0;padding:1px 6px;font-size:11px;background:#1d3a14;color:var(--acc2);border:1px solid #2f6b22}
 .tile .me:hover{background:var(--acc2);color:#000}
 .tile:hover{border-color:var(--acc2)}.tile b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tile .k{float:right;color:var(--mute);font-size:11px;font-weight:700}
-.dg .c.f{border-left:4px solid #666}.dg .c.tcl span{color:inherit;opacity:.85}.dg .c.tcl.mine{box-shadow:inset 0 -3px 0 var(--acc2)}
+.dg .c.f{border-left:4px solid #666}.dg .c.tcl span{color:inherit;opacity:.85}.dg .c.tcl.mine{box-shadow:inset 0 0 0 2px rgba(255,255,255,.9)}
 #rec h2{margin-bottom:6px}#rec.me{border-color:var(--acc2);background:#16260f}
 .pnum{color:var(--mute);font-weight:500}.then{color:var(--mute);font-size:.75em;font-weight:500;margin-left:8px;text-transform:none}
 .rec{display:grid;grid-template-columns:1.2em minmax(0,1fr) auto;gap:0 8px;align-items:center;padding:3px 0;border-top:1px solid var(--rule)}
@@ -70,11 +70,11 @@ img.lg{width:14px;height:14px;vertical-align:-2px;margin-right:3px;object-fit:co
 .sync details{flex:1 1 240px}.sync summary{padding-top:12px}.sync ol{margin:4px 0 0;padding-left:1.3em;font-size:13px}.sync li{margin:2px 0}
 .clock #clockt{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline}
 .dg{display:grid;gap:2px;font-size:11px;line-height:1.2}
-.dg .h{color:var(--mute);font-weight:700;text-align:center;padding:2px 0;position:sticky;top:0;background:var(--panel);z-index:1}.dg .h.me{color:var(--acc2)}
+.dg .h{color:var(--mute);font-weight:700;text-align:center;padding:2px 0;position:sticky;top:0;background:var(--panel);z-index:1}.dg .h.me{color:#fff}
 .dg .rd{color:var(--mute);font-weight:700;display:flex;align-items:center;justify-content:center}
 .dg .c{min-height:40px;border-radius:3px;background:var(--panel2);padding:3px 4px;border-left:3px solid transparent;overflow:hidden;cursor:default;text-align:left;color:var(--ink);font-size:11px;font-weight:400;border-top:0;border-right:0;border-bottom:0;display:block;width:100%}
 .dg .c b{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dg .c span{color:var(--mute)}
-.dg .c.f{cursor:pointer}.dg .c.mine{background:#1d2a19}.dg .c.now{outline:2px solid var(--acc2)}.dg .c.fix{outline:2px solid var(--acc)}
+.dg .c.f{cursor:pointer}.dg .c.mine{background:#2c2c2c}.dg .c.now{outline:2px dashed #fff;outline-offset:-2px}.dg .c.fix{outline:2px solid var(--acc)}
 
 .panel{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:12px}
 .col{display:grid;gap:10px;align-content:start}.duo{display:grid;gap:10px}
@@ -180,7 +180,7 @@ footer{padding:12px;color:var(--mute);font-size:12px;text-align:center}
 </div>
 <dialog id="card" aria-label="Player card"><button class="alt" id="cardx" aria-label="Close">Close</button><div id="cardbody"></div></dialog>
 <div class="shade" id="shade"></div>
-<!-- version Dec 16p -->
+<!-- version Dec 16q -->
 
 <script src="core.js"></script>
 <script>
