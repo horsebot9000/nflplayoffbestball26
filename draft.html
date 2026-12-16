@@ -31,6 +31,14 @@ details.pop{display:none}details.pop.show{display:block;position:fixed;top:64px;
 details.pop>summary{cursor:default;list-style:none}details.pop>summary::-webkit-details-marker{display:none}details.pop>summary h2:after{content:none!important}details.pop .px{position:sticky;top:0;float:right;z-index:2}
 .shade{display:none}.shade.show{display:block;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:55}
 .gridp{padding:6px!important}
+.trk{padding:8px 12px}.trk .tb{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:4px}.trk h2{margin:0}.trk .ban{font-size:13px;color:var(--mute)}.trk .ban b{color:var(--ink);font-size:15px}.trk .ban b.r{color:#ff5a4f}
+.tt{width:100%;border-collapse:collapse}.tt th{font-size:11px;color:var(--mute);font-weight:700;padding:3px 5px;text-align:center}.tt th.l,.tt td.l{text-align:left}.tt tr>th:first-child{font-size:14px;color:var(--ink);text-align:left;width:2.4em}
+.tt td{padding:3px 5px;border-top:1px solid var(--rule);text-align:center;font-size:13px;white-space:nowrap}.tt td.pl{text-align:left;white-space:normal;width:100%}.tt td.hv{color:var(--mute)}.tt td.hv b{color:var(--ink);font-size:15px}
+.tt td.x{font-family:"Roboto Condensed";font-weight:700;width:3.2em}.tt td.x.g{background:rgba(83,211,55,.16);color:var(--acc2)}.tt td.x.y{background:rgba(245,197,66,.16);color:#f5c542}.tt td.x.r{background:rgba(255,90,79,.2);color:#ff5a4f}
+.tt tr.tot td{font-family:"Roboto Condensed";font-weight:700;color:var(--mute)}.tt tr.tot td.l{font-family:inherit;font-weight:400;font-size:11px}
+.tp{display:inline-flex;align-items:baseline;gap:4px;margin:1px 4px 1px 0;padding:1px 7px;border-left:3px solid #3d7be0;background:var(--panel2);border-radius:3px;font-weight:700;font-size:13px}.tp.afc{border-left-color:#e0464e}.tp i{font-style:normal;font-weight:400;font-size:11px;color:var(--mute)}.tp em{font-style:normal;font-size:10px;color:#f5c542;text-transform:uppercase}.tp.out{opacity:.5}
+.nd{font-weight:700;font-size:12px;padding:1px 6px;border-radius:3px}.nd.r{background:#ff5a4f;color:#111}.nd.y{color:#f5c542}.nd.g{color:var(--acc2)}.nd.full{color:var(--mute)}
+.stackcol{display:grid;gap:10px;align-content:start}.duo .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.duo .tile .tg{min-height:44px;padding:4px 8px}
 .tchips{display:flex;flex-wrap:wrap;gap:5px}.tc{display:flex;align-items:baseline;gap:6px;padding:5px 9px;border-radius:5px;background:var(--panel2);border-left:4px solid #3d7be0}.tc.afc{border-left-color:#e0464e}
 .tc b{font-size:14px}.tc i{font-style:normal;font-family:"Roboto Condensed";font-weight:700;font-size:15px;color:var(--mute)}.tc span{font-size:11px;color:var(--mute)}.tc.big b{font-size:20px}.tc.big i{font-size:20px;color:var(--acc2)}.tc.big span{color:var(--ink)}
 .snap .sline{font-size:12px;color:var(--mute)}.snap .sline b{font-size:13px;color:var(--ink)}.snap .sline b.ok{color:var(--acc2)}.snap .sline b.warn{color:#f5c542}.snap .sline b.bad{color:#ff5a4f}
@@ -124,7 +132,7 @@ footer{padding:12px;color:var(--mute);font-size:12px;text-align:center}
 <header class="top">
 <h1>Draft Companion</h1>
 <span class="live" id="live">Loading odds…</span>
-<nav class="nav" id="nav"><button data-pop="board">Players</button><button data-pop="mine">My Team</button><button data-pop="stk">Stack Targets</button><button data-pop="pod">Pod Stacks</button><button data-pop="log">Draft Log</button><button data-pop="setup">Setup</button><button data-pop="port">Portfolio</button><button class="reset" id="reset">Reset draft</button></nav>
+<nav class="nav" id="nav"><button data-pop="board">Players</button><button data-pop="mine">Team Details</button><button data-pop="stk">Stack Targets</button><button data-pop="pod">Pod Stacks</button><button data-pop="log">Draft Log</button><button data-pop="setup">Setup</button><button data-pop="port">Portfolio</button><button class="reset" id="reset">Reset draft</button></nav>
 <a href="./">Research</a>
 </header>
 
@@ -132,12 +140,12 @@ footer{padding:12px;color:var(--mute);font-size:12px;text-align:center}
 <aside class="gridcol"><div class="panel gridp"><div class="dg" id="grid"></div></div><div class="panel odds" id="odds"></div></aside>
 <div class="col">
   <div class="clock" id="clock"><button id="pastebtn" title="DraftKings Draft Board tab, Ctrl+A, Ctrl+C, then click here">Paste picks</button><div id="clockt"></div><span class="sp"></span><span id="pastemsg" class="pmsg"></span><button class="alt" id="undo">Undo</button></div>
-  <div class="duo"><div class="panel snap" id="snap"></div><div class="panel" id="rec"></div></div>
-  <div class="panel">
+  <div class="panel trk" id="trk"></div>
+  <div class="duo"><div class="stackcol"><div class="panel">
     <input id="q" type="search" placeholder="Find a player" autocomplete="off" aria-label="Find a player" style="width:100%">
     <div id="fixbar"></div>
     <div class="tiles" id="tiles"></div>
-  </div>
+  </div><div class="panel snap" id="snap"></div></div><div class="panel" id="rec"></div></div>
   <div class="panel sum" id="sum"></div>
   <details class="panel pop" data-k="board"><summary><h2>All Players</h2></summary>
     <div class="ctl" style="margin-top:8px"><div class="chips" id="posf"></div><div class="chips" id="sortf"></div></div>
@@ -169,7 +177,7 @@ footer{padding:12px;color:var(--mute);font-size:12px;text-align:center}
 </div>
 <dialog id="card" aria-label="Player card"><button class="alt" id="cardx" aria-label="Close">Close</button><div id="cardbody"></div></dialog>
 <div class="shade" id="shade"></div>
-<footer>Version Dec 16e · Independent fan-made tool. Not affiliated with or endorsed by DraftKings. It does not connect to DraftKings in any way.</footer>
+<footer>Version Dec 16f · Independent fan-made tool. Not affiliated with or endorsed by DraftKings. It does not connect to DraftKings in any way.</footer>
 
 <script src="core.js"></script>
 <script>
@@ -298,6 +306,19 @@ function renderTiles(c){const q=$('q').value.trim().toLowerCase();
 function confCls(c){if(!c.heavy)return '';const sh=Math.max(c.cc.AFC,c.cc.NFC)/c.ccN;return sh>=.85&&c.ccN>=6||sh===1&&c.ccN>=5?'bad':'warn'}
 // After a paste your own picks land in the taken list. For each of your spots already passed with no pick of yours,
 // ask which player was yours, offering the players logged around that spot.
+// Team tracker: one row per position with your players, goal, what you still need, and how many are projected to play each round
+function renderTrk(c){const m=c.mine,K=['QB','RB','WR','TE'],RN=['WC','Div','Conf','SB'],start={QB:1,RB:1,WR:2,TE:1};
+  const left=c.left,miss={};let mt=0;for(const k of K){miss[k]=Math.max(0,S.tgt[k][0]-(c.pc[k]||0));mt+=miss[k]}
+  const ex=K.map(k=>RN.map((_,i)=>m.reduce((a,p)=>a+(p.pos===k&&!p.out?(TD[p.team]?.r||[0,0,0,0])[i]:0),0)));
+  const cls=(ki,i)=>{const k=K[ki];if(i===0&&c.wcl&&m.length>=3){const h=c.wcl.hole[k];return h>=.25?'r':h>=.1?'y':'g'}const f=ex[ki][i]/start[k];return f<.6?'r':f<1?'y':'g'};
+  const tight=left>0&&mt>=left,urgent=k=>miss[k]>0&&(tight||left-mt<=1);
+  const pl=p=>{const td=TD[p.team]||{},bye=td.bye>=.5,nm=p.name.split(' ').slice(1).join(' ')||p.name;return `<span class="tp ${CONF[p.team]==='AFC'?'afc':'nfc'}${p.out?' out':''}" title="${esc(p.name)}">${esc(nm)} <i>${esc(p.team)}</i>${bye?'<em>bye</em>':''}${p.out?'<em>out</em>':''}</span>`};
+  const rows=K.map((k,ki)=>{const ps=m.filter(p=>p.pos===k).sort((a,b)=>a.e-b.e),h=ps.length,[lo,hi]=S.tgt[k];
+    const need=h>=hi?'<span class="nd full">full</span>':miss[k]?`<span class="nd ${urgent(k)?'r':'y'}">need ${miss[k]}</span>`:(c.wcl&&m.length>=3&&c.wcl.hole[k]>=.25?'<span class="nd y">need WC</span>':'<span class="nd g">ok</span>');
+    return `<tr><th>${k}</th><td class="pl">${ps.map(pl).join('')||'<span class="sub">none</span>'}</td><td class="hv"><b>${h}</b>/${lo}-${hi}</td><td>${need}</td>${RN.map((_,i)=>`<td class="x ${cls(ki,i)}">${ex[ki][i].toFixed(1)}</td>`).join('')}</tr>`}).join('');
+  const tot=RN.map((_,i)=>ex.reduce((a,r)=>a+r[i],0));
+  const banner=c.done?'Draft complete':left?`<b>${left}</b> pick${left>1?'s':''} left${mt?` · must fill <b class="${tight?'r':''}">${K.filter(k=>miss[k]).map(k=>`${k}${miss[k]>1?' ×'+miss[k]:''}`).join(', ')}</b>`:''} · <b>${Math.max(0,left-mt)}</b> free`:'';
+  $('trk').innerHTML=`<div class="tb"><h2>Your Team</h2><span class="ban">${banner}</span></div><table class="tt"><tr><th></th><th class="l">Players</th><th>Have</th><th>Need</th>${RN.map(r=>`<th>${r}</th>`).join('')}</tr>${rows}<tr class="tot"><th></th><td class="l sub">Projected players playing each round</td><td><b>${m.length}</b></td><td></td>${tot.map(v=>`<td>${v.toFixed(1)}</td>`).join('')}</tr></table>`}
 function renderSnap(c){const m=c.mine;if(!m.length){$('snap').innerHTML='<div class="sline">No picks yet</div>';return}
   const st=Object.keys(c.my).filter(t=>c.my[t]>=2).sort((a,b)=>c.my[b]-c.my[a]);
   const stk=st.length?st.map(t=>`<b>${esc(t)} ${c.my[t]}</b>${c.qbT.has(t)?' <span class="ok">QB</span>':''} <span class="sub">${CONF[t]||''}</span>`).join(' · '):'<span class="sub">none yet</span>';
@@ -314,10 +335,10 @@ function renderSnap(c){const m=c.mine;if(!m.length){$('snap').innerHTML='<div cl
   const tms=Object.keys(c.my).sort((a,b)=>c.my[b]-c.my[a]||(TD[b]?.E||0)-(TD[a]?.E||0)),po={QB:0,RB:1,WR:2,TE:3};
   const chip=t=>{const ps=m.filter(p=>p.team===t).sort((a,b)=>po[a.pos]-po[b.pos]).map(p=>p.pos);return `<div class="tc ${c.my[t]>=2?'big':''} ${CONF[t]==='AFC'?'afc':'nfc'}"><b>${esc(t)}</b><i>${c.my[t]}</i><span>${ps.join(' ')}</span></div>`};
   const side=cf=>`<div class="side ${cf.toLowerCase()}"><h3>${cf} <b>${c.cc[cf]}</b></h3><div class="tchips">${tms.filter(t=>CONF[t]===cf).map(chip).join('')||'<span class="sub">none</span>'}</div></div>`;
-  const warn=[];if(c.byeMine>S.byeMax)warn.push(`<span class="warn">${c.byeMine} likely byes</span>`);if(m.length>=7&&c.pc.QB<2)warn.push('<span class="warn">need QB2</span>');if(m.length>=7&&c.pc.TE<1)warn.push('<span class="warn">need TE</span>');
+  const warn=[];if(c.byeMine>S.byeMax)warn.push(`<span class="warn">${c.byeMine} likely byes</span>`);
   const wcp={QB:0,RB:0,WR:0,TE:0};for(const p of m)if(!p.out&&(TD[p.team]?.wc||0)>=.5)wcp[p.pos]++;
   const wneed={QB:1,RB:1,WR:2,TE:1},wline=`<div class="wcl"><span class="lbl">Wild Card players</span>${['QB','RB','WR','TE'].map(k=>`<span class="${wcp[k]===0?'r':wcp[k]<wneed[k]?'y':'g'}">${k} <b>${wcp[k]}</b></span>`).join('')}</div>`;
-  $('snap').innerHTML=`<div class="sides">${side('AFC')}${side('NFC')}</div>${c.heavy?`<div class="${confCls(c)}" style="font-size:12px;margin:-2px 0 6px">Too ${c.heavy}-heavy</div>`:''}${wline}${cov}<div class="sline">Super Bowl: 3+ <b>${pc0(p3)}</b> · 5+ <b>${pc0(p5)}</b>${c.wcl&&m.length>=6?` · WC full lineup <b class="${c.wcl.full<.5?'bad':c.wcl.full<.75?'warn':'ok'}">${pc0(c.wcl.full)}</b>`:''}${warn.length?' · '+warn.join(' · '):''}</div>`}
+  $('snap').innerHTML=`<div class="sides">${side('AFC')}${side('NFC')}</div>${c.heavy?`<div class="${confCls(c)}" style="font-size:12px;margin:-2px 0 6px">Too ${c.heavy}-heavy</div>`:''}<div class="sline">Super Bowl: 3+ <b>${pc0(p3)}</b> · 5+ <b>${pc0(p5)}</b>${c.wcl&&m.length>=6?` · WC full lineup <b class="${c.wcl.full<.5?'bad':c.wcl.full<.75?'warn':'ok'}">${pc0(c.wcl.full)}</b>`:''}${warn.length?' · '+warn.join(' · '):''}</div>`}
 function renderOdds(c){const f=v=>v>=.995?'99%':v<.01?'<1%':Math.round(v*100)+'%';
   const tb=cf=>{const ts=Object.keys(CONF).filter(t=>CONF[t]===cf&&TD[t]&&TD[t].make>=.05).sort((a,b)=>TD[b].sb-TD[a].sb||TD[b].make-TD[a].make);
     return `<table class="ot ${cf.toLowerCase()}"><tr><th>${cf}</th><th>Make</th><th>WC</th><th>SB</th></tr>${ts.map(t=>`<tr${c.my[t]?' class="own"':''}><td>${esc(t)}${c.my[t]?` <i>${c.my[t]}</i>`:''}</td><td>${f(TD[t].make)}</td><td>${f(TD[t].wc)}</td><td>${f(TD[t].sb)}</td></tr>`).join('')}</table>`};
@@ -414,7 +435,7 @@ function renderGrid(c){const T=S.T,Rn=S.R;let h=`<span></span>`+Array.from({leng
   const now=g.querySelector('.now');if(now&&c.cur>0){const box=g.closest('.gridcol'),b=box.getBoundingClientRect(),n=now.getBoundingClientRect();if(n.bottom>b.bottom-10||n.top<b.top+30)box.scrollTop+=n.top-b.top-90}}
 function shortName(n){const w=n.split(' ').filter(x=>!/^(Jr\.?|Sr\.?|II|III|IV|V)$/.test(x));return w.length>1?w[0][0]+'. '+w.slice(1).join(' '):n}
 $('grid').onclick=e=>{const b=e.target.closest('.c.f');if(!b)return;const i=+b.dataset.i;S.fix=S.fix===i?null:i;render();$('q').focus()};
-function render(){derive();setRepl();const c=ctx();renderSnap(c);renderGrid(c);renderStack(c);renderClock(c);renderRec(c);renderTiles(c);renderSum(c);renderOdds(c);renderBoard(c);renderMine(c);renderPod(c);renderLog()}
+function render(){derive();setRepl();const c=ctx();renderTrk(c);renderSnap(c);renderGrid(c);renderStack(c);renderClock(c);renderRec(c);renderTiles(c);renderSum(c);renderOdds(c);renderBoard(c);renderMine(c);renderPod(c);renderLog()}
 
 // ---- actions ----
 // mine=true: your pick. Otherwise it just goes on the gone list; order between you and others never matters.
@@ -470,6 +491,8 @@ function parseBoard(text){const t=text.replace(/\r/g,'').replace(/[←-⇿•●
 function pasteSync(text,quiet){const max=S.T*S.R,{cells,heads,mySeat}=parseBoard(text);
   if(mySeat){S.seat=mySeat;$('seat').value=S.seat;if(heads.length===S.T)S.dkName=heads[mySeat-1]}
   const t=new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit',second:'2-digit'});
+  // a Draft Board with no picks yet (e.g. before the draft starts): the board is the truth, so clear everything
+  if(!cells.length&&heads.length===S.T){S.lastPaste=text.slice(0,20000);S.mine=[];S.gone=[];S.hist=[];S.pn={};S.fix=null;$('pastemsg').textContent=`Synced ${t} · 0 picks`;save();render();$('q').focus();return}
   if(cells.length){S.lastPaste=text.slice(0,20000);const byN=new Map();for(const c of cells)if(c.p&&!byN.has(c.n))byN.set(c.n,c.p.id);
     const ns=[...byN.keys()].sort((a,b)=>a-b),inPaste=new Set(byN.values()),mine=[],gone=[];S.pn={};for(const n of ns)S.pn[byN.get(n)]=n;
     for(const n of ns)(own(n-1)===S.seat-1?mine:gone).push(byN.get(n));
