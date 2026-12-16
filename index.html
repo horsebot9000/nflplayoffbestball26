@@ -3,21 +3,21 @@
 <title>DraftKings Playoff Bestball Research Station</title>
 <meta name="claude:search" content="A research board for NFL playoff best ball drafts. It turns prediction-market odds into a round by round playoff simulation, showing each team's chance to play in the Wild Card, Divisional, Conference and Super Bowl rounds, likely Super Bowl matchups, and draft share versus Super Bowl value from ADP. Includes a player explorer, draft slot stack rates, strategy notes, and an ADP upload.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Carlito:wght@400;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: a scout's game-week board: direct, numeric, no decoration.
    IDEA: the paper playoff ladder taped to the war-room wall, each team a row climbing four rounds.
    PICTURE: the round ladder table itself, heat-shaded cells per round, sorted by Super Bowl odds.
-   COLOUR and TYPE: sportsbook dark theme, near-black panels, bright green actions, orange for warnings; Roboto Condensed heads, Roboto text.
+   COLOUR and TYPE: sportsbook dark theme, near-black panels, bright green actions, orange for warnings; Calibri throughout.
    LAYOUT: sticky header with tabs: Teams, SB Matchups, Players, Draft Slots, Strategy, ADP. */
 :root{color-scheme:dark;--bg:#141414;--panel:#232323;--panel2:#2c2c2c;--ink:#fff;--mute:#a8a8a8;--rule:#383838;--acc:#f46c22;--acc2:#53d337;--heat:83,211,55}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Roboto,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
-h1,h2{font-family:"Roboto Condensed",Roboto,sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:.01em;line-height:1.05;text-wrap:balance;margin:0 0 .4em}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Calibri,Carlito,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+h1,h2{font-family:Calibri,Carlito,sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:.01em;line-height:1.05;text-wrap:balance;margin:0 0 .4em}
 h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(26px,3vw,34px)}h3{font-size:17px;margin:1.2em 0 .3em}
 .band{padding:clamp(24px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
 .top{background:#000;color:var(--ink);padding-bottom:20px;border-bottom:3px solid var(--acc2)}.top p{max-width:70ch;margin:.2em 0;color:inherit;opacity:.85}
-.facts{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:18px;font-size:14px}.facts b{font-family:"Roboto Condensed";color:var(--acc2);font-size:26px;display:block;line-height:1}
+.facts{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:18px;font-size:14px}.facts b{font-family:Calibri,Carlito,sans-serif;color:var(--acc2);font-size:26px;display:block;line-height:1}
 .panel{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:clamp(14px,2vw,24px)}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:24px;align-items:start}
 .scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
