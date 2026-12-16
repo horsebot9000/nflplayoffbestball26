@@ -14,8 +14,8 @@ h1{font-size:20px;margin:0}h2{font-size:17px}h3{font-size:14px;margin:1em 0 .3em
 a{color:var(--acc2)}
 .top{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;background:#000;padding:10px 12px;border-bottom:3px solid var(--acc2);position:sticky;top:0;z-index:5}
 .top .live{color:var(--mute);font-size:12px;flex:1 1 auto}
-.main{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:12px;max-width:1300px;margin:0 auto}
-@media(min-width:1000px){.main{grid-template-columns:minmax(360px,500px) minmax(0,760px)}.gridcol{position:sticky;top:56px;align-self:start;max-height:calc(100vh - 68px);overflow:auto}}
+.main{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:10px;max-width:1800px;margin:0 auto}
+@media(min-width:1000px){.main{grid-template-columns:minmax(380px,520px) minmax(0,1fr)}.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:start}.gridcol{position:sticky;top:56px;align-self:start;max-height:calc(100vh - 68px);overflow:auto}}
 @media(max-width:999px){.gridcol{order:2}}
 .gridcol .panel{padding:8px}.gridcol{display:grid;gap:8px}
 .snap table{font-size:13px}.snap td{padding:4px 6px;white-space:normal;text-align:left}.snap td:first-child{color:var(--mute);font-size:11px;text-transform:uppercase;font-weight:700;width:6.5em}
@@ -26,6 +26,11 @@ a{color:var(--acc2)}
 .ot tr.own td{background:#1d3315}.ot tr.own td:first-child{color:var(--acc2)}.ot i{font-style:normal;font-size:11px;color:var(--acc2)}
 .wcl{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:0 0 6px;font-size:12px}.wcl .lbl{color:var(--mute);font-weight:700;text-transform:uppercase;font-size:11px;margin-right:2px}.wcl span:not(.lbl){padding:2px 8px;border-radius:3px;font-weight:700}
 .wcl b{font-size:14px}.wcl .g{background:rgba(83,211,55,.18);color:var(--acc2)}.wcl .y{background:rgba(245,197,66,.18);color:#f5c542}.wcl .r{background:#ff5a4f;color:#111}.wcl .r b{color:#111}
+.nav{display:flex;flex-wrap:wrap;gap:4px;margin-left:auto}.nav button{background:transparent;color:var(--ink);border:1px solid #3a3a3a;padding:4px 10px;min-height:30px;font-size:13px;font-weight:700}.nav button:hover{border-color:var(--acc2);color:var(--acc2)}.nav .reset{border-color:#7a2a26;color:#ff7a70}.nav .reset:hover{background:#ff5a4f;color:#111;border-color:#ff5a4f}
+details.pop{display:none}details.pop.show{display:block;position:fixed;top:64px;left:50%;transform:translateX(-50%);width:min(980px,94vw);max-height:calc(100vh - 84px);overflow:auto;z-index:60;box-shadow:0 10px 40px #000}
+details.pop>summary{cursor:default;list-style:none}details.pop>summary::-webkit-details-marker{display:none}details.pop>summary h2:after{content:none!important}details.pop .px{position:sticky;top:0;float:right;z-index:2}
+.shade{display:none}.shade.show{display:block;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:55}
+.gridp{padding:6px!important}
 .tchips{display:flex;flex-wrap:wrap;gap:5px}.tc{display:flex;align-items:baseline;gap:6px;padding:5px 9px;border-radius:5px;background:var(--panel2);border-left:4px solid #3d7be0}.tc.afc{border-left-color:#e0464e}
 .tc b{font-size:14px}.tc i{font-style:normal;font-family:"Roboto Condensed";font-weight:700;font-size:15px;color:var(--mute)}.tc span{font-size:11px;color:var(--mute)}.tc.big b{font-size:20px}.tc.big i{font-size:20px;color:var(--acc2)}.tc.big span{color:var(--ink)}
 .snap .sline{font-size:12px;color:var(--mute)}.snap .sline b{font-size:13px;color:var(--ink)}.snap .sline b.ok{color:var(--acc2)}.snap .sline b.warn{color:#f5c542}.snap .sline b.bad{color:#ff5a4f}
@@ -33,7 +38,7 @@ a{color:var(--acc2)}
 .snap .cov td:first-child{text-align:left;font-family:inherit}.snap .cov td.g{background:rgba(83,211,55,.18);color:var(--acc2)}.snap .cov td.y{background:rgba(245,197,66,.18);color:#f5c542}.snap .cov td.r{background:rgba(255,90,79,.2);color:#ff5a4f}
 .snap .cbar{display:flex;height:16px;border-radius:3px;overflow:hidden;font-size:11px;font-weight:700;margin:2px 0 6px}.snap .cbar span{display:flex;align-items:center;justify-content:center;color:#111;min-width:0}.snap .cbar .a{background:#e0464e}.snap .cbar .n{background:#3d7be0;color:#fff}
 .snap b{font-family:"Roboto Condensed";font-size:15px}.snap .warn{color:#f5c542}.snap .bad{color:#ff5a4f}.snap .ok{color:var(--acc2)}
-@media(min-width:1000px){.sum{display:none!important}.dg .c{min-height:31px!important;padding:2px 4px!important}.dg .c b{font-size:11px!important}.snap{position:sticky;top:0;z-index:4}.col>.clock{position:sticky;top:50px;z-index:4}}
+@media(min-width:1000px){.sum{display:none!important}.dg .c{min-height:31px!important;padding:2px 4px!important}.dg .c b{font-size:11px!important}.col>.clock{position:sticky;top:50px;z-index:4}}
 .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}
 @media(max-width:520px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .tile{position:relative;background:var(--panel2);border:1px solid #444;border-left:4px solid #666;border-radius:4px}
@@ -43,9 +48,9 @@ a{color:var(--acc2)}
 .tile:hover{border-color:var(--acc2)}.tile b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tile .k{float:right;color:var(--mute);font-size:11px;font-weight:700}
 .tile.QB,.dg .QB{border-left-color:#e05d8a}.tile.RB,.dg .RB{border-left-color:#3fb6a8}.tile.WR,.dg .WR{border-left-color:#5b9bf0}.tile.TE,.dg .TE{border-left-color:#f0a23b}
 #rec h2{margin-bottom:6px}#rec.me{border-color:var(--acc2);background:#16260f}
-.rec{display:grid;grid-template-columns:1.4em minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:8px 0;border-top:1px solid var(--rule)}
-.rec .nm{font-size:17px}.rec .why{grid-column:2/3;color:var(--mute);font-size:13px}.rec .why .g{color:var(--acc2)}.rec .why .b{color:var(--acc)}
-.rec .dft{grid-row:1/3;grid-column:3;min-height:46px;padding:4px 18px;font-size:16px}.rec .n1{font-family:"Roboto Condensed";font-size:20px;color:var(--mute);grid-row:1/3}
+.rec{display:grid;grid-template-columns:1.2em minmax(0,1fr) auto;gap:0 8px;align-items:center;padding:3px 0;border-top:1px solid var(--rule)}
+.rec .nm{font-size:15px}.rec .why{grid-column:2/3;color:var(--mute);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rec .why .g{color:var(--acc2)}.rec .why .b{color:var(--acc)}
+.rec .dft{grid-row:1/3;grid-column:3;min-height:32px;padding:2px 14px;font-size:14px}.rec .n1{font-family:"Roboto Condensed";font-size:16px;color:var(--mute);grid-row:1/3}
 .sum{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;padding:8px 12px}.sum b{font-family:"Roboto Condensed";font-size:16px}.sum .warn b{color:#f5c542}.sum .bad b{color:#ff5a4f}
 .clock #pastebtn{min-height:44px;padding:6px 18px;font-size:16px}.pmsg{font-size:12px;color:var(--mute);max-width:40ch}.pmsg.err{color:#ff5a4f}
 .sync{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap;margin-bottom:6px}.sync #pastebtn{min-height:44px;padding:6px 18px;font-size:16px}
@@ -59,7 +64,7 @@ a{color:var(--acc2)}
 .dg .c.f{cursor:pointer}.dg .c.mine{background:#1d2a19}.dg .c.now{outline:2px solid var(--acc2)}.dg .c.fix{outline:2px solid var(--acc)}
 
 .panel{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:12px}
-.col{display:grid;gap:12px;align-content:start}
+.col{display:grid;gap:10px;align-content:start}.duo{display:grid;gap:10px}
 input,select,textarea,button{font:inherit;color:var(--ink);background:var(--panel2);border:1px solid var(--rule);border-radius:4px;min-height:38px;padding:6px 10px}
 button{background:var(--acc2);color:#000;border:0;font-weight:700;cursor:pointer}button:hover{filter:brightness(1.08)}button.alt{background:var(--panel2);color:var(--ink);border:1px solid #4a4a4a}
 button:disabled{opacity:.45;cursor:default}
@@ -118,31 +123,31 @@ footer{padding:12px;color:var(--mute);font-size:12px;text-align:center}
 <header class="top">
 <h1>Draft Companion</h1>
 <span class="live" id="live">Loading odds…</span>
+<nav class="nav" id="nav"><button data-pop="board">Players</button><button data-pop="mine">My Team</button><button data-pop="stk">Stack Targets</button><button data-pop="pod">Pod Stacks</button><button data-pop="log">Draft Log</button><button data-pop="setup">Setup</button><button data-pop="port">Portfolio</button><button class="reset" id="reset">Reset draft</button></nav>
 <a href="./">Research</a>
 </header>
 
 <div class="main">
-<aside class="gridcol"><div class="panel snap" id="snap"></div><details class="panel" id="gridbox" data-k="grid" open><summary><h2>Draft Grid</h2></summary><div class="dg" id="grid"></div></details></aside>
+<aside class="gridcol"><div class="panel gridp"><div class="dg" id="grid"></div></div><div class="panel odds" id="odds"></div></aside>
 <div class="col">
   <div class="clock" id="clock"><button id="pastebtn" title="DraftKings Draft Board tab, Ctrl+A, Ctrl+C, then click here">Paste picks</button><div id="clockt"></div><span class="sp"></span><span id="pastemsg" class="pmsg"></span><button class="alt" id="undo">Undo</button></div>
+  <div class="duo"><div class="panel snap" id="snap"></div><div class="panel" id="rec"></div></div>
   <div class="panel">
     <input id="q" type="search" placeholder="Find a player" autocomplete="off" aria-label="Find a player" style="width:100%">
     <div id="fixbar"></div>
     <div class="tiles" id="tiles"></div>
   </div>
-  <div class="panel" id="rec"></div>
-  <div class="panel odds" id="odds"></div>
   <div class="panel sum" id="sum"></div>
-  <details class="panel" data-k="board"><summary><h2>All Players</h2></summary>
+  <details class="panel pop" data-k="board"><summary><h2>All Players</h2></summary>
     <div class="ctl" style="margin-top:8px"><div class="chips" id="posf"></div><div class="chips" id="sortf"></div></div>
     <div class="list" id="board"></div>
     <button class="alt more" id="more">Show more</button>
   </details>
-  <details class="panel" data-k="mine"><summary><h2>Your Team</h2></summary><div id="mine" style="margin-top:8px"></div></details>
-  <details class="panel" data-k="stk"><summary><h2>Stack Targets</h2></summary><div id="stk" style="margin-top:8px"></div></details>
-  <details class="panel" data-k="pod"><summary><h2>Pod Stacks</h2></summary><div id="pod" style="margin-top:8px"></div></details>
-  <details class="panel" data-k="log"><summary><h2>Draft Log</h2></summary><div class="log" id="log" style="margin-top:8px"></div></details>
-  <details class="panel" id="setupbox" data-k="setup"><summary><h2>Setup</h2></summary>
+  <details class="panel pop" data-k="mine"><summary><h2>Your Team</h2></summary><div id="mine" style="margin-top:8px"></div></details>
+  <details class="panel pop" data-k="stk"><summary><h2>Stack Targets</h2></summary><div id="stk" style="margin-top:8px"></div></details>
+  <details class="panel pop" data-k="pod"><summary><h2>Pod Stacks</h2></summary><div id="pod" style="margin-top:8px"></div></details>
+  <details class="panel pop" data-k="log"><summary><h2>Draft Log</h2></summary><div class="log" id="log" style="margin-top:8px"></div></details>
+  <details class="panel pop" id="setupbox" data-k="setup"><summary><h2>Setup</h2></summary>
     <div class="grid3" style="margin-top:10px">
       <label>Teams<input id="nT" type="number" min="2" max="12"></label>
       <label>Rounds<input id="nR" type="number" min="1" max="20"></label>
@@ -158,11 +163,12 @@ footer{padding:12px;color:var(--mute);font-size:12px;text-align:center}
     <h3>Weights</h3>
     <div class="grid3" id="tune"></div>
   </details>
-  <details class="panel" data-k="port"><summary><h2>Portfolio</h2></summary><div id="port" style="margin-top:10px"></div></details>
+  <details class="panel pop" data-k="port"><summary><h2>Portfolio</h2></summary><div id="port" style="margin-top:10px"></div></details>
 </div>
 </div>
 <dialog id="card" aria-label="Player card"><button class="alt" id="cardx" aria-label="Close">Close</button><div id="cardbody"></div></dialog>
-<footer>Version Dec 16a · Independent fan-made tool. Not affiliated with or endorsed by DraftKings. It does not connect to DraftKings in any way.</footer>
+<div class="shade" id="shade"></div>
+<footer>Version Dec 16b · Independent fan-made tool. Not affiliated with or endorsed by DraftKings. It does not connect to DraftKings in any way.</footer>
 
 <script src="core.js"></script>
 <script>
@@ -272,10 +278,10 @@ function why(r,c){const g=r.tags.filter(t=>t[0]==='g').slice(0,3),b=r.tags.filte
   if(td)parts.push(`SB ${pct(td.sb)}`);if(r.bp!==null&&r.bp<.5)parts.push(`<span class="b">${Math.round(r.bp*100)}% left at ${ord(c.target)}</span>`);return parts.join(' · ')}
 function renderRec(c){const el=$('rec');if(c.done){el.className='panel';el.innerHTML='<h2>Draft complete</h2>';return}
   const all=P.filter(p=>!c.taken.has(p.id)&&!p.out).map(p=>({p,...score(p,c),bp:backP(p,c)}));let top,head;
-  if(c.onMe){top=all.sort((a,b)=>b.s-a.s).slice(0,3);head='Your pick'}
+  if(c.onMe){top=all.sort((a,b)=>b.s-a.s).slice(0,8);head='Your pick'}
   else{let nx=c.cur;while(nx<c.N&&!isMine(nx))nx++;if(nx>=c.N){el.innerHTML='';return}
     const sd=p=>2+.2*p.e,av=p=>{const a=1-phi((c.cur+.5-p.e)/sd(p)),b=1-phi((nx+.5-p.e)/sd(p));return a<=1e-6?0:Math.min(1,b/a)};
-    top=all.map(r=>({...r,av:av(r.p)})).sort((a,b)=>b.s*b.av-a.s*a.av).slice(0,3);head=`Your next pick ${ord(nx)}`}
+    top=all.map(r=>({...r,av:av(r.p)})).sort((a,b)=>b.s*b.av-a.s*a.av).slice(0,8);head=`Your next pick ${ord(nx)}`}
   el.className='panel'+(c.onMe?' me':'');
   el.innerHTML=`<h2>${head}</h2>`+top.map((r,i)=>{const p=r.p,nm=p.nid?`<button class="pn nm" data-card="${esc(p.nid)}">${esc(p.name)}</button>`:`<b class="nm">${esc(p.name)}</b>`;
     return `<div class="rec"><span class="n1">${i+1}</span><span><span class="pos">${esc(p.pos)}</span>${nm} <span class="sub">${esc(p.team)} · ADP ${p.e.toFixed(1)}</span>${playerTags(p.nid&&PD.byId[p.nid])}${c.onMe?'':` <span class="sub">${Math.round(r.av*100)}% there</span>`}</span>
@@ -489,7 +495,14 @@ $('seat').onchange=()=>{S.seat=+$('seat').value;save();if(S.lastPaste)pasteSync(
 $('nT').onchange=()=>{S.T=Math.max(2,Math.min(12,+$('nT').value||6));S.seat=Math.min(S.seat,S.T);save();renderSetup();render()};
 $('nR').onchange=()=>{S.R=Math.max(1,Math.min(20,+$('nR').value||12));save();render()};
 $('tune').onchange=e=>{const k=e.target.dataset.k;if(!k)return;const v=parseFloat(e.target.value);if(!isNaN(v))S[k]=v;if(k==='ceilW')setPlayers();save();render()};
-$('newd').onclick=()=>{if((S.mine.length||S.gone.length)&&!confirm('Clear this draft? Save it to your portfolio first if you want to keep it.'))return;S.mine=[];S.gone=[];S.hist=[];S.fix=null;S.lastPaste='';S.pn={};S.heads=null;save();render()};
+function openPop(k){closePop();const d=document.querySelector(`details.pop[data-k="${k}"]`);if(!d)return;d.open=true;d.classList.add('show');$('shade').classList.add('show');
+  if(!d.querySelector('.px')){const b=document.createElement('button');b.className='px alt';b.textContent='Close';b.onclick=closePop;d.insertBefore(b,d.firstChild.nextSibling)}render()}
+function closePop(){document.querySelectorAll('details.pop.show').forEach(d=>d.classList.remove('show'));$('shade').classList.remove('show')}
+$('nav').onclick=e=>{const b=e.target.closest('[data-pop]');if(b)openPop(b.dataset.pop)};$('shade').onclick=closePop;
+document.querySelectorAll('details.pop>summary').forEach(x=>x.addEventListener('click',e=>e.preventDefault()));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closePop()});
+$('reset').onclick=()=>$('newd').click();
+$('newd').onclick=()=>{if((S.mine.length||S.gone.length)&&!confirm('Clear this draft? Save it to your portfolio first if you want to keep it.'))return;S.mine=[];S.gone=[];S.hist=[];S.fix=null;S.lastPaste='';S.pn={};S.heads=null;S.xp={};$('pastemsg').textContent='';closePop();save();setPlayers();render()};
 $('save').onclick=()=>{const c=ctx();if(!c.mine.length){$('savemsg').textContent='No picks for your seat yet.';return}
   S.port.push({at:new Date().toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}),seat:S.seat,teams:c.mine.map(p=>p.team),names:c.mine.map(p=>p.name)});
   save();$('savemsg').textContent=`Saved. ${S.port.length} drafts in portfolio.`;renderPort();render()};
