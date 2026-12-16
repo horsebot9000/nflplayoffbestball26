@@ -182,7 +182,7 @@ footer{padding:12px;color:var(--mute);font-size:12px;text-align:center}
 </div>
 <dialog id="card" aria-label="Player card"><button class="alt" id="cardx" aria-label="Close">Close</button><div id="cardbody"></div></dialog>
 <div class="shade" id="shade"></div>
-<!-- version Dec 16r -->
+<!-- version Dec 16s -->
 
 <script src="core.js"></script>
 <script>
@@ -268,10 +268,12 @@ function score(p,c){
   if(p.out){s*=.05;tags.push(['b','out for season'])}
   if(R&&CONF[p.team]){if(td.make<.005)tags.push(['b',`${p.team} eliminated`]);else if(td.make<.5)tags.push(['b',`${p.team} ${pc0(td.make)} to make playoffs`]);else if(mult<.6)tags.push(['b','long shot team'])}if(p.cf>=1.1)tags.push(['g','high ceiling']);
   const n=c.my[p.team]||0;
-  if(n>0){const b=n<S.stackCap?S.stackW*rel*vs*(1+.25*(n-1)):-S.stackW*.5*(n-S.stackCap+1);s+=b;tags.push([b>0?'g':'b',`${n} ${p.team} owned`])}
-  if((p.pos==='QB'&&c.pcT.has(p.team))||((p.pos==='WR'||p.pos==='TE')&&c.qbT.has(p.team))){s+=S.stackW*.5*rel*vs;tags.push(['g','QB pair'])}
-  else if((p.pos==='QB'&&!p.bk&&c.rbT.has(p.team))||(p.pos==='RB'&&c.qbT.has(p.team))){s+=S.stackW*.35*rel*vs;tags.push(['g','QB + RB'])}
+  // stack bonus with diminishing returns: the 2nd-4th player from a team is worth the most, the 5th little, a 6th+ is penalized
+  if(n>0){const cap=S.stackCap,b=n>=cap?-S.stackW*.6*(n-cap+1):S.stackW*rel*vs*([0,1,1.15,.9,.3][n]??.3);s+=b;tags.push([b>0?'g':'b',`${n} ${p.team} owned`])}
+  if(n>=3){}else if((p.pos==='QB'&&c.pcT.has(p.team))||((p.pos==='WR'||p.pos==='TE')&&c.qbT.has(p.team))){s+=S.stackW*.5*rel*vs;tags.push(['g','QB pair'])}
+  else if(n<3&&((p.pos==='QB'&&!p.bk&&c.rbT.has(p.team))||(p.pos==='RB'&&c.qbT.has(p.team)))){s+=S.stackW*.35*rel*vs;tags.push(['g','QB + RB'])}
   if(CONF[p.team]&&n<2){const me=CONF[p.team],ot=me==='AFC'?'NFC':'AFC';if(c.stackConf[ot]>0&&c.stackConf[me]===0&&rel>=.8){s+=S.confW*vs;tags.push(['g',`${me} stack needed`])}}
+  if(CONF[p.team]&&n<2){const big=Object.keys(c.my).find(t=>c.my[t]>=4&&CONF[t]&&CONF[t]!==CONF[p.team]);if(big&&c.stackConf[CONF[p.team]]===0&&rel>=.6){s+=S.confW*1.5*vs;tags.push(['g',`${CONF[p.team]} stack next`])}}
   if(c.heavy&&CONF[p.team]&&CONF[p.team]!==c.heavy&&rel>=.6){s+=S.confW*vs;tags.push(['g',`${CONF[p.team]} balance`])}
   if(td.bye>=.5&&c.byeMine>=S.byeMax){s-=14;tags.push(['b','bye-heavy'])}
   {const op=td.wcOpp||{};let x=0,vs1=null;for(const t in op){const k=c.my[t]||0;if(k&&op[t]>.02){x+=op[t]*Math.min(k,3);if(!vs1||op[t]>op[vs1])vs1=t}}   // plays against your own players in the Wild Card round
@@ -279,7 +281,7 @@ function score(p,c){
   if(c.mine.length>=3){const def=Math.max(0,.67-c.wcPace)/.67,wq=(td.wc||0)*(.6+.8*(td.wcWin||.5));   // roster short on Wild Card players; tougher WC matchup counts for less
     let adj=S.wcW*def*(wq-.5)*2*vs;const h=c.wcl&&c.wcl.hole;const slot=h&&(h[p.pos]||0)>.3?h[p.pos]:0;if(slot)adj+=S.wcW*.6*slot*wq*vs;
     if(Math.abs(adj)>=2){s+=adj;tags.push(adj>0?['g',slot?`WC ${p.pos} need`:'WC help']:['b','bye risk'])}}
-  if(c.mine.length>=3){c.pairs=c.pairs||sbPairs(c);const g=sbGain(p,c.mine,c.pairs);if(g>=.15){s+=S.sbW*g*vs;tags.push(['g','fills SB slot'])}} // empty QB/RB/WR/TE/FLEX slot in a likely Super Bowl you're built for
+  if(c.mine.length>=3&&n<4){c.pairs=c.pairs||sbPairs(c);const g=sbGain(p,c.mine,c.pairs);if(g>=.15){s+=S.sbW*g*vs;tags.push(['g','fills SB slot'])}} // empty QB/RB/WR/TE/FLEX slot in a likely Super Bowl you're built for
   const sh=c.share[p.team]||0;if(n<2&&c.nP&&sh*100>S.expCap){s-=S.expW*Math.min(1,(sh*100-S.expCap)/S.expCap);tags.push(['b',`stacked in ${Math.round(sh*100)}% of drafts`])}
   const t=S.tgt[p.pos];if(t&&!c.done){const cnt=c.pc[p.pos]||0;let miss=0;for(const k in S.tgt)miss+=Math.max(0,S.tgt[k][0]-(c.pc[k]||0));
     if(cnt>=t[1]){s*=.25;tags.push(['b',`${p.pos} full`])}
@@ -324,7 +326,8 @@ const sn=n=>n.split(' ').slice(1).join(' ')||n;
 function stackCombos(c,all){let A=c.cur;while(A<c.N&&!isMine(A))A++;let B=A+1;while(B<c.N&&!isMine(B))B++;if(A>=c.N||B>=c.N)return [];
   const sd=p=>2+.2*p.e,sv=(p,X)=>{const a=1-phi((c.cur+.5-p.e)/sd(p)),b=1-phi((X+.5-p.e)/sd(p));return a<=1e-6?0:Math.min(1,b/a)};
   const pool=all.filter(r=>!r.p.bk&&r.p.e<=B+12).sort((a,b)=>a.p.e-b.p.e).slice(0,40),out=[];
-  for(let i=0;i<pool.length;i++)for(let j=0;j<pool.length;j++){if(i===j)continue;const x=pool[i],y=pool[j];if(x.p.team!==y.p.team)continue;
+  const full=new Set(Object.keys(c.my).filter(t=>c.my[t]>=4).map(t=>CONF[t]));
+  for(let i=0;i<pool.length;i++)for(let j=0;j<pool.length;j++){if(i===j)continue;const x=pool[i],y=pool[j];if(x.p.team!==y.p.team)continue;if(full.has(CONF[x.p.team]))continue;
     if(x.p.pos!=='QB'&&y.p.pos!=='QB'&&(!(i<j)||x.p.pos==='RB'||y.p.pos==='RB'))continue;if(x.p.e>A+12)continue;
     const pa=sv(x.p,A),pb=sv(y.p,B),td=TD[x.p.team]||{E:0},rel=Math.min(td.E/Ebar,1.5),qb=x.p.pos==='QB'||y.p.pos==='QB';
     const rb=x.p.pos==='RB'||y.p.pos==='RB',v=pa*x.s+pa*pb*(y.s+S.stackW*rel*(rb?1.1:qb?1.5:1));out.push({t:x.p.team,a:x.p,b:y.p,A,B,j:pa*pb,v})}
