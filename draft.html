@@ -6,6 +6,7 @@
 <style>
 /* Companion page for a live draft: sits in a narrow window beside the draft room. Never talks to DraftKings.
    Picks are logged by hand: click the player who went. Same dark sportsbook look as the research page. */
+.mv{font-size:11px;font-weight:700;margin-left:2px}.mv.up{color:#e8b04a}.mv.dn{color:#7aa7e8}.wco{font-size:11px;color:var(--mute);margin-left:6px;white-space:nowrap}.wco.set{color:var(--ink);font-weight:700}.ot td.r1{font-size:11px;color:var(--mute)}.ot td.r1.cl{color:#e8b04a;font-weight:700}
 :root{color-scheme:dark;--bg:#141414;--panel:#232323;--panel2:#2c2c2c;--ink:#fff;--mute:#a8a8a8;--rule:#383838;--acc:#f46c22;--acc2:#53d337}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Calibri,Carlito,"Segoe UI",Arial,sans-serif}
@@ -187,13 +188,16 @@ footer{padding:12px;color:var(--mute);font-size:12px;text-align:center}
 <script>
 {
 const KEY='draftCompanion.v1';
-const DEF={seat:1,T:6,R:12,mine:[],gone:[],hist:[],port:[],w:[1,1,1.2,1.6],alpha:.35,ceilW:.35,stackW:28,wcW:20,stackCap:5,confW:8,sbW:16,byeMax:3,expCap:35,expW:12,
+const DEF={seat:1,T:6,R:12,mine:[],gone:[],hist:[],port:[],w:[1,1,1.2,1.6],alpha:.35,ceilW:.35,stackW:28,wcW:20,stackCap:5,confW:8,sbW:16,clashW:14,byeMax:3,expCap:35,expW:12,
   tgt:{QB:[2,3],RB:[3,4],WR:[4,5],TE:[2,3]},tgtV:2,pos:'ALL',sort:'adp',v:2,adp:null,adpName:''};
-const TUNE=[['stackW','Stack bonus'],['stackCap','Max per team'],['confW','Other conf stack'],['sbW','SB slot fill'],['byeMax','Max bye players'],['wcW','WC coverage weight'],['alpha','Team odds weight'],['ceilW','Ceiling weight'],['expCap','Portfolio stack cap %'],['expW','Portfolio penalty']];
+const TUNE=[['stackW','Stack bonus'],['stackCap','Max per team'],['confW','Other conf stack'],['sbW','SB slot fill'],['byeMax','Max bye players'],['wcW','WC coverage weight'],['clashW','WC clash penalty'],['alpha','Team odds weight'],['ceilW','Ceiling weight'],['expCap','Portfolio stack cap %'],['expW','Portfolio penalty']];
 const RN=['WC','Div','Conf','SB'];
 let S,P=[],byId=new Map(),TD={},Ebar=1,R=null,M=[],teams=structuredClone(TEAMS),show=25,simBusy=false;
 
 const pc0=x=>x<.005?'0%':pct(x);
+const mv=p=>p.d!=null&&Math.abs(p.d)>=1.5?` <span class="mv ${p.d>0?'up':'dn'}" title="ADP moved ${Math.abs(p.d).toFixed(1)} picks ${p.d>0?'earlier':'later'} since your last ADP file">${p.d>0?'▲':'▼'}${Math.round(Math.abs(p.d))}</span>`:'';
+// Wild Card opponent: most likely opponent once the team plays that round (or bye)
+const wcv=t=>{const d=TD[t];if(!d||!R||d.make<.05)return '';if(d.bye>=.5)return `<span class="wco" title="${pc0(d.bye)} chance of the #1 seed bye">R1 bye</span>`;if(!d.opp||d.oppP<.3)return '';return `<span class="wco${d.oppP>=.9?' set':''}" title="${pc0(d.oppP)} chance this is the Wild Card opponent, if ${esc(t)} plays that round">R1 v ${esc(d.opp)}${d.oppP<.9?' '+pc0(d.oppP):''}</span>`};
 const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
 const own=i=>{const T=S.T,rd=Math.floor(i/T),k=i%T;return rd%2?T-1-k:k};
 const isMine=i=>own(i)===S.seat-1;
@@ -208,6 +212,7 @@ function addExtra(name,pos,team){const id=pos+'|'+name;S.xp=S.xp||{};if(!S.xp[id
 function setPlayers(){
   const src=S.adp||ADP;P=src.map(a=>({id:a[1]+'|'+a[0],name:a[0],pos:a[1],team:ALIAS[a[2]]||a[2],e:a[3],cl:0,pg:0,out:false,nid:null}));
   if(PD.ready)for(const p of P){const id=matchPlayer(p.name,p.pos);if(!id)continue;const x=PD.byId[id];p.nid=id;if(x.team)p.team=ALIAS[x.team]||x.team;p.cl=x.pr.cl;p.pg=x.pr.pg;p.out=isOut(x)}
+  const pv=S.adpPrev;if(pv)for(const p of P)if(pv[p.id]!=null)p.d=Math.round((pv[p.id]-p.e)*10)/10;   // ADP move since the last file: + = going earlier
   for(const id in S.xp||{}){if(P.some(p=>p.id===id))continue;const [name,pos,team]=S.xp[id];P.push(xPlayer(id,name,pos,team))}
   // each team's starting QB = its lowest-ADP QB who isn't out for the season; every other QB is a backup
   const qb1={};for(const p of P.filter(p=>p.pos==='QB'&&!p.out).sort((a,b)=>a.e-b.e))if(!qb1[p.team])qb1[p.team]=p.id;
@@ -219,7 +224,8 @@ function setPlayers(){
 // ---- team odds from the sim: chance each team plays in each playoff round ----
 function derive(){
   for(const c in CONF){const r=R&&R[c]?R[c]:{wc:0,div:0,conf:0,sb:0,bye:0,eg:0,make:0};const rr=[r.wc,r.div,r.conf,r.sb];const W=S.w.reduce((a,b)=>a+b,0)||1;
-    TD[c]={r:rr,E:rr.reduce((a,x,i)=>a+x*S.w[i],0)/W,bye:r.bye,sb:r.sb,make:r.make,eg:r.eg,wc:r.wc}}
+    const op=r.wcOpp||{},top=Object.keys(op).sort((a,b)=>op[b]-op[a])[0],tp=top&&r.wc>0?op[top]/r.wc:0;
+    TD[c]={r:rr,E:rr.reduce((a,x,i)=>a+x*S.w[i],0)/W,bye:r.bye,sb:r.sb,make:r.make,eg:r.eg,wc:r.wc,wcOpp:op,wcWin:r.wcWin||0,opp:top||null,oppP:tp}}
   const es=Object.values(TD).map(t=>t.E).sort((a,b)=>b-a).slice(0,14);Ebar=es.reduce((a,b)=>a+b,0)/14||1}
 
 let SEQ=[];
@@ -237,11 +243,13 @@ function ctx(){
   let left=0;for(let i=cur;i<N;i++)if(isMine(i))left++;
   const stackConf={AFC:0,NFC:0};for(const t in my)if(my[t]>=2&&CONF[t])stackConf[CONF[t]]++;
   const share={},nP=S.port.length;if(nP){for(const d of S.port){const c={};d.teams.forEach(t=>c[t]=(c[t]||0)+1);for(const t in c)if(c[t]>=2)share[t]=(share[t]||0)+1}for(const t in share)share[t]/=nP}
-  const qbT=new Set(mine.filter(p=>p.pos==='QB'&&!p.bk).map(p=>p.team)),pcT=new Set(mine.filter(p=>p.pos==='WR'||p.pos==='TE').map(p=>p.team));
+  const qbT=new Set(mine.filter(p=>p.pos==='QB'&&!p.bk).map(p=>p.team)),pcT=new Set(mine.filter(p=>p.pos==='WR'||p.pos==='TE').map(p=>p.team)),rbT=new Set(mine.filter(p=>p.pos==='RB').map(p=>p.team));
+  // your teams that are likely to play each other in the Wild Card round (their players cancel out that week)
+  const clash=[];const mt=Object.keys(my);for(let i=0;i<mt.length;i++)for(let j=i+1;j<mt.length;j++){const pr=(TD[mt[i]]?.wcOpp||{})[mt[j]]||0;if(pr>=.25)clash.push([mt[i],mt[j],pr])}
   const byeMine=mine.filter(p=>TD[p.team]&&TD[p.team].bye>=.5).length;
   const cc={AFC:0,NFC:0};mine.forEach(p=>{if(CONF[p.team])cc[CONF[p.team]]++});const ccN=cc.AFC+cc.NFC,heavy=ccN>=4&&Math.max(cc.AFC,cc.NFC)/ccN>=.75?(cc.AFC>cc.NFC?'AFC':'NFC'):null;
   const wcExp=mine.reduce((a,p)=>a+(p.out?0:TD[p.team]?.wc||0),0),wcPace=mine.length?wcExp/mine.length:1;
-  return {N,cur,taken,mine,seats,my,opp,pc,target,left,stackConf,share,nP,qbT,pcT,byeMine,cc,ccN,heavy,wcExp,wcPace,wcl:wcLineup(mine),done:cur>=N,onMe:cur<N&&isMine(cur)}}
+  return {N,cur,taken,mine,seats,my,opp,pc,target,left,stackConf,share,nP,qbT,pcT,rbT,clash,byeMine,cc,ccN,heavy,wcExp,wcPace,wcl:wcLineup(mine),done:cur>=N,onMe:cur<N&&isMine(cur)}}
 // Wild Card lineup check: draw who gets each conference's #1 seed (and who misses), then try to fill QB, RB, 2 WR, TE, FLEX with active players
 function wcLineup(mine){if(mine.length<3||!R)return null;const N=1500,hole={QB:0,RB:0,WR:0,TE:0,FLEX:0};let full=0,n=0;
   const byConf={AFC:[],NFC:[]};for(const t in TD)if(CONF[t]&&TD[t].make>0)byConf[CONF[t]].push(t);
@@ -258,14 +266,17 @@ function score(p,c){
   const V=100*Math.exp(-(p.e-1)/30);const mult=Math.max(.15,Math.min(1.6,Math.pow(Math.max(td.E,1e-4)/Ebar,S.alpha)));
   const vs=Math.max(.2,Math.sqrt(V/100));let s=V*mult*p.cf;
   if(p.out){s*=.05;tags.push(['b','out for season'])}
-  if(mult<.6)tags.push(['b','long shot team']);if(p.cf>=1.1)tags.push(['g','high ceiling']);
+  if(R&&CONF[p.team]){if(td.make<.005)tags.push(['b',`${p.team} eliminated`]);else if(td.make<.5)tags.push(['b',`${p.team} ${pc0(td.make)} to make playoffs`]);else if(mult<.6)tags.push(['b','long shot team'])}if(p.cf>=1.1)tags.push(['g','high ceiling']);
   const n=c.my[p.team]||0;
   if(n>0){const b=n<S.stackCap?S.stackW*rel*vs*(1+.25*(n-1)):-S.stackW*.5*(n-S.stackCap+1);s+=b;tags.push([b>0?'g':'b',`${n} ${p.team} owned`])}
   if((p.pos==='QB'&&c.pcT.has(p.team))||((p.pos==='WR'||p.pos==='TE')&&c.qbT.has(p.team))){s+=S.stackW*.5*rel*vs;tags.push(['g','QB pair'])}
+  else if((p.pos==='QB'&&!p.bk&&c.rbT.has(p.team))||(p.pos==='RB'&&c.qbT.has(p.team))){s+=S.stackW*.35*rel*vs;tags.push(['g','QB + RB'])}
   if(CONF[p.team]&&n<2){const me=CONF[p.team],ot=me==='AFC'?'NFC':'AFC';if(c.stackConf[ot]>0&&c.stackConf[me]===0&&rel>=.8){s+=S.confW*vs;tags.push(['g',`${me} stack needed`])}}
   if(c.heavy&&CONF[p.team]&&CONF[p.team]!==c.heavy&&rel>=.6){s+=S.confW*vs;tags.push(['g',`${CONF[p.team]} balance`])}
   if(td.bye>=.5&&c.byeMine>=S.byeMax){s-=14;tags.push(['b','bye-heavy'])}
-  if(c.mine.length>=3){const def=Math.max(0,.67-c.wcPace)/.67,wq=td.wc||0;   // roster short on Wild Card players
+  {const op=td.wcOpp||{};let x=0,vs1=null;for(const t in op){const k=c.my[t]||0;if(k&&op[t]>.02){x+=op[t]*Math.min(k,3);if(!vs1||op[t]>op[vs1])vs1=t}}   // plays against your own players in the Wild Card round
+    if(x>=.1){const set=td.oppP>=.9?2:1,pen=S.clashW*Math.min(2,x)*set*vs;s-=pen;tags.push(['b',`vs your ${vs1} in WC`])}}
+  if(c.mine.length>=3){const def=Math.max(0,.67-c.wcPace)/.67,wq=(td.wc||0)*(.6+.8*(td.wcWin||.5));   // roster short on Wild Card players; tougher WC matchup counts for less
     let adj=S.wcW*def*(wq-.5)*2*vs;const h=c.wcl&&c.wcl.hole;const slot=h&&(h[p.pos]||0)>.3?h[p.pos]:0;if(slot)adj+=S.wcW*.6*slot*wq*vs;
     if(Math.abs(adj)>=2){s+=adj;tags.push(adj>0?['g',slot?`WC ${p.pos} need`:'WC help']:['b','bye risk'])}}
   if(c.mine.length>=3){c.pairs=c.pairs||sbPairs(c);const g=sbGain(p,c.mine,c.pairs);if(g>=.15){s+=S.sbW*g*vs;tags.push(['g','fills SB slot'])}} // empty QB/RB/WR/TE/FLEX slot in a likely Super Bowl you're built for
@@ -276,6 +287,7 @@ function score(p,c){
     else if(cnt<t[0]&&miss>=c.left-1){s+=miss>=c.left?25:8;tags.push(['g',`need ${p.pos}`])}
     else if(cnt>=t[0]&&miss>=c.left){s*=.1;tags.push(['b','fill needs first'])}}
   if(p.bk){s*=.08;tags.length=0;tags.push(['b','backup QB'])}
+  else if(p.pos==='QB'&&(c.pc.QB||0)>=2){s*=.12;tags.unshift(['b',`QB #${c.pc.QB+1}`])}
   return {s,tags}}
 // chance a player is still there at your next pick, from ADP with spread that grows later in the draft
 function backP(p,c){if(c.target<0)return null;const sd=2+.2*p.e,a=1-phi((c.cur+.5-p.e)/sd),b=1-phi((c.target+.5-p.e)/sd);return a<=1e-6?0:Math.min(1,b/a)}
@@ -305,17 +317,17 @@ function renderRec(c){const el=$('rec');if(c.done){el.className='panel';el.inner
   const cmb=stackCombos(c,all);if(cmb.length)top=top.slice(0,6);
   el.className='panel'+(c.onMe?' me':'');
   el.innerHTML=`<h2>${head}</h2>`+(cmb.length?`<div class="cmb"><div class="ch">Stack combos</div>${cmb.map(x=>`<div class="cr"><b class="ct"${tst(x.t)}>${lg(x.t)}${esc(x.t)}</b><span><b>${esc(sn(x.a.name))}</b> <span class="sub">${esc(x.a.pos)} ${x.A===c.cur?'now':ord(x.A)}</span> + <b>${esc(sn(x.b.name))}</b> <span class="sub">${esc(x.b.pos)} ${ord(x.B)}</span> <span class="${x.j>=.7?'ok':'warn'}">${Math.round(x.j*100)}% both</span></span>${c.onMe&&x.A===c.cur?`<button class="dft" data-id="${esc(x.a.id)}">Draft</button>`:''}</div>`).join('')}</div>`:'')+top.map((r,i)=>{const p=r.p,nm=p.nid?`<button class="pn nm" data-card="${esc(p.nid)}">${esc(p.name)}</button>`:`<b class="nm">${esc(p.name)}</b>`;
-    return `<div class="rec"><span class="n1">${i+1}</span><span><span class="pos">${esc(p.pos)}</span>${nm} <span class="sub">${esc(p.team)} · ADP ${p.e.toFixed(1)}</span>${playerTags(p.nid&&PD.byId[p.nid])}${c.onMe?'':` <span class="sub">${Math.round(r.av*100)}% there</span>`}</span>
+    return `<div class="rec"><span class="n1">${i+1}</span><span><span class="pos">${esc(p.pos)}</span>${nm} <span class="sub">${esc(p.team)} · ADP ${p.e.toFixed(1)}</span>${mv(p)}${wcv(p.team)}${playerTags(p.nid&&PD.byId[p.nid])}${c.onMe?'':` <span class="sub">${Math.round(r.av*100)}% there</span>`}</span>
     ${c.onMe?`<button class="dft" data-id="${esc(p.id)}">Draft</button>`:''}<span class="why">${why(r,c)}</span></div>`}).join('')}
-// Stack combos: same-team pairs you can realistically get with your next two picks (QB + pass catcher, or two pass catchers)
+// Stack combos: same-team pairs you can realistically get with your next two picks (QB + pass catcher, QB + RB, or two pass catchers)
 const sn=n=>n.split(' ').slice(1).join(' ')||n;
 function stackCombos(c,all){let A=c.cur;while(A<c.N&&!isMine(A))A++;let B=A+1;while(B<c.N&&!isMine(B))B++;if(A>=c.N||B>=c.N)return [];
   const sd=p=>2+.2*p.e,sv=(p,X)=>{const a=1-phi((c.cur+.5-p.e)/sd(p)),b=1-phi((X+.5-p.e)/sd(p));return a<=1e-6?0:Math.min(1,b/a)};
-  const pool=all.filter(r=>r.p.pos!=='RB'&&!r.p.bk&&r.p.e<=B+12).sort((a,b)=>a.p.e-b.p.e).slice(0,40),out=[];
+  const pool=all.filter(r=>!r.p.bk&&r.p.e<=B+12).sort((a,b)=>a.p.e-b.p.e).slice(0,40),out=[];
   for(let i=0;i<pool.length;i++)for(let j=0;j<pool.length;j++){if(i===j)continue;const x=pool[i],y=pool[j];if(x.p.team!==y.p.team)continue;
-    if(x.p.pos!=='QB'&&y.p.pos!=='QB'&&!(i<j))continue;if(x.p.e>A+12)continue;
+    if(x.p.pos!=='QB'&&y.p.pos!=='QB'&&(!(i<j)||x.p.pos==='RB'||y.p.pos==='RB'))continue;if(x.p.e>A+12)continue;
     const pa=sv(x.p,A),pb=sv(y.p,B),td=TD[x.p.team]||{E:0},rel=Math.min(td.E/Ebar,1.5),qb=x.p.pos==='QB'||y.p.pos==='QB';
-    const v=pa*x.s+pa*pb*(y.s+S.stackW*rel*(qb?1.5:1));out.push({t:x.p.team,a:x.p,b:y.p,A,B,j:pa*pb,v})}
+    const rb=x.p.pos==='RB'||y.p.pos==='RB',v=pa*x.s+pa*pb*(y.s+S.stackW*rel*(rb?1.1:qb?1.5:1));out.push({t:x.p.team,a:x.p,b:y.p,A,B,j:pa*pb,v})}
   const seen=new Set(),best=[];for(const o of out.filter(o=>o.j>=.4).sort((a,b)=>b.v-a.v)){const k=[o.a.id,o.b.id].sort().join();if(seen.has(k))continue;seen.add(k);best.push(o);if(best.length>=3)break}
   const top=all.slice().sort((a,b)=>b.s-a.s)[0];return best.length&&top&&best[0].v>=top.s*1.1?best:best.filter(o=>o.v>=(top?top.s:0)*1.1)}
 function renderTiles(c){const q=$('q').value.trim().toLowerCase();
@@ -364,6 +376,8 @@ function renderSnap(c){const m=c.mine;if(!m.length){$('snap').innerHTML='<div cl
   const chip=t=>{const ps=m.filter(p=>p.team===t).sort((a,b)=>po[a.pos]-po[b.pos]).map(p=>p.pos);return `<div class="tc ${c.my[t]>=2?'big':''} ${CONF[t]==='AFC'?'afc':'nfc'}"${tst(t)}><b>${lg(t)}${esc(t)}</b><i>${c.my[t]}</i><span>${ps.join(' ')}</span></div>`};
   const side=cf=>`<div class="side ${cf.toLowerCase()}"><h3>${cf} <b>${c.cc[cf]}</b></h3><div class="tchips">${tms.filter(t=>CONF[t]===cf).map(chip).join('')||'<span class="sub">none</span>'}</div></div>`;
   const warn=[];if(c.byeMine>S.byeMax)warn.push(`<span class="warn">${c.byeMine} likely byes</span>`);
+  for(const [a,b,pr] of c.clash)warn.push(`<span class="${pr>=.9?'bad':'warn'}" title="${pc0(pr)} chance these teams meet in the Wild Card round">${esc(a)} v ${esc(b)} in WC${pr<.9?' '+pc0(pr):''}</span>`);
+  if(c.pc.QB>=3)warn.push(`<span class="bad">${c.pc.QB} QBs</span>`);
   const wcp={QB:0,RB:0,WR:0,TE:0};for(const p of m)if(!p.out&&(TD[p.team]?.wc||0)>=.5)wcp[p.pos]++;
   const wneed={QB:1,RB:1,WR:2,TE:1},wline=`<div class="wcl"><span class="lbl">Wild Card players</span>${['QB','RB','WR','TE'].map(k=>`<span class="${wcp[k]===0?'r':wcp[k]<wneed[k]?'y':'g'}">${k} <b>${wcp[k]}</b></span>`).join('')}</div>`;
   $('snap').innerHTML=`<div class="sides">${side('AFC')}${side('NFC')}</div>${c.heavy?`<div class="${confCls(c)}" style="font-size:12px;margin:-2px 0 6px">Too ${c.heavy}-heavy</div>`:''}<div class="sline">Super Bowl: 3+ <b>${pc0(p3)}</b> · 5+ <b>${pc0(p5)}</b>${c.wcl&&m.length>=6?` · WC full lineup <b class="${c.wcl.full<.5?'bad':c.wcl.full<.75?'warn':'ok'}">${pc0(c.wcl.full)}</b>`:''}${warn.length?' · '+warn.join(' · '):''}</div>`}
@@ -371,7 +385,7 @@ function renderOdds(c){const f=v=>v>=.995?'99%':v<.01?'<1%':Math.round(v*100)+'%
   const tb=cf=>{const ts=Object.keys(CONF).filter(t=>CONF[t]===cf&&TD[t]&&TD[t].make>=.05);
     // by Make % until all 7 playoff spots in the conference are clinched, then by Super Bowl %
     const locked=ts.filter(t=>TD[t].make>=.995).length>=7;ts.sort(locked?(a,b)=>TD[b].sb-TD[a].sb:(a,b)=>TD[b].make-TD[a].make||TD[b].sb-TD[a].sb);
-    return `<table class="ot ${cf.toLowerCase()}"><tr><th>${cf}</th><th>Make</th><th>WC</th><th>SB</th></tr>${ts.map(t=>`<tr${c.my[t]?' class="own"':''}><td class="tm"${tst(t)}>${lg(t)}${esc(t)}${c.my[t]?` <i>${c.my[t]}</i>`:''}</td><td>${f(TD[t].make)}</td><td>${f(TD[t].wc)}</td><td>${f(TD[t].sb)}</td></tr>`).join('')}</table>`};
+    return `<table class="ot ${cf.toLowerCase()}"><tr><th>${cf}</th><th>Make</th><th>WC</th><th>R1 opp</th><th>SB</th></tr>${ts.map(t=>`<tr${c.my[t]?' class="own"':''}><td class="tm"${tst(t)}>${lg(t)}${esc(t)}${c.my[t]?` <i>${c.my[t]}</i>`:''}</td><td>${f(TD[t].make)}</td><td>${f(TD[t].wc)}</td><td class="r1${c.my[TD[t].opp]&&TD[t].oppP>=.15?' cl':''}" title="${TD[t].opp?pc0(TD[t].oppP)+' if they play Wild Card weekend':''}">${TD[t].bye>=.5?'bye':TD[t].opp&&TD[t].oppP>=.15?esc(TD[t].opp)+(TD[t].oppP<.9?' '+Math.round(TD[t].oppP*100)+'%':''):'–'}</td><td>${f(TD[t].sb)}</td></tr>`).join('')}</table>`};
   $('odds').innerHTML=`<div class="og">${tb('AFC')}${tb('NFC')}</div>`}
 function renderSum(c){if(!c.mine.length){$('sum').innerHTML='<span class="sub">No picks yet</span>';return}
   const tms=Object.keys(c.my).sort((a,b)=>c.my[b]-c.my[a]);const pairs=sbPairs(c),p5=pairs.filter(x=>x.k>=5).reduce((a,x)=>a+x.pr,0);
@@ -387,8 +401,8 @@ function renderBoard(c){
   $('board').innerHTML=rows.slice(0,show).map((r,i)=>{const p=r.p,td=TD[p.team];
     const bp=r.bp===null?'':`<span class="back ${r.bp<.35?'lo':r.bp>.75?'hi':''}" title="Chance he is still there at your next pick">left at ${ord(c.target)}: ${Math.round(r.bp*100)}%</span>`;
     const nm=p.nid?`<button class="pn" data-card="${esc(p.nid)}">${esc(p.name)}</button>`:`<b>${esc(p.name)}</b>`;
-    return `<div class="row"><span class="rk">${i+1}</span><span><span class="pos">${esc(p.pos)}</span>${nm} <span class="sub">${esc(p.team)}</span>${playerTags(p.nid&&PD.byId[p.nid])}</span>
-    <span class="r"><b>${Math.round(r.s/mx*100)}</b> <span class="sub">ADP ${p.e.toFixed(1)}</span></span>
+    return `<div class="row"><span class="rk">${i+1}</span><span><span class="pos">${esc(p.pos)}</span>${nm} <span class="sub">${esc(p.team)}</span>${wcv(p.team)}${playerTags(p.nid&&PD.byId[p.nid])}</span>
+    <span class="r"><b>${Math.round(r.s/mx*100)}</b> <span class="sub">ADP ${p.e.toFixed(1)}</span>${mv(p)}</span>
     <span class="bb"><button class="dft" data-id="${esc(p.id)}">${S.fix!=null?'Swap in':'Draft'}</button>${S.fix!=null?'':`<button class="alt gn" data-id="${esc(p.id)}">Gone</button>`}</span>
     <span class="tg"><span class="sub">SB ${td?pct(td.sb):'–'} · Upside ${r.up?(r.uv>=0?'+':'')+r.uv.toFixed(1):'–'}</span> ${bp} ${r.tags.map(t=>`<span class="tag ${t[0]}">${esc(t[1])}</span>`).join('')}</span></div>`}).join('')||'<p class="note">No players match.</p>';
   $('more').hidden=rows.length<=show;
@@ -404,7 +418,7 @@ function renderMine(c){
   const top=pairs.slice().sort((a,b)=>b.pr-a.pr).slice(0,5);
   $('mine').innerHTML=`<div class="slots">${byPos}</div>
    <p class="note" style="color:var(--ink)">${tms.length?tms.map(t=>`<b>${esc(t)}</b> ${c.my[t]}`).join(' · '):'No picks yet'}</p>
-   <div class="facts"><span class="${wcCls(c)}"><b>${c.wcExp.toFixed(1)}</b>projected WC players</span><span${c.byeMine>S.byeMax?' class="warn"':''}><b>${c.byeMine}</b>likely bye</span><span${c.mine.length>=8&&qbs<2?' class="warn"':''}><b>${qbs}</b>QBs</span><span><b>${pc0(p3)}</b>3+ in SB</span><span><b>${pc0(p5)}</b>5+ in SB</span></div>
+   <div class="facts"><span class="${wcCls(c)}"><b>${c.wcExp.toFixed(1)}</b>projected WC players</span><span${c.byeMine>S.byeMax?' class="warn"':''}><b>${c.byeMine}</b>likely bye</span><span${qbs>=3?' class="bad"':c.mine.length>=8&&qbs<2?' class="warn"':''}><b>${qbs}</b>QBs</span><span><b>${pc0(p3)}</b>3+ in SB</span><span><b>${pc0(p5)}</b>5+ in SB</span></div>
    ${c.wcl?`<h3>Wild Card lineup</h3><div class="facts"><span class="${c.wcl.full<.5?'bad':c.wcl.full<.75?'warn':''}"><b>${pc0(c.wcl.full)}</b>full lineup</span>${Object.entries(c.wcl.hole).filter(([k,v])=>v>=.1&&!(k==='FLEX'&&Object.entries(c.wcl.hole).some(([k2,v2])=>k2!=='FLEX'&&v2>=v-.02))).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<span class="${v>=.4?'bad':'warn'}"><b>${pc0(v)}</b>no ${k}</span>`).join('')}</div>`:''}<h3>Players alive, by round</h3><div class="fun">${ex.map((v,i)=>`<div><b>${v.toFixed(1)}</b><span class="sub">${RN[i]}</span></div>`).join('')}</div>
    <h3>Most likely Super Bowls</h3><table><tr><th>Matchup</th><th>Chance</th><th>Your players</th></tr>${top.map(x=>`<tr><td>${x.a} v ${x.n}</td><td>${pct(x.pr,1)}</td><td>${x.k}</td></tr>`).join('')}</table>`}
 function wcCls(c){if(!c.mine.length)return '';const pace=c.wcExp/c.mine.length;return pace<.5?'bad':pace<.67?'warn':''}
@@ -428,7 +442,7 @@ function renderSetup(){
   $('seat').innerHTML=Array.from({length:S.T},(_,i)=>`<option value="${i+1}"${S.seat===i+1?' selected':''}>${i+1}</option>`).join('');
   $('nT').value=S.T;$('nR').value=S.R;
   $('tune').innerHTML=TUNE.map(([k,l])=>`<label>${l}<input type="number" step="any" data-k="${k}" value="${S[k]}"></label>`).join('');
-  $('adpmsg').textContent=S.adp?`Using ${S.adpName||'uploaded file'}: ${S.adp.length} players.`:`Using built-in ADP: ${ADP.length} players.`}
+  $('adpmsg').textContent=(S.adp?`Using ${S.adpName||'uploaded file'}: ${S.adp.length} players.`:`Using built-in ADP: ${ADP.length} players.`)+(S.adp&&S.adpPrev?` ▲▼ compared with ${S.adpPrevName}.`:'')}
 // ---- next stack scan: which teams you can still stack from your upcoming picks ----
 // Each team's available players get a random "taken at" pick from ADP (same spread as the back % column);
 // at each of your next picks you take that team's best player still there. Repeated 400 times.
@@ -575,11 +589,12 @@ $('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;const lines=
   const out=[];for(const l of lines.slice(1)){const r=split(l),a=parseFloat(r[iA]);if(!r[iN]||isNaN(a))continue;const t=(r[iT]||'').toUpperCase();out.push([r[iN],r[iP],ALIAS[t]||t,Math.round(a*10)/10])}
   if(!out.length){$('adpmsg').textContent='No players with ADP in that file.';return}
   const lost=S.mine.concat(S.gone).filter(id=>!out.some(a=>a[1]+'|'+a[0]===id)).length;
+  const prev={};for(const a of S.adp||ADP)prev[a[1]+'|'+a[0]]=a[3];S.adpPrev=prev;S.adpPrevName=S.adp?S.adpName||'last file':'built-in ADP';
   S.adp=out.sort((a,b)=>a[3]-b[3]);S.adpName=f.name;setPlayers();
   // keep picks of players that dropped out of the file so the board stays in order
   for(const id of S.mine.concat(S.gone))if(!byId.has(id)){const [pos,...n]=id.split('|');const p={id,name:n.join('|'),pos,team:'',e:999,cl:0,pg:0,cf:1,out:false};P.push(p);byId.set(id,p)}
   save();renderSetup();render();if(lost)$('adpmsg').textContent+=` ${lost} drafted players were not in the file.`};
-$('adpreset').onclick=()=>{S.adp=null;S.adpName='';setPlayers();save();renderSetup();render()};
+$('adpreset').onclick=()=>{S.adpPrev=null;S.adp=null;S.adpName='';setPlayers();save();renderSetup();render()};
 document.addEventListener('keydown',e=>{const dg=/^Digit[1-8]$/.test(e.code)?+e.code.slice(5):0;if(dg&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!$('card').open&&(document.activeElement===$('q')?!$('q').value:!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))){const b=$('tiles').querySelectorAll(e.shiftKey?'.me':'.tg')[dg-1];if(b&&!b.disabled){e.preventDefault();pick(b.dataset.id,e.shiftKey)}return}
   if(e.key==='z'&&(e.ctrlKey||e.metaKey)&&!$('card').open&&(document.activeElement===$('q')?!$('q').value:!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))){e.preventDefault();undo();return}
   if(e.key==='/'&&document.activeElement!==$('q')&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();$('q').focus()}});
