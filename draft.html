@@ -33,7 +33,7 @@ details.pop>summary{cursor:default;list-style:none}details.pop>summary::-webkit-
 .gridp{padding:6px!important}
 .trk{padding:8px 12px}.trk .tb{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:4px}.trk h2{margin:0}.trk .ban{font-size:13px;color:var(--mute)}.trk .ban b{color:var(--ink);font-size:15px}.trk .ban b.r{color:#ff5a4f}
 .tt{width:100%;border-collapse:collapse}.tt th{font-size:11px;color:var(--mute);font-weight:700;padding:3px 5px;text-align:center}.tt th.l,.tt td.l{text-align:left}.tt tr>th:first-child{font-size:14px;color:var(--ink);text-align:left;width:2.4em}
-.tt td{padding:3px 5px;border-top:1px solid var(--rule);text-align:center;font-size:13px;white-space:nowrap}.tt td.pl{text-align:left;white-space:normal;width:100%}.tt td.hv{color:var(--mute)}.tt td.hv b{color:var(--ink);font-size:15px}
+.tt td{padding:3px 5px;border-top:1px solid var(--rule);text-align:center;font-size:13px;white-space:nowrap}.tt td.pl{text-align:left;white-space:normal;width:50%}.tt td.cfn{border-left:1px solid var(--rule)}.tt th.afh{color:#ff7a70}.tt th.nfh{color:#6fa0f0;border-left:1px solid var(--rule)}.tt td.hv{color:var(--mute)}.tt td.hv b{color:var(--ink);font-size:15px}
 .tt td.x{font-family:"Roboto Condensed";font-weight:700;width:3.2em}.tt td.x.g{background:rgba(83,211,55,.16);color:var(--acc2)}.tt td.x.y{background:rgba(245,197,66,.16);color:#f5c542}.tt td.x.r{background:rgba(255,90,79,.2);color:#ff5a4f}
 .tt tr.tot td{font-family:"Roboto Condensed";font-weight:700;color:var(--mute)}.tt tr.tot td.l{font-family:inherit;font-weight:400;font-size:11px}
 .tp{display:inline-flex;align-items:baseline;gap:4px;margin:1px 4px 1px 0;padding:1px 7px;border-left:3px solid #3d7be0;background:var(--panel2);border-radius:3px;font-weight:700;font-size:13px}.tp.afc{border-left-color:#e0464e}.tp i{font-style:normal;font-weight:400;font-size:11px;color:var(--mute)}.tp em{font-style:normal;font-size:10px;color:#f5c542;text-transform:uppercase}.tp.out{opacity:.5}
@@ -179,7 +179,7 @@ footer{padding:12px;color:var(--mute);font-size:12px;text-align:center}
 </div>
 <dialog id="card" aria-label="Player card"><button class="alt" id="cardx" aria-label="Close">Close</button><div id="cardbody"></div></dialog>
 <div class="shade" id="shade"></div>
-<footer>Version Dec 16i · Independent fan-made tool. Not affiliated with or endorsed by DraftKings. It does not connect to DraftKings in any way.</footer>
+<footer>Version Dec 16j · Independent fan-made tool. Not affiliated with or endorsed by DraftKings. It does not connect to DraftKings in any way.</footer>
 
 <script src="core.js"></script>
 <script>
@@ -333,10 +333,11 @@ function renderTrk(c){const m=c.mine,K=['QB','RB','WR','TE'],RN=['WC','Div','Con
   const pl=p=>{const td=TD[p.team]||{},bye=td.bye>=.5,nm=p.name.split(' ').slice(1).join(' ')||p.name;return `<span class="tp ${CONF[p.team]==='AFC'?'afc':'nfc'}${p.out?' out':''}" title="${esc(p.name)}">${esc(nm)} <i>${esc(p.team)}</i>${bye?'<em>bye</em>':''}${p.out?'<em>out</em>':''}</span>`};
   const rows=K.map((k,ki)=>{const ps=m.filter(p=>p.pos===k).sort((a,b)=>a.e-b.e),h=ps.length,[lo,hi]=S.tgt[k];
     const need=h>=hi?'<span class="nd full">full</span>':miss[k]?`<span class="nd ${urgent(k)?'r':'y'}">need ${miss[k]}</span>`:(c.wcl&&m.length>=3&&c.wcl.hole[k]>=.25?'<span class="nd y">need WC</span>':'<span class="nd g">ok</span>');
-    return `<tr><th>${k}</th><td class="pl">${ps.map(pl).join('')||'<span class="sub">none</span>'}</td><td class="hv"><b>${h}</b>/${lo}-${hi}</td><td>${need}</td>${RN.map((_,i)=>`<td class="x ${cls(ki,i)}">${ex[ki][i].toFixed(1)}</td>`).join('')}</tr>`}).join('');
+    const cf=x=>ps.filter(p=>CONF[p.team]===x).map(pl).join('');
+    return `<tr><th>${k}</th><td class="pl cfa">${cf('AFC')}</td><td class="pl cfn">${cf('NFC')}</td><td class="hv"><b>${h}</b>/${lo}-${hi}</td><td>${need}</td>${RN.map((_,i)=>`<td class="x ${cls(ki,i)}">${ex[ki][i].toFixed(1)}</td>`).join('')}</tr>`}).join('');
   const tot=RN.map((_,i)=>ex.reduce((a,r)=>a+r[i],0));
   const banner=c.done?'Draft complete':left?`<b>${left}</b> pick${left>1?'s':''} left${mt?` · must fill <b class="${tight?'r':''}">${K.filter(k=>miss[k]).map(k=>`${k}${miss[k]>1?' ×'+miss[k]:''}`).join(', ')}</b>`:''} · <b>${Math.max(0,left-mt)}</b> free`:'';
-  $('trk').innerHTML=`<div class="tb"><h2>Your Team</h2><span class="ban">${banner}</span></div><table class="tt"><tr><th></th><th class="l">Players</th><th>Have</th><th>Need</th>${RN.map(r=>`<th>${r}</th>`).join('')}</tr>${rows}<tr class="tot"><th></th><td class="l sub">Projected players playing each round</td><td><b>${m.length}</b></td><td></td>${tot.map(v=>`<td>${v.toFixed(1)}</td>`).join('')}</tr></table>`}
+  $('trk').innerHTML=`<div class="tb"><h2>Your Team</h2><span class="ban">${banner}</span></div><table class="tt"><tr><th></th><th class="l afh">AFC</th><th class="l nfh">NFC</th><th>Have</th><th>Need</th>${RN.map(r=>`<th>${r}</th>`).join('')}</tr>${rows}<tr class="tot"><th></th><td class="l sub" colspan="2">Projected players playing each round</td><td><b>${m.length}</b></td><td></td>${tot.map(v=>`<td>${v.toFixed(1)}</td>`).join('')}</tr></table>`}
 function renderSnap(c){const m=c.mine;if(!m.length){$('snap').innerHTML='<div class="sline">No picks yet</div>';return}
   const st=Object.keys(c.my).filter(t=>c.my[t]>=2).sort((a,b)=>c.my[b]-c.my[a]);
   const stk=st.length?st.map(t=>`<b>${esc(t)} ${c.my[t]}</b>${c.qbT.has(t)?' <span class="ok">QB</span>':''} <span class="sub">${CONF[t]||''}</span>`).join(' · '):'<span class="sub">none yet</span>';
