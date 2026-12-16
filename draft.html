@@ -39,6 +39,8 @@ details.pop>summary{cursor:default;list-style:none}details.pop>summary::-webkit-
 .tp{display:inline-flex;align-items:baseline;gap:4px;margin:1px 4px 1px 0;padding:1px 7px;border-left:3px solid #3d7be0;background:var(--panel2);border-radius:3px;font-weight:700;font-size:13px}.tp.afc{border-left-color:#e0464e}.tp i{font-style:normal;font-weight:400;font-size:11px;color:var(--mute)}.tp em{font-style:normal;font-size:10px;color:#f5c542;text-transform:uppercase}.tp.out{opacity:.5}
 .nd{font-weight:700;font-size:12px;padding:1px 6px;border-radius:3px}.nd.r{background:#ff5a4f;color:#111}.nd.y{color:#f5c542}.nd.g{color:var(--acc2)}.nd.full{color:var(--mute)}
 .stackcol{display:grid;gap:10px;align-content:start}.duo .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.duo .tile .tg{min-height:44px;padding:4px 8px}
+.cmb{margin:2px 0 6px;padding:4px 8px;background:#15240f;border:1px solid #2f6b22;border-radius:5px}.cmb .ch{font-size:11px;font-weight:700;color:var(--acc2);text-transform:uppercase}
+.cr{display:grid;grid-template-columns:3em minmax(0,1fr) auto;gap:6px;align-items:center;padding:2px 0;font-size:13px;white-space:nowrap}.cr>span{overflow:hidden;text-overflow:ellipsis}.cr .ct{padding:1px 5px;border-left:3px solid #3d7be0;font-size:13px}.cr .ct.afc{border-left-color:#e0464e}.cr .dft{min-height:28px;padding:2px 12px;font-size:13px}.cr .ok{color:var(--acc2);font-weight:700}.cr .warn{color:#f5c542;font-weight:700}
 .tchips{display:flex;flex-wrap:wrap;gap:5px}.tc{display:flex;align-items:baseline;gap:6px;padding:5px 9px;border-radius:5px;background:var(--panel2);border-left:4px solid #3d7be0}.tc.afc{border-left-color:#e0464e}
 .tc b{font-size:14px}.tc i{font-style:normal;font-family:"Roboto Condensed";font-weight:700;font-size:15px;color:var(--mute)}.tc span{font-size:11px;color:var(--mute)}.tc.big b{font-size:20px}.tc.big i{font-size:20px;color:var(--acc2)}.tc.big span{color:var(--ink)}
 .snap .sline{font-size:12px;color:var(--mute)}.snap .sline b{font-size:13px;color:var(--ink)}.snap .sline b.ok{color:var(--acc2)}.snap .sline b.warn{color:#f5c542}.snap .sline b.bad{color:#ff5a4f}
@@ -177,7 +179,7 @@ footer{padding:12px;color:var(--mute);font-size:12px;text-align:center}
 </div>
 <dialog id="card" aria-label="Player card"><button class="alt" id="cardx" aria-label="Close">Close</button><div id="cardbody"></div></dialog>
 <div class="shade" id="shade"></div>
-<footer>Version Dec 16f · Independent fan-made tool. Not affiliated with or endorsed by DraftKings. It does not connect to DraftKings in any way.</footer>
+<footer>Version Dec 16g · Independent fan-made tool. Not affiliated with or endorsed by DraftKings. It does not connect to DraftKings in any way.</footer>
 
 <script src="core.js"></script>
 <script>
@@ -293,10 +295,22 @@ function renderRec(c){const el=$('rec');if(c.done){el.className='panel';el.inner
     top=all.map(r=>({...r,av:av(r.p)})).sort((a,b)=>b.s*b.av-a.s*a.av).slice(0,8);head=`Your next pick ${ord(nx)}`}
   {let a=c.cur;while(a<c.N&&!isMine(a))a++;let b2=a+1;while(b2<c.N&&!isMine(b2))b2++;
    head=`${c.onMe?'Your pick':'Your next pick'} ${ord(a)} <span class="pnum">(${a+1})</span>${b2<c.N?` <span class="then">then ${ord(b2)} (${b2+1})</span>`:''}`}
+  const cmb=stackCombos(c,all);if(cmb.length)top=top.slice(0,6);
   el.className='panel'+(c.onMe?' me':'');
-  el.innerHTML=`<h2>${head}</h2>`+top.map((r,i)=>{const p=r.p,nm=p.nid?`<button class="pn nm" data-card="${esc(p.nid)}">${esc(p.name)}</button>`:`<b class="nm">${esc(p.name)}</b>`;
+  el.innerHTML=`<h2>${head}</h2>`+(cmb.length?`<div class="cmb"><div class="ch">Stack combos</div>${cmb.map(x=>`<div class="cr"><b class="ct ${CONF[x.t]==='AFC'?'afc':'nfc'}">${esc(x.t)}</b><span><b>${esc(sn(x.a.name))}</b> <span class="sub">${esc(x.a.pos)} ${x.A===c.cur?'now':ord(x.A)}</span> + <b>${esc(sn(x.b.name))}</b> <span class="sub">${esc(x.b.pos)} ${ord(x.B)}</span> <span class="${x.j>=.7?'ok':'warn'}">${Math.round(x.j*100)}% both</span></span>${c.onMe&&x.A===c.cur?`<button class="dft" data-id="${esc(x.a.id)}">Draft</button>`:''}</div>`).join('')}</div>`:'')+top.map((r,i)=>{const p=r.p,nm=p.nid?`<button class="pn nm" data-card="${esc(p.nid)}">${esc(p.name)}</button>`:`<b class="nm">${esc(p.name)}</b>`;
     return `<div class="rec"><span class="n1">${i+1}</span><span><span class="pos">${esc(p.pos)}</span>${nm} <span class="sub">${esc(p.team)} · ADP ${p.e.toFixed(1)}</span>${playerTags(p.nid&&PD.byId[p.nid])}${c.onMe?'':` <span class="sub">${Math.round(r.av*100)}% there</span>`}</span>
     ${c.onMe?`<button class="dft" data-id="${esc(p.id)}">Draft</button>`:''}<span class="why">${why(r,c)}</span></div>`}).join('')}
+// Stack combos: same-team pairs you can realistically get with your next two picks (QB + pass catcher, or two pass catchers)
+const sn=n=>n.split(' ').slice(1).join(' ')||n;
+function stackCombos(c,all){let A=c.cur;while(A<c.N&&!isMine(A))A++;let B=A+1;while(B<c.N&&!isMine(B))B++;if(A>=c.N||B>=c.N)return [];
+  const sd=p=>2+.2*p.e,sv=(p,X)=>{const a=1-phi((c.cur+.5-p.e)/sd(p)),b=1-phi((X+.5-p.e)/sd(p));return a<=1e-6?0:Math.min(1,b/a)};
+  const pool=all.filter(r=>r.p.pos!=='RB'&&r.p.e<=B+12).sort((a,b)=>a.p.e-b.p.e).slice(0,40),out=[];
+  for(let i=0;i<pool.length;i++)for(let j=0;j<pool.length;j++){if(i===j)continue;const x=pool[i],y=pool[j];if(x.p.team!==y.p.team)continue;
+    if(x.p.pos!=='QB'&&y.p.pos!=='QB'&&!(i<j))continue;if(x.p.e>A+12)continue;
+    const pa=sv(x.p,A),pb=sv(y.p,B),td=TD[x.p.team]||{E:0},rel=Math.min(td.E/Ebar,1.5),qb=x.p.pos==='QB'||y.p.pos==='QB';
+    const v=pa*x.s+pa*pb*(y.s+S.stackW*rel*(qb?1.5:1));out.push({t:x.p.team,a:x.p,b:y.p,A,B,j:pa*pb,v})}
+  const seen=new Set(),best=[];for(const o of out.filter(o=>o.j>=.4).sort((a,b)=>b.v-a.v)){const k=[o.a.id,o.b.id].sort().join();if(seen.has(k))continue;seen.add(k);best.push(o);if(best.length>=3)break}
+  const top=all.slice().sort((a,b)=>b.s-a.s)[0];return best.length&&top&&best[0].v>=top.s*1.1?best:best.filter(o=>o.v>=(top?top.s:0)*1.1)}
 function renderTiles(c){const q=$('q').value.trim().toLowerCase();
   let rows=P.filter(p=>q?!S.mine.includes(p.id):!c.taken.has(p.id));
   if(q)rows=rows.filter(p=>p.name.toLowerCase().includes(q)||nkey(p.name).includes(nkey(q))||p.team.toLowerCase()===q);
