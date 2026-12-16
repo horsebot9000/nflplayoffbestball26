@@ -169,7 +169,7 @@ footer{padding:12px;color:var(--mute);font-size:12px;text-align:center}
 </div>
 <dialog id="card" aria-label="Player card"><button class="alt" id="cardx" aria-label="Close">Close</button><div id="cardbody"></div></dialog>
 <div class="shade" id="shade"></div>
-<footer>Version Dec 16c · Independent fan-made tool. Not affiliated with or endorsed by DraftKings. It does not connect to DraftKings in any way.</footer>
+<footer>Version Dec 16d · Independent fan-made tool. Not affiliated with or endorsed by DraftKings. It does not connect to DraftKings in any way.</footer>
 
 <script src="core.js"></script>
 <script>
@@ -478,9 +478,18 @@ function pasteSync(text,quiet){const max=S.T*S.R,{cells,heads,mySeat}=parseBoard
     const miss=cells.filter(c=>!c.p).map(c=>c.name);
     $('pastemsg').textContent=`Synced ${t} · ${ns.length} picks${miss.length?' · not found: '+miss.join(', '):''}`;
     save();render();$('q').focus();return}
-  const found=findNames(text);
+  // Players tab: the list shows who is still available, so anyone missing from it (up to the deepest ADP shown) has been taken
+  const clean=text.replace(/Last Pick:[^\n]*(\n[^\n]*\|[^\n]*)?/gi,' ').replace(/^[^\n]*\|\s*(QB|RB|WR|TE)\b[^\n]*$/gm,' ');
+  const found=findNames(clean);
+  if(found.length>=12){const avail=new Set(found.map(p=>p.id)),cut=Math.max(...found.map(p=>p.e));
+    const oc=text.match(/on the clock:?\s*pick\s+(\d+)/i),nx=text.match(/on the clock in\s+(\d+)\s+picks?\s+round\s+(\d+)\s+pick\s+(\d+)/i);
+    const taken=nx?(+nx[2]-1)*S.T+(+nx[3])-(+nx[1])-1:oc?+oc[1]-1:null;
+    const keep=S.gone.filter(id=>!avail.has(id)),add=P.filter(p=>!avail.has(p.id)&&!p.out&&p.e<cut&&!S.mine.includes(p.id)&&!keep.includes(p.id)).sort((a,b)=>a.e-b.e).map(p=>p.id);
+    const room=Math.max(0,S.T*S.R-S.R-keep.length);S.gone=keep.concat(add.slice(0,room));S.hist=S.hist.filter(h=>h[0]==='m'||S.gone.includes(h[1])).concat(add.slice(0,room).map(id=>['g',id]));
+    for(const id of Object.keys(S.pn||{}))if(avail.has(id))delete S.pn[id];
+    const n=S.mine.length+S.gone.length;
+    $('pastemsg').textContent=`Synced ${t} · ${n} taken${taken!=null&&taken!==n?` (DraftKings says ${taken})`:''}`;save();render();$('q').focus();return}
   if(!found.length){if(!quiet)$('pastemsg').textContent='No picks found. Open the Draft Board, press Ctrl+A then Ctrl+C, and try again.';return}
-  if(found.length>max){$('pastemsg').textContent='That copied the player list. Open the Draft Board tab first, then copy again.';return}
   let add=0;for(const p of found){if(S.mine.includes(p.id)||S.gone.includes(p.id))continue;if(S.gone.length>=max-S.R)break;S.gone.push(p.id);S.hist.push(['g',p.id]);add++}
   $('pastemsg').textContent=`Synced ${t} · ${found.length} names`;save();render();$('q').focus()}
 document.addEventListener('paste',e=>{const t=(e.clipboardData||window.clipboardData).getData('text')||'';const a=document.activeElement;
