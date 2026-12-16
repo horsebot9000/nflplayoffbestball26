@@ -179,7 +179,7 @@ footer{padding:12px;color:var(--mute);font-size:12px;text-align:center}
 </div>
 <dialog id="card" aria-label="Player card"><button class="alt" id="cardx" aria-label="Close">Close</button><div id="cardbody"></div></dialog>
 <div class="shade" id="shade"></div>
-<footer>Version Dec 16g · Independent fan-made tool. Not affiliated with or endorsed by DraftKings. It does not connect to DraftKings in any way.</footer>
+<footer>Version Dec 16h · Independent fan-made tool. Not affiliated with or endorsed by DraftKings. It does not connect to DraftKings in any way.</footer>
 
 <script src="core.js"></script>
 <script>
@@ -207,6 +207,9 @@ function setPlayers(){
   const src=S.adp||ADP;P=src.map(a=>({id:a[1]+'|'+a[0],name:a[0],pos:a[1],team:ALIAS[a[2]]||a[2],e:a[3],cl:0,pg:0,out:false,nid:null}));
   if(PD.ready)for(const p of P){const id=matchPlayer(p.name,p.pos);if(!id)continue;const x=PD.byId[id];p.nid=id;if(x.team)p.team=ALIAS[x.team]||x.team;p.cl=x.pr.cl;p.pg=x.pr.pg;p.out=isOut(x)}
   for(const id in S.xp||{}){if(P.some(p=>p.id===id))continue;const [name,pos,team]=S.xp[id];P.push(xPlayer(id,name,pos,team))}
+  // each team's starting QB = its lowest-ADP QB who isn't out for the season; every other QB is a backup
+  const qb1={};for(const p of P.filter(p=>p.pos==='QB'&&!p.out).sort((a,b)=>a.e-b.e))if(!qb1[p.team])qb1[p.team]=p.id;
+  for(const p of P)p.bk=p.pos==='QB'&&qb1[p.team]!==p.id;
   byId=new Map(P.map(p=>[p.id,p]));
   const ref={};for(const pos of ['QB','RB','WR','TE']){const c=P.filter(p=>p.pos===pos&&p.cl>0).sort((a,b)=>a.e-b.e).slice(0,12).map(p=>p.cl);ref[pos]=c.length?c.reduce((a,b)=>a+b,0)/c.length:0}
   for(const p of P)p.cf=p.cl>0&&ref[p.pos]>0?Math.max(.8,Math.min(1.25,Math.pow(p.cl/ref[p.pos],S.ceilW))):1}
@@ -232,7 +235,7 @@ function ctx(){
   let left=0;for(let i=cur;i<N;i++)if(isMine(i))left++;
   const stackConf={AFC:0,NFC:0};for(const t in my)if(my[t]>=2&&CONF[t])stackConf[CONF[t]]++;
   const share={},nP=S.port.length;if(nP){for(const d of S.port){const c={};d.teams.forEach(t=>c[t]=(c[t]||0)+1);for(const t in c)if(c[t]>=2)share[t]=(share[t]||0)+1}for(const t in share)share[t]/=nP}
-  const qbT=new Set(mine.filter(p=>p.pos==='QB').map(p=>p.team)),pcT=new Set(mine.filter(p=>p.pos==='WR'||p.pos==='TE').map(p=>p.team));
+  const qbT=new Set(mine.filter(p=>p.pos==='QB'&&!p.bk).map(p=>p.team)),pcT=new Set(mine.filter(p=>p.pos==='WR'||p.pos==='TE').map(p=>p.team));
   const byeMine=mine.filter(p=>TD[p.team]&&TD[p.team].bye>=.5).length;
   const cc={AFC:0,NFC:0};mine.forEach(p=>{if(CONF[p.team])cc[CONF[p.team]]++});const ccN=cc.AFC+cc.NFC,heavy=ccN>=4&&Math.max(cc.AFC,cc.NFC)/ccN>=.75?(cc.AFC>cc.NFC?'AFC':'NFC'):null;
   const wcExp=mine.reduce((a,p)=>a+(p.out?0:TD[p.team]?.wc||0),0),wcPace=mine.length?wcExp/mine.length:1;
@@ -269,6 +272,7 @@ function score(p,c){
     if(cnt>=t[1]){s*=.25;tags.push(['b',`${p.pos} full`])}
     else if(cnt<t[0]&&miss>=c.left-1){s+=miss>=c.left?25:8;tags.push(['g',`need ${p.pos}`])}
     else if(cnt>=t[0]&&miss>=c.left){s*=.1;tags.push(['b','fill needs first'])}}
+  if(p.bk){s*=.08;tags.length=0;tags.push(['b','backup QB'])}
   return {s,tags}}
 // chance a player is still there at your next pick, from ADP with spread that grows later in the draft
 function backP(p,c){if(c.target<0)return null;const sd=2+.2*p.e,a=1-phi((c.cur+.5-p.e)/sd),b=1-phi((c.target+.5-p.e)/sd);return a<=1e-6?0:Math.min(1,b/a)}
@@ -304,7 +308,7 @@ function renderRec(c){const el=$('rec');if(c.done){el.className='panel';el.inner
 const sn=n=>n.split(' ').slice(1).join(' ')||n;
 function stackCombos(c,all){let A=c.cur;while(A<c.N&&!isMine(A))A++;let B=A+1;while(B<c.N&&!isMine(B))B++;if(A>=c.N||B>=c.N)return [];
   const sd=p=>2+.2*p.e,sv=(p,X)=>{const a=1-phi((c.cur+.5-p.e)/sd(p)),b=1-phi((X+.5-p.e)/sd(p));return a<=1e-6?0:Math.min(1,b/a)};
-  const pool=all.filter(r=>r.p.pos!=='RB'&&r.p.e<=B+12).sort((a,b)=>a.p.e-b.p.e).slice(0,40),out=[];
+  const pool=all.filter(r=>r.p.pos!=='RB'&&!r.p.bk&&r.p.e<=B+12).sort((a,b)=>a.p.e-b.p.e).slice(0,40),out=[];
   for(let i=0;i<pool.length;i++)for(let j=0;j<pool.length;j++){if(i===j)continue;const x=pool[i],y=pool[j];if(x.p.team!==y.p.team)continue;
     if(x.p.pos!=='QB'&&y.p.pos!=='QB'&&!(i<j))continue;if(x.p.e>A+12)continue;
     const pa=sv(x.p,A),pb=sv(y.p,B),td=TD[x.p.team]||{E:0},rel=Math.min(td.E/Ebar,1.5),qb=x.p.pos==='QB'||y.p.pos==='QB';
@@ -423,7 +427,7 @@ function stackScan(c){
   const want=confs.AFC&&!confs.NFC?'NFC':confs.NFC&&!confs.AFC?'AFC':null;
   const out=[];
   for(const t in CONF){if(want&&CONF[t]!==want)continue;const td=TD[t];if(!td||td.sb<.02)continue;
-    const pl=P.filter(p=>p.team===t&&!c.taken.has(p.id)&&!p.out).sort((a,b)=>a.e-b.e).slice(0,8);if(!pl.length)continue;
+    const pl=P.filter(p=>p.team===t&&!c.taken.has(p.id)&&!p.out&&!p.bk).sort((a,b)=>a.e-b.e).slice(0,8);if(!pl.length)continue;
     const have=c.my[t]||0,need=Math.max(0,3-have);if(!need)continue;
     const hit=new Map(pl.map(p=>[p.id,0]));let tot=0,two=0,qb=0;const N=400;
     for(let k=0;k<N;k++){const at=pl.map(p=>{const sd=2+.2*p.e;let x;for(let j=0;j<20;j++){x=p.e+sd*gauss();if(x>c.cur+.5)return x}return 1e9});
