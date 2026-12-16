@@ -40,8 +40,9 @@ details.pop>summary{cursor:default;list-style:none}details.pop>summary::-webkit-
 .nd{font-weight:700;font-size:12px;padding:1px 6px;border-radius:3px}.nd.r{background:#ff5a4f;color:#111}.nd.y{color:#f5c542}.nd.g{color:var(--acc2)}.nd.full{color:var(--mute)}
 .stackcol{display:grid;gap:10px;align-content:start}.duo .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.duo .tile .tg{min-height:44px;padding:4px 8px}
 .cmb{margin:2px 0 6px;padding:4px 8px;background:#15240f;border:1px solid #2f6b22;border-radius:5px}.cmb .ch{font-size:11px;font-weight:700;color:var(--acc2);text-transform:uppercase}
-.cr{display:grid;grid-template-columns:3em minmax(0,1fr) auto;gap:6px;align-items:center;padding:2px 0;font-size:13px;white-space:nowrap}.cr>span{overflow:hidden;text-overflow:ellipsis}.cr .ct{padding:1px 5px;border-left:3px solid #3d7be0;font-size:13px}.cr .ct.afc{border-left-color:#e0464e}.cr .dft{min-height:28px;padding:2px 12px;font-size:13px}.cr .ok{color:var(--acc2);font-weight:700}.cr .warn{color:#f5c542;font-weight:700}
+.cr{display:grid;grid-template-columns:4.4em minmax(0,1fr) auto;gap:6px;align-items:center;padding:2px 0;font-size:13px;white-space:nowrap}.cr>span{overflow:hidden;text-overflow:ellipsis}.cr .ct{padding:1px 5px;border-left:3px solid #3d7be0;font-size:13px}.cr .ct.afc{border-left-color:#e0464e}.cr .dft{min-height:28px;padding:2px 12px;font-size:13px}.cr .ok{color:var(--acc2);font-weight:700}.cr .warn{color:#f5c542;font-weight:700}
 .cks{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-left:auto;font-size:12px}.cks .lbl{color:var(--mute);font-weight:700;font-size:11px;text-transform:uppercase;margin-right:2px}.ck{padding:1px 7px;border-radius:3px;font-weight:700}.ck.y1{background:rgba(83,211,55,.16);color:var(--acc2)}.ck.n1{background:#ff5a4f;color:#111}
+img.lg{width:14px;height:14px;vertical-align:-2px;margin-right:3px;object-fit:contain}.tc img.lg,.ct img.lg{width:18px;height:18px;vertical-align:-3px}.dg .c img.lg{width:12px;height:12px;vertical-align:-2px;margin-right:2px;filter:drop-shadow(0 0 1px #0008)}
 .tchips{display:flex;flex-wrap:wrap;gap:5px}.tc{display:flex;align-items:baseline;gap:6px;padding:5px 9px;border-radius:5px;background:var(--panel2);border-left:4px solid #3d7be0}.tc.afc{border-left-color:#e0464e}
 .tc b{font-size:14px}.tc i{font-style:normal;font-family:Calibri,Carlito,sans-serif;font-weight:700;font-size:15px;color:var(--mute)}.tc span{font-size:11px;color:var(--mute)}.tc.big b{font-size:20px}.tc.big i{font-size:20px;color:var(--acc2)}.tc.big span{color:var(--ink)}
 .snap .sline{font-size:12px;color:var(--mute)}.snap .sline b{font-size:13px;color:var(--ink)}.snap .sline b.ok{color:var(--acc2)}.snap .sline b.warn{color:#f5c542}.snap .sline b.bad{color:#ff5a4f}
@@ -135,7 +136,7 @@ footer{padding:12px;color:var(--mute);font-size:12px;text-align:center}
 <header class="top">
 <h1>Draft Companion</h1>
 <span class="live" id="live">Loading odds…</span>
-<nav class="nav" id="nav"><button data-pop="board">Players</button><button data-pop="mine">Team Details</button><button data-pop="stk">Stack Targets</button><button data-pop="pod">Pod Stacks</button><button data-pop="log">Draft Log</button><button data-pop="setup">Setup</button><button data-pop="port">Portfolio</button><button class="reset" id="reset">Reset draft</button></nav>
+<nav class="nav" id="nav"><button data-pop="board">Players</button><button data-pop="mine">Team Details</button><button data-pop="stk">Stack Targets</button><button data-pop="pod">Pod Stacks</button><button data-pop="log">Draft Log</button><button data-pop="setup">Setup</button><button class="reset" id="reset">Reset draft</button></nav>
 <a href="./">Research</a>
 </header>
 
@@ -165,7 +166,7 @@ footer{padding:12px;color:var(--mute);font-size:12px;text-align:center}
       <label>Rounds<input id="nR" type="number" min="1" max="20"></label>
       <label>Your seat<select id="seat" aria-label="Your seat"></select></label>
     </div>
-    <div class="ctl" style="margin-top:10px"><button id="save">Save to portfolio</button><button class="alt" id="newd">New draft</button></div>
+    <div class="ctl" style="margin-top:10px"><button class="alt" id="newd">New draft</button></div>
     <p class="note" id="savemsg"></p>
     <h3>ADP</h3>
     <input type="file" id="file" accept=".csv,text/csv" aria-label="DraftKings rankings CSV">
@@ -175,12 +176,11 @@ footer{padding:12px;color:var(--mute);font-size:12px;text-align:center}
     <h3>Weights</h3>
     <div class="grid3" id="tune"></div>
   </details>
-  <details class="panel pop" data-k="port"><summary><h2>Portfolio</h2></summary><div id="port" style="margin-top:10px"></div></details>
 </div>
 </div>
 <dialog id="card" aria-label="Player card"><button class="alt" id="cardx" aria-label="Close">Close</button><div id="cardbody"></div></dialog>
 <div class="shade" id="shade"></div>
-<footer>Version Dec 16n · Independent fan-made tool. Not affiliated with or endorsed by DraftKings. It does not connect to DraftKings in any way.</footer>
+<!-- version Dec 16o -->
 
 <script src="core.js"></script>
 <script>
@@ -303,7 +303,7 @@ function renderRec(c){const el=$('rec');if(c.done){el.className='panel';el.inner
    head=`${c.onMe?'Your pick':'Your next pick'} ${ord(a)} <span class="pnum">(${a+1})</span>${b2<c.N?` <span class="then">then ${ord(b2)} (${b2+1})</span>`:''}`}
   const cmb=stackCombos(c,all);if(cmb.length)top=top.slice(0,6);
   el.className='panel'+(c.onMe?' me':'');
-  el.innerHTML=`<h2>${head}</h2>`+(cmb.length?`<div class="cmb"><div class="ch">Stack combos</div>${cmb.map(x=>`<div class="cr"><b class="ct"${tst(x.t)}>${esc(x.t)}</b><span><b>${esc(sn(x.a.name))}</b> <span class="sub">${esc(x.a.pos)} ${x.A===c.cur?'now':ord(x.A)}</span> + <b>${esc(sn(x.b.name))}</b> <span class="sub">${esc(x.b.pos)} ${ord(x.B)}</span> <span class="${x.j>=.7?'ok':'warn'}">${Math.round(x.j*100)}% both</span></span>${c.onMe&&x.A===c.cur?`<button class="dft" data-id="${esc(x.a.id)}">Draft</button>`:''}</div>`).join('')}</div>`:'')+top.map((r,i)=>{const p=r.p,nm=p.nid?`<button class="pn nm" data-card="${esc(p.nid)}">${esc(p.name)}</button>`:`<b class="nm">${esc(p.name)}</b>`;
+  el.innerHTML=`<h2>${head}</h2>`+(cmb.length?`<div class="cmb"><div class="ch">Stack combos</div>${cmb.map(x=>`<div class="cr"><b class="ct"${tst(x.t)}>${lg(x.t)}${esc(x.t)}</b><span><b>${esc(sn(x.a.name))}</b> <span class="sub">${esc(x.a.pos)} ${x.A===c.cur?'now':ord(x.A)}</span> + <b>${esc(sn(x.b.name))}</b> <span class="sub">${esc(x.b.pos)} ${ord(x.B)}</span> <span class="${x.j>=.7?'ok':'warn'}">${Math.round(x.j*100)}% both</span></span>${c.onMe&&x.A===c.cur?`<button class="dft" data-id="${esc(x.a.id)}">Draft</button>`:''}</div>`).join('')}</div>`:'')+top.map((r,i)=>{const p=r.p,nm=p.nid?`<button class="pn nm" data-card="${esc(p.nid)}">${esc(p.name)}</button>`:`<b class="nm">${esc(p.name)}</b>`;
     return `<div class="rec"><span class="n1">${i+1}</span><span><span class="pos">${esc(p.pos)}</span>${nm} <span class="sub">${esc(p.team)} · ADP ${p.e.toFixed(1)}</span>${playerTags(p.nid&&PD.byId[p.nid])}${c.onMe?'':` <span class="sub">${Math.round(r.av*100)}% there</span>`}</span>
     ${c.onMe?`<button class="dft" data-id="${esc(p.id)}">Draft</button>`:''}<span class="why">${why(r,c)}</span></div>`}).join('')}
 // Stack combos: same-team pairs you can realistically get with your next two picks (QB + pass catcher, or two pass catchers)
@@ -322,7 +322,7 @@ function renderTiles(c){const q=$('q').value.trim().toLowerCase();
   if(q)rows=rows.filter(p=>p.name.toLowerCase().includes(q)||nkey(p.name).includes(nkey(q))||p.team.toLowerCase()===q);
   rows=rows.sort((a,b)=>(a.out-b.out)||a.e-b.e).slice(0,8);
   const full=S.gone.length>=S.T*S.R-S.R&&S.fix==null,mfull=S.mine.length>=S.R&&S.fix==null;
-  $('tiles').innerHTML=rows.map((p,i)=>`<div class="tile ${esc(p.pos)}"${tst(p.team)}><button class="tg" data-id="${esc(p.id)}" title="${S.fix!=null?'Swap into '+ord(S.fix):'Gone (key '+(i+1)+')'}"${full?' disabled':''}><span class="k">${i+1}</span><b>${esc(shortName(p.name))}</b><span class="sub">${S.gone.includes(p.id)?'gone · ':''}${esc(p.pos)} ${esc(p.team)} · ${p.e.toFixed(0)}</span>${playerTags(p.nid&&PD.byId[p.nid])}</button><button class="me" data-id="${esc(p.id)}" title="My pick (Shift+${i+1})"${mfull?' disabled':''}>Mine</button></div>`).join('')||'<p class="note">No match.</p>'}
+  $('tiles').innerHTML=rows.map((p,i)=>`<div class="tile ${esc(p.pos)}"${tst(p.team)}><button class="tg" data-id="${esc(p.id)}" title="${S.fix!=null?'Swap into '+ord(S.fix):'Gone (key '+(i+1)+')'}"${full?' disabled':''}><span class="k">${i+1}</span><b>${esc(shortName(p.name))}</b><span class="sub">${S.gone.includes(p.id)?'gone · ':''}${lg(p.team)}${esc(p.pos)} ${esc(p.team)} · ${p.e.toFixed(0)}</span>${playerTags(p.nid&&PD.byId[p.nid])}</button><button class="me" data-id="${esc(p.id)}" title="My pick (Shift+${i+1})"${mfull?' disabled':''}>Mine</button></div>`).join('')||'<p class="note">No match.</p>'}
 function confCls(c){if(!c.heavy)return '';const sh=Math.max(c.cc.AFC,c.cc.NFC)/c.ccN;return sh>=.85&&c.ccN>=6||sh===1&&c.ccN>=5?'bad':'warn'}
 // After a paste your own picks land in the taken list. For each of your spots already passed with no pick of yours,
 // ask which player was yours, offering the players logged around that spot.
@@ -332,7 +332,7 @@ function renderTrk(c){const m=c.mine,K=['QB','RB','WR','TE'],RN=['WC','Div','Con
   const ex=K.map(k=>RN.map((_,i)=>m.reduce((a,p)=>a+(p.pos===k&&!p.out?(TD[p.team]?.r||[0,0,0,0])[i]:0),0)));
   const cls=(ki,i)=>{const k=K[ki];if(i===0&&c.wcl&&m.length>=3){const h=c.wcl.hole[k];return h>=.25?'r':h>=.1?'y':'g'}const f=ex[ki][i]/start[k];return f<.6?'r':f<1?'y':'g'};
   const tight=left>0&&mt>=left,urgent=k=>miss[k]>0&&(tight||left-mt<=1);
-  const pl=p=>{const td=TD[p.team]||{},bye=td.bye>=.5,nm=p.name.split(' ').slice(1).join(' ')||p.name;return `<span class="tp ${CONF[p.team]==='AFC'?'afc':'nfc'}${p.out?' out':''}"${tst(p.team)} title="${esc(p.name)}">${esc(nm)} <i>${esc(p.team)}</i>${bye?'<em>bye</em>':''}${p.out?'<em>out</em>':''}</span>`};
+  const pl=p=>{const td=TD[p.team]||{},bye=td.bye>=.5,nm=p.name.split(' ').slice(1).join(' ')||p.name;return `<span class="tp ${CONF[p.team]==='AFC'?'afc':'nfc'}${p.out?' out':''}"${tst(p.team)} title="${esc(p.name)}">${lg(p.team)}${esc(nm)} <i>${esc(p.team)}</i>${bye?'<em>bye</em>':''}${p.out?'<em>out</em>':''}</span>`};
   const rows=K.map((k,ki)=>{const ps=m.filter(p=>p.pos===k).sort((a,b)=>a.e-b.e),h=ps.length,[lo,hi]=S.tgt[k];
     const need=h>=hi?'<span class="nd full">full</span>':miss[k]?`<span class="nd ${urgent(k)?'r':'y'}">need ${miss[k]}</span>`:(c.wcl&&m.length>=3&&c.wcl.hole[k]>=.25?'<span class="nd y">need WC</span>':'<span class="nd g">ok</span>');
     const cf=x=>ps.filter(p=>CONF[p.team]===x).map(pl).join('');
@@ -360,7 +360,7 @@ function renderSnap(c){const m=c.mine;if(!m.length){$('snap').innerHTML='<div cl
   const cov=`<table class="cov"><tr><th></th>${['QB','RB','WR','TE'].map(k=>`<th>${k}</th>`).join('')}<th>Total</th></tr>${RN.map((r,i)=>`<tr><td>${r}</td>${['QB','RB','WR','TE'].map(k=>`<td class="${cl(i,k)}"${tip(i,k)}>${ex[i][k].toFixed(1)}</td>`).join('')}<td>${ex[i].all.toFixed(1)}</td></tr>`).join('')}</table>`;
   const an=c.cc.AFC,nn=c.cc.NFC,cbar=an+nn?`<div class="cbar">${an?`<span class="a" style="flex:${an}">AFC ${an}</span>`:''}${nn?`<span class="n" style="flex:${nn}">NFC ${nn}</span>`:''}</div>${c.heavy?`<div class="${confCls(c)}" style="font-size:12px;margin:-4px 0 6px">Too ${c.heavy}-heavy</div>`:''}`:'';
   const tms=Object.keys(c.my).sort((a,b)=>c.my[b]-c.my[a]||(TD[b]?.E||0)-(TD[a]?.E||0)),po={QB:0,RB:1,WR:2,TE:3};
-  const chip=t=>{const ps=m.filter(p=>p.team===t).sort((a,b)=>po[a.pos]-po[b.pos]).map(p=>p.pos);return `<div class="tc ${c.my[t]>=2?'big':''} ${CONF[t]==='AFC'?'afc':'nfc'}"${tst(t)}><b>${esc(t)}</b><i>${c.my[t]}</i><span>${ps.join(' ')}</span></div>`};
+  const chip=t=>{const ps=m.filter(p=>p.team===t).sort((a,b)=>po[a.pos]-po[b.pos]).map(p=>p.pos);return `<div class="tc ${c.my[t]>=2?'big':''} ${CONF[t]==='AFC'?'afc':'nfc'}"${tst(t)}><b>${lg(t)}${esc(t)}</b><i>${c.my[t]}</i><span>${ps.join(' ')}</span></div>`};
   const side=cf=>`<div class="side ${cf.toLowerCase()}"><h3>${cf} <b>${c.cc[cf]}</b></h3><div class="tchips">${tms.filter(t=>CONF[t]===cf).map(chip).join('')||'<span class="sub">none</span>'}</div></div>`;
   const warn=[];if(c.byeMine>S.byeMax)warn.push(`<span class="warn">${c.byeMine} likely byes</span>`);
   const wcp={QB:0,RB:0,WR:0,TE:0};for(const p of m)if(!p.out&&(TD[p.team]?.wc||0)>=.5)wcp[p.pos]++;
@@ -370,7 +370,7 @@ function renderOdds(c){const f=v=>v>=.995?'99%':v<.01?'<1%':Math.round(v*100)+'%
   const tb=cf=>{const ts=Object.keys(CONF).filter(t=>CONF[t]===cf&&TD[t]&&TD[t].make>=.05);
     // by Make % until all 7 playoff spots in the conference are clinched, then by Super Bowl %
     const locked=ts.filter(t=>TD[t].make>=.995).length>=7;ts.sort(locked?(a,b)=>TD[b].sb-TD[a].sb:(a,b)=>TD[b].make-TD[a].make||TD[b].sb-TD[a].sb);
-    return `<table class="ot ${cf.toLowerCase()}"><tr><th>${cf}</th><th>Make</th><th>WC</th><th>SB</th></tr>${ts.map(t=>`<tr${c.my[t]?' class="own"':''}><td class="tm"${tst(t)}>${esc(t)}${c.my[t]?` <i>${c.my[t]}</i>`:''}</td><td>${f(TD[t].make)}</td><td>${f(TD[t].wc)}</td><td>${f(TD[t].sb)}</td></tr>`).join('')}</table>`};
+    return `<table class="ot ${cf.toLowerCase()}"><tr><th>${cf}</th><th>Make</th><th>WC</th><th>SB</th></tr>${ts.map(t=>`<tr${c.my[t]?' class="own"':''}><td class="tm"${tst(t)}>${lg(t)}${esc(t)}${c.my[t]?` <i>${c.my[t]}</i>`:''}</td><td>${f(TD[t].make)}</td><td>${f(TD[t].wc)}</td><td>${f(TD[t].sb)}</td></tr>`).join('')}</table>`};
   $('odds').innerHTML=`<div class="og">${tb('AFC')}${tb('NFC')}</div>`}
 function renderSum(c){if(!c.mine.length){$('sum').innerHTML='<span class="sub">No picks yet</span>';return}
   const tms=Object.keys(c.my).sort((a,b)=>c.my[b]-c.my[a]);const pairs=sbPairs(c),p5=pairs.filter(x=>x.k>=5).reduce((a,x)=>a+x.pr,0);
@@ -417,7 +417,7 @@ function renderPod(c){
   $('pod').innerHTML=`${rows}${hot.length?`<p class="note">Most taken by others: ${hot.map(t=>`${esc(t)} ${c.opp[t]}`).join(', ')}</p>`:''}`}
 function renderLog(){
   $('log').innerHTML=SEQ.map((id,i)=>{if(!id)return '';const p=byId.get(id);return `<button data-i="${i}" class="${isMine(i)?'mine':''}${S.fix===i?' fix':''}">${ord(i)} · S${own(i)+1} · ${p?`${esc(p.name)} <span class="sub">${esc(p.pos)} ${esc(p.team)}</span>`:esc(id)}</button>`}).reverse().join('')||'<p class="note">No picks yet.</p>'}
-function renderPort(){
+function renderPort(){return;
   const n=S.port.length;if(!n){$('port').innerHTML='<p class="note">No saved drafts.</p>';return}
   const ex={},st={};for(const d of S.port){const c={};d.teams.forEach(t=>c[t]=(c[t]||0)+1);for(const t in c){ex[t]=(ex[t]||0)+1;if(c[t]>=2)st[t]=(st[t]||0)+1}}
   const ts=Object.keys(ex).sort((a,b)=>(st[b]||0)-(st[a]||0)||ex[b]-ex[a]);
@@ -459,13 +459,16 @@ $('mine').onclick=e=>{const n=e.target.closest('.pn');if(n)openCard(n.dataset.ca
 function renderGrid(c){const T=S.T,Rn=S.R;let h=`<span></span>`+Array.from({length:T},(_,s)=>`<span class="h${s===S.seat-1?' me':''}">${s===S.seat-1?'You':'S'+(s+1)}</span>`).join('');
   for(let r=0;r<Rn;r++){h+=`<span class="rd">${r+1}</span>`;for(let s=0;s<T;s++){const i=r*T+(r%2?T-1-s:s),id=SEQ[i],p=id&&byId.get(id);
     const cls=['c',p?p.pos+' f':'',s===S.seat-1?'mine':'',i===c.cur?'now':'',S.fix===i?'fix':''].filter(Boolean).join(' ');
-    h+=p?`<button class="${cls} tcl"${gsty(p.team)} data-i="${i}" title="${esc(ord(i)+' '+p.name)}"><b>${esc(shortName(p.name))}</b><span>${esc(p.pos)} ${esc(p.team)}</span></button>`:`<span class="${cls}"><span>${ord(i)}</span></span>`}}
+    h+=p?`<button class="${cls} tcl"${gsty(p.team)} data-i="${i}" title="${esc(ord(i)+' '+p.name)}"><b>${esc(shortName(p.name))}</b><span>${lg(p.team)}${esc(p.pos)} ${esc(p.team)}</span></button>`:`<span class="${cls}"><span>${ord(i)}</span></span>`}}
   const g=$('grid');g.style.gridTemplateColumns=`1.6em repeat(${T},minmax(0,1fr))`;g.innerHTML=h;
   const now=g.querySelector('.now');if(now&&c.cur>0){const box=g.closest('.gridcol'),b=box.getBoundingClientRect(),n=now.getBoundingClientRect();if(n.bottom>b.bottom-10||n.top<b.top+30)box.scrollTop+=n.top-b.top-90}}
 // real team colors for the draft grid: cell = primary, stripe = secondary, text = secondary when it reads well on the primary, else white or black
 const TPAL={ARI:['#97233F','#FFB612'],ATL:['#A71930','#000000'],BAL:['#241773','#9E7C0C'],BUF:['#00338D','#C60C30'],CAR:['#0085CA','#101820'],CHI:['#0B162A','#C83803'],CIN:['#FB4F14','#000000'],CLE:['#311D00','#FF3C00'],DAL:['#003594','#869397'],DEN:['#FB4F14','#002244'],DET:['#0076B6','#B0B7BC'],GB:['#203731','#FFB612'],HOU:['#03202F','#A71930'],IND:['#002C5F','#A2AAAD'],JAC:['#006778','#D7A22A'],KC:['#E31837','#FFB81C'],LV:['#000000','#A5ACAF'],LAC:['#0080C6','#FFC20E'],LAR:['#003594','#FFA300'],MIA:['#008E97','#FC4C02'],MIN:['#4F2683','#FFC62F'],NE:['#002244','#C60C30'],NO:['#D3BC8D','#101820'],NYG:['#0B2265','#A71930'],NYJ:['#125740','#FFFFFF'],PHI:['#004C54','#A5ACAF'],PIT:['#FFB612','#101820'],SF:['#AA0000','#B3995D'],SEA:['#002244','#69BE28'],TB:['#D50A0A','#FF7900'],TEN:['#0C2340','#4B92DB'],WAS:['#5A1414','#FFB612']};
 const lum=h=>{const v=[1,3,5].map(i=>{const c=parseInt(h.substr(i,2),16)/255;return c<=.03928?c/12.92:Math.pow((c+.055)/1.055,2.4)});return .2126*v[0]+.7152*v[1]+.0722*v[2]},cr=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
 const gsty=t=>{const p=TPAL[t];if(!p)return '';const[a,b]=p,tx=cr(a,b)>=4.5?b:cr(a,'#FFFFFF')>=cr(a,'#000000')?'#FFFFFF':'#000000',st=cr(a,b)>=1.6?b:tx;return ` style="background:${a};color:${tx};border-left-color:${st}"`};
+// team logos (ESPN's CDN); a logo that fails to load just disappears
+const LGA={JAC:'jax',WAS:'wsh'},lg=t=>t&&TCOL0[t]?`<img class="lg" src="https://a.espncdn.com/i/teamlogos/nfl/500/${LGA[t]||t.toLowerCase()}.png" alt="" loading="lazy" onerror="this.remove()">`:'';
+const TCOL0={ARI:1,ATL:1,BAL:1,BUF:1,CAR:1,CHI:1,CIN:1,CLE:1,DAL:1,DEN:1,DET:1,GB:1,HOU:1,IND:1,JAC:1,KC:1,LV:1,LAC:1,LAR:1,MIA:1,MIN:1,NE:1,NO:1,NYG:1,NYJ:1,PHI:1,PIT:1,SF:1,SEA:1,TB:1,TEN:1,WAS:1};
 const TCOL={ARI:'#B0243F',ATL:'#D0283C',BAL:'#6A4FC0',BUF:'#1F5FD6',CAR:'#0085CA',CHI:'#E0581E',CIN:'#FB4F14',CLE:'#B8561F',DAL:'#2F6FD6',DEN:'#F57E2A',DET:'#0076B6',GB:'#3C8C40',HOU:'#C8102E',IND:'#1E5FBF',JAC:'#00838F',KC:'#E31837',LV:'#A5ACAF',LAC:'#0080C6',LAR:'#3768D8',MIA:'#008E97',MIN:'#7A45C2',NE:'#C60C30',NO:'#D3BC8D',NYG:'#2D5BD1',NYJ:'#18A05A',PHI:'#138A8F',PIT:'#FFB612',SF:'#C9243F',SEA:'#69BE28',TB:'#D50A0A',TEN:'#4B92DB',WAS:'#B33A3A'},tcol=t=>TCOL[t]||'#666',tst=t=>` style="border-left-color:${tcol(t)}"`;
 function shortName(n){const w=n.split(' ').filter(x=>!/^(Jr\.?|Sr\.?|II|III|IV|V)$/.test(x));return w.length>1?w[0][0]+'. '+w.slice(1).join(' '):n}
 $('grid').onclick=e=>{const b=e.target.closest('.c.f');if(!b)return;const i=+b.dataset.i;S.fix=S.fix===i?null:i;render();$('q').focus()};
@@ -564,10 +567,6 @@ document.querySelectorAll('details.pop>summary').forEach(x=>x.addEventListener('
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closePop()});
 $('reset').onclick=()=>$('newd').click();
 $('newd').onclick=()=>{if((S.mine.length||S.gone.length)&&!confirm('Clear this draft? Save it to your portfolio first if you want to keep it.'))return;S.mine=[];S.gone=[];S.hist=[];S.fix=null;S.lastPaste='';S.pn={};S.heads=null;S.xp={};$('pastemsg').textContent='';closePop();save();setPlayers();render()};
-$('save').onclick=()=>{const c=ctx();if(!c.mine.length){$('savemsg').textContent='No picks for your seat yet.';return}
-  S.port.push({at:new Date().toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}),seat:S.seat,teams:c.mine.map(p=>p.team),names:c.mine.map(p=>p.name)});
-  save();$('savemsg').textContent=`Saved. ${S.port.length} drafts in portfolio.`;renderPort();render()};
-$('port').onclick=e=>{const b=e.target.closest('[data-del]');if(!b)return;S.port.splice(+b.dataset.del,1);save();renderPort();render()};
 $('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;const lines=(await f.text()).split(/\r?\n/);
   const split=l=>{const o=[];let q=false,x='';for(const ch of l){if(ch==='"')q=!q;else if(ch===','&&!q){o.push(x);x=''}else x+=ch}o.push(x);return o.map(s=>s.trim())};
   const h=split(lines[0]).map(s=>s.toLowerCase()),iN=h.indexOf('name'),iP=h.indexOf('position'),iA=h.indexOf('adp'),iT=h.indexOf('team');
@@ -593,7 +592,7 @@ async function loadLive(){
   catch(e){$('live').textContent='Live odds unavailable · using saved snapshot';$('live').title=e.message}}
 async function boot(){
   try{S=Object.assign(structuredClone(DEF),JSON.parse(localStorage.getItem(KEY))||{})}catch(e){S=structuredClone(DEF)}
-  if(S.tgtV!==2){S.tgt=structuredClone(DEF.tgt);S.tgtV=2}
+  S.port=[];if(S.tgtV!==2){S.tgt=structuredClone(DEF.tgt);S.tgtV=2}
   if(!S.v){S.v=2;if(S.sort==='auto')S.sort='adp'}
   if(S.picks){S.mine=[];S.gone=[];S.picks.forEach((id,i)=>(isMine(i)?S.mine:S.gone).push(id));S.hist=S.picks.map((id,i)=>[isMine(i)?'m':'g',id]);delete S.picks}S.fix=null;S.open=S.open||{};for(const d of document.querySelectorAll('details[data-k]')){const k=d.dataset.k;if(k in S.open)d.open=S.open[k];d.addEventListener('toggle',()=>{S.open[k]=d.open;save()})}
   setPlayers();renderSetup();render();renderPort();$('q').focus();
