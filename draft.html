@@ -182,7 +182,7 @@ footer{padding:12px;color:var(--mute);font-size:12px;text-align:center}
 </div>
 <dialog id="card" aria-label="Player card"><button class="alt" id="cardx" aria-label="Close">Close</button><div id="cardbody"></div></dialog>
 <div class="shade" id="shade"></div>
-<!-- version Dec 16t -->
+<!-- version Dec 17a -->
 
 <script src="core.js"></script>
 <script>
@@ -276,6 +276,12 @@ function score(p,c){
   else if(n<3&&((p.pos==='QB'&&!p.bk&&c.rbT.has(p.team))||(p.pos==='RB'&&c.qbT.has(p.team)))){s+=S.stackW*.35*rel*vs;tags.push(['g','QB + RB'])}
   if(CONF[p.team]&&n<2){const me=CONF[p.team],ot=me==='AFC'?'NFC':'AFC';if(c.stackConf[ot]>0&&c.stackConf[me]===0&&rel>=.8){s+=S.confW*vs;tags.push(['g',`${me} stack needed`])}}
   if(CONF[p.team]&&n<2){const big=Object.keys(c.my).find(t=>c.my[t]>=4&&CONF[t]&&CONF[t]!==CONF[p.team]);if(big&&c.stackConf[CONF[p.team]]===0&&rel>=.6){s+=S.confW*1.5*vs;tags.push(['g',`${CONF[p.team]} stack next`])}}
+  // one-team-heavy roster: push a 2nd team's stack, harder as the draft runs out, and harder still when the main team is a likely bye
+  {const ts=Object.keys(c.my).sort((a,b)=>c.my[b]-c.my[a]),t0=ts[0],n0=t0?c.my[t0]:0,m=c.mine.length,second=ts.slice(1).some(t=>c.my[t]>=2);
+   if(t0&&p.team!==t0&&CONF[p.team]&&!second&&(n0>=4||(m>=5&&n0/m>=.45))&&rel>=.5&&!p.bk){
+     const late=c.left<=6?(7-c.left)/6:0,w=.35+.65*late,bye=(TD[t0]?.bye||0)>=.5&&(td.wc||0)>=.5;
+     const b=S.confW*2*w*(bye?1.5:1)*(CONF[p.team]!==CONF[t0]?1.2:.8)*(n>=1?1.3:1)*vs*Math.min(rel,1.2);
+     if(b>=2){s+=b;tags.push(['g',bye?`2nd stack, plays WC`:'2nd stack'])}}}
   if(c.heavy&&CONF[p.team]&&CONF[p.team]!==c.heavy&&rel>=.6){s+=S.confW*vs;tags.push(['g',`${CONF[p.team]} balance`])}
   if(td.bye>=.5&&c.byeMine>=S.byeMax){s-=14;tags.push(['b','bye-heavy'])}
   {const op=td.wcOpp||{};let x=0,vs1=null;for(const t in op){const k=c.my[t]||0;if(k&&op[t]>.02){x+=op[t]*Math.min(k,3);if(!vs1||op[t]>op[vs1])vs1=t}}   // plays against your own players in the Wild Card round
@@ -329,7 +335,7 @@ function stackCombos(c,all){let A=c.cur;while(A<c.N&&!isMine(A))A++;let B=A+1;wh
   const sd=p=>2+.2*p.e,sv=(p,X)=>{const a=1-phi((c.cur+.5-p.e)/sd(p)),b=1-phi((X+.5-p.e)/sd(p));return a<=1e-6?0:Math.min(1,b/a)};
   const pool=all.filter(r=>!r.p.bk&&r.p.e<=B+12).sort((a,b)=>a.p.e-b.p.e).slice(0,40),out=[];
   const full=new Set(Object.keys(c.my).filter(t=>c.my[t]>=4).map(t=>CONF[t]));
-  for(let i=0;i<pool.length;i++)for(let j=0;j<pool.length;j++){if(i===j)continue;const x=pool[i],y=pool[j];if(x.p.team!==y.p.team)continue;if(full.has(CONF[x.p.team]))continue;
+  for(let i=0;i<pool.length;i++)for(let j=0;j<pool.length;j++){if(i===j)continue;const x=pool[i],y=pool[j];if(x.p.team!==y.p.team)continue;if(full.has(CONF[x.p.team]))continue;if((TD[x.p.team]?.make||0)<.5||(TD[x.p.team]?.E||0)<Ebar*.5)continue;
     if(x.p.pos!=='QB'&&y.p.pos!=='QB'&&(!(i<j)||x.p.pos==='RB'||y.p.pos==='RB'))continue;if(x.p.e>A+12)continue;
     const pa=sv(x.p,A),pb=sv(y.p,B),td=TD[x.p.team]||{E:0},rel=Math.min(td.E/Ebar,1.5),qb=x.p.pos==='QB'||y.p.pos==='QB';
     const rb=x.p.pos==='RB'||y.p.pos==='RB',v=pa*x.s+pa*pb*(y.s+S.stackW*rel*(rb?1.1:qb?1.5:1));out.push({t:x.p.team,a:x.p,b:y.p,A,B,j:pa*pb,v})}
