@@ -16,12 +16,12 @@ a{color:var(--acc2)}
 .top{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;background:#000;padding:10px 12px;border-bottom:3px solid var(--acc2);position:sticky;top:0;z-index:5}
 .top .live{color:var(--mute);font-size:12px;flex:1 1 auto}
 .main{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:10px;max-width:1800px;margin:0 auto}
-@media(min-width:1000px){.main{grid-template-columns:minmax(380px,520px) minmax(0,1fr)}.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:start}.gridcol{position:sticky;top:56px;align-self:start;max-height:calc(100vh - 68px);overflow:auto}}
+@media(min-width:1000px){.main{grid-template-columns:minmax(380px,560px) minmax(0,1fr)}.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:start}.gridcol{position:sticky;top:56px;align-self:start;max-height:calc(100vh - 68px);overflow:auto}}
 @media(max-width:999px){.gridcol{order:2}}
 .gridcol .panel{padding:8px}.gridcol{display:grid;gap:8px}
 .snap table{font-size:13px}.snap td{padding:4px 6px;white-space:normal;text-align:left}.snap td:first-child{color:var(--mute);font-size:11px;text-transform:uppercase;font-weight:700;width:6.5em}
 .sides{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}.side h3{margin:0 0 5px;padding:3px 8px;border-radius:3px;font-size:12px;font-weight:700;color:#fff;background:#3d7be0;display:flex;justify-content:space-between}.side.afc h3{background:#e0464e}.side h3 b{font-size:13px}
-.odds{padding:8px 10px}.og{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}.odds{max-width:640px}.ot{width:100%;border-collapse:collapse;font-size:13px}
+.odds{padding:8px 10px}.ot th,.ot td{padding-left:3px!important;padding-right:3px!important;font-size:12px}.ot th{font-size:10px}.ot td.tm{white-space:nowrap}.ot td.dn{text-align:center;color:var(--mute);font-weight:700;width:2.4em}.ot td.dn.me{color:#fff}.og{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:start}.odds{max-width:640px}.ot{width:100%;border-collapse:collapse;font-size:13px}
 .ot th{font-size:11px;font-weight:700;color:var(--mute);text-align:right;padding:2px 6px;border-bottom:2px solid #3d7be0}.ot.afc th{border-bottom-color:#e0464e}.ot th:first-child{text-align:left;color:#fff}
 .ot td{padding:1px 6px!important;line-height:1.25;height:auto!important;text-align:right;font-family:Calibri,Carlito,sans-serif;color:var(--mute);border-bottom:1px solid var(--rule)}.ot td.tm{border-left:4px solid #666}.ot td:first-child{text-align:left;font-weight:700;color:var(--ink);font-family:inherit}.ot td:last-child{color:var(--ink);font-weight:700}
 .ot tr.own td{background:rgba(255,255,255,.07)}.ot tr.own td:first-child{color:#fff}.ot i{font-style:normal;font-size:11px;font-weight:700;color:#fff;background:rgba(255,255,255,.18);border-radius:8px;padding:0 5px;margin-left:3px}
@@ -182,7 +182,7 @@ footer{padding:12px;color:var(--mute);font-size:12px;text-align:center}
 </div>
 <dialog id="card" aria-label="Player card"><button class="alt" id="cardx" aria-label="Close">Close</button><div id="cardbody"></div></dialog>
 <div class="shade" id="shade"></div>
-<!-- version Dec 17a -->
+<!-- version Dec 17b -->
 
 <script src="core.js"></script>
 <script>
@@ -396,7 +396,7 @@ function renderOdds(c){const f=v=>v>=.995?'99%':v<.01?'<1%':Math.round(v*100)+'%
   const tb=cf=>{const ts=Object.keys(CONF).filter(t=>CONF[t]===cf&&TD[t]&&TD[t].make>=.05);
     // by Make % until all 7 playoff spots in the conference are clinched, then by Super Bowl %
     const locked=ts.filter(t=>TD[t].make>=.995).length>=7;ts.sort(locked?(a,b)=>TD[b].sb-TD[a].sb:(a,b)=>TD[b].make-TD[a].make||TD[b].sb-TD[a].sb);
-    return `<table class="ot ${cf.toLowerCase()}"><tr><th>${cf}</th><th>Make</th><th>WC</th><th>R1 opp</th><th>SB</th></tr>${ts.map(t=>`<tr${c.my[t]?' class="own"':''}><td class="tm"${tst(t)}>${lg(t)}${esc(t)}${c.my[t]?` <i>${c.my[t]}</i>`:''}</td><td>${f(TD[t].make)}</td><td>${f(TD[t].wc)}</td><td class="r1${c.my[TD[t].opp]&&TD[t].oppP>=.15?' cl':''}" title="${TD[t].opp?pc0(TD[t].oppP)+' if they play Wild Card weekend':''}">${TD[t].bye>=.5?'bye':TD[t].opp&&TD[t].oppP>=.15?esc(TD[t].opp)+(TD[t].oppP<.9?' '+Math.round(TD[t].oppP*100)+'%':''):'–'}</td><td>${f(TD[t].sb)}</td></tr>`).join('')}</table>`};
+    return `<table class="ot ${cf.toLowerCase()}"><tr><th>${cf}</th><th>Make</th><th>WC</th><th>R1 opp</th><th>SB</th><th title="Players you've drafted">You</th><th title="Players the rest of the draft has taken">Field</th></tr>${ts.map(t=>`<tr${c.my[t]?' class="own"':''}><td class="tm"${tst(t)}>${lg(t)}${esc(t)}</td><td>${f(TD[t].make)}</td><td>${f(TD[t].wc)}</td><td class="r1${c.my[TD[t].opp]&&TD[t].oppP>=.15?' cl':''}" title="${TD[t].opp?pc0(TD[t].oppP)+' if they play Wild Card weekend':''}">${TD[t].bye>=.5?'bye':TD[t].opp&&TD[t].oppP>=.15?esc(TD[t].opp)+(TD[t].oppP<.9?' '+Math.round(TD[t].oppP*100)+'%':''):'–'}</td><td>${f(TD[t].sb)}</td><td class="dn${c.my[t]?' me':''}">${c.my[t]||'·'}</td><td class="dn">${c.opp[t]||'·'}</td></tr>`).join('')}</table>`};
   $('odds').innerHTML=`<div class="og">${tb('AFC')}${tb('NFC')}</div>`}
 function renderSum(c){if(!c.mine.length){$('sum').innerHTML='<span class="sub">No picks yet</span>';return}
   const tms=Object.keys(c.my).sort((a,b)=>c.my[b]-c.my[a]);const pairs=sbPairs(c),p5=pairs.filter(x=>x.k>=5).reduce((a,x)=>a+x.pr,0);
