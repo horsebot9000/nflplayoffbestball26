@@ -93,12 +93,13 @@ async function loadSchedule(){try{SCHED=await getData('schedule.json');
 function game(T,h,a,neutral){return Math.random()<pWin(T[h].r,T[a].r,!neutral)?h:a}
 function playoffs(T,field,acc){
   const champ={};
-  for(const conf of ['AFC','NFC']){const S=field[conf];
+  for(const conf of ['AFC','NFC']){const S=field[conf];if(acc._br){const k=S.join(',');acc._br[conf][k]=(acc._br[conf][k]||0)+1}
     S.forEach((c,i)=>{const A=acc[c];A.make++;A.seed[i]++;if(i===0)A.bye++;else{A.wc++;A.g++}});
     let alive=[S[0]];
     for(const [h,a] of [[1,6],[2,5],[3,4]]){const w=game(T,S[h],S[a]);alive.push(w);if(acc._wc){const k=S[h]+'|'+S[a];acc._wc[k]=(acc._wc[k]||0)+1}}
     alive.sort((x,y)=>S.indexOf(x)-S.indexOf(y));
     alive.forEach(c=>{acc[c].div++;acc[c].g++});
+    if(acc._dv)for(const [x,y] of [[alive[0],alive[3]],[alive[1],alive[2]]]){const k=x+'|'+y;acc._dv[k]=(acc._dv[k]||0)+1}
     const w1=game(T,alive[0],alive[3]),w2=game(T,alive[1],alive[2]);
     const cf=[w1,w2].sort((x,y)=>S.indexOf(x)-S.indexOf(y));
     cf.forEach(c=>{acc[c].conf++;acc[c].g++});
@@ -130,14 +131,17 @@ function run(teams,{iters=14,calN=3000,N=20000,onProgress}={}){
       {const pr=[e];if(t.cg>0.005)pr.push(Math.log(Math.max(.002,t.cg)/(Math.max(.5,acc[c].conf)/calN)));if(t.div>0.005)pr.push(0.5*Math.log(Math.max(.002,t.div)/(Math.max(.5,acc[c].div)/calN)));e=pr.reduce((x,y)=>x+y,0)/pr.length}
       t.r=Math.max(-9,Math.min(9,t.r+2.2*e))}
     onProgress&&onProgress((it+1)/(iters+1))}
-  const acc=blank(T),mu={};acc._wc={};
+  const acc=blank(T),mu={};acc._wc={};acc._br={AFC:{},NFC:{}};acc._dv={};
   for(let k=0;k<N;k++){const m=playoffs(T,draw(acc),acc);mu[m]=(mu[m]||0)+1}
   // Wild Card opponents: wcOpp[team][opp] = chance they meet in the Wild Card round; wcWin[team] = chance to win that game when playing in it
   const wcOpp={},wcWin={};for(const c in T){wcOpp[c]={};wcWin[c]=0}
   for(const k in acc._wc){const [h,a]=k.split('|'),pr=acc._wc[k]/N,ph=pWin(T[h].r,T[a].r,true);wcOpp[h][a]=pr;wcOpp[a][h]=pr;wcWin[h]+=pr*ph;wcWin[a]+=pr*(1-ph)}
   const res={};for(const c in T){const a=acc[c];res[c]={a:T[c].a||0,rs:SEASON?SEASON.pow[TI[c]]:0,wins:a.wins/N,make:a.make/N,bye:a.bye/N,wc:a.wc/N,div:a.div/N,conf:a.conf/N,sb:a.sb/N,win:a.win/N,eg:a.g/N,seed:a.seed.map(x=>x/N),r:T[c].r,wcOpp:wcOpp[c],wcWin:a.wc?wcWin[c]/(a.wc/N):0}}
   const matchups=Object.entries(mu).map(([k,v])=>[k,v/N]).sort((x,y)=>y[1]-x[1]);
-  return {res,matchups,N,seedMode}}
+  // most likely seedings per conference, and Divisional-round meetings (after reseeding)
+  const brackets={};for(const cf of ['AFC','NFC'])brackets[cf]=Object.entries(acc._br[cf]).map(([k,v])=>[k.split(','),v/N]).sort((x,y)=>y[1]-x[1]).slice(0,4);
+  const divOpp={};for(const c in T)divOpp[c]={};for(const k in acc._dv){const [a,b]=k.split('|'),pr=acc._dv[k]/N;divOpp[a][b]=(divOpp[a][b]||0)+pr;divOpp[b][a]=(divOpp[b][a]||0)+pr}
+  return {res,matchups,N,seedMode,brackets,divOpp,wcOpp}}
 
 
 const $=id=>document.getElementById(id);
