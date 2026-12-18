@@ -186,7 +186,7 @@ footer{padding:12px;color:var(--mute);font-size:12px;text-align:center}
 </div>
 <dialog id="card" aria-label="Player card"><button class="alt" id="cardx" aria-label="Close">Close</button><div id="cardbody"></div></dialog>
 <div class="shade" id="shade"></div>
-<!-- version Dec 18a -->
+<!-- version Dec 18b -->
 
 <script src="core.js"></script>
 <script>
@@ -375,7 +375,7 @@ function renderTrk(c){const m=c.mine,K=['QB','RB','WR','TE'],RN=['WC','Div','Con
   const pair=[topT('AFC'),topT('NFC')].filter(Boolean),pp=m.filter(p=>pair.includes(p.team)&&!p.out&&!p.bk),pc2=k=>pp.filter(p=>p.pos===k).length;
   const sbN={QB:1,RB:1,WR:2,TE:1},ck=(ok,t)=>`<span class="ck ${ok?'y1':'n1'}">${t} ${ok?'✓':'✗'}</span>`;
   const wcN=m.filter(p=>!p.out&&(TD[p.team]?.wc||0)>=.5).length;
-  const checks=m.length?`<div class="cks"><span class="lbl">SB lineup${pair.length?' ('+pair.join(' + ')+')':''}</span>${pair.length?Object.keys(sbN).map(k=>ck(pc2(k)>=sbN[k],k+(sbN[k]>1?' ×'+sbN[k]:''))).join(''):'<span class="sub">no stack yet</span>'}<span class="lbl" style="margin-left:8px">WC players</span>${ck(wcN>=6,wcN+' of 6')}</div>`:'';
+  const checks=m.length?`<div class="cks"><span class="lbl" title="Can your main AFC and NFC stacks fill a Super Bowl lineup on their own?">SB lineup${pair.length?': '+pair.join('+'):''}</span>${pair.length?Object.keys(sbN).map(k=>ck(pc2(k)>=sbN[k],`${k} ${Math.min(pc2(k),sbN[k])}/${sbN[k]}`)).join(''):'<span class="sub">no stack yet</span>'}<span class="lbl" style="margin-left:8px">WC players</span>${ck(wcN>=6,wcN+' of 6')}</div>`:'';
   $('trk').innerHTML=`<div class="tb"><h2>Your Team</h2><span class="ban">${banner}</span>${checks}</div><table class="tt"><tr><th></th><th class="l afh">AFC</th><th class="l nfh">NFC</th><th>Goal</th><th>Need</th>${RN.map(r=>`<th>${r}</th>`).join('')}</tr>${rows}<tr class="tot"><th></th><td class="l sub" colspan="2">Projected players playing each round</td><td><b>${m.length}</b></td><td></td>${tot.map(v=>`<td>${v.toFixed(1)}</td>`).join('')}</tr></table>`}
 function renderSnap(c){const m=c.mine;if(!m.length){$('snap').innerHTML='<div class="sline">No picks yet</div>';return}
   const st=Object.keys(c.my).filter(t=>c.my[t]>=2).sort((a,b)=>c.my[b]-c.my[a]);
