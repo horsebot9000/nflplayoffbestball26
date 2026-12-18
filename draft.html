@@ -186,7 +186,7 @@ footer{padding:12px;color:var(--mute);font-size:12px;text-align:center}
 </div>
 <dialog id="card" aria-label="Player card"><button class="alt" id="cardx" aria-label="Close">Close</button><div id="cardbody"></div></dialog>
 <div class="shade" id="shade"></div>
-<!-- version Dec 18c -->
+<!-- version Dec 18d -->
 
 <script src="core.js"></script>
 <script>
@@ -410,7 +410,7 @@ function renderSnap(c){const m=c.mine;if(!m.length){$('snap').innerHTML='<div cl
 function renderOdds(c){const f=v=>v>=.995?'99%':v<.01?'<1%':Math.round(v*100)+'%';
   const tb=cf=>{const ts=Object.keys(CONF).filter(t=>CONF[t]===cf&&TD[t]&&TD[t].make>=.05);
     // by Make % until all 7 playoff spots in the conference are clinched, then by Super Bowl %
-    const locked=ts.filter(t=>TD[t].make>=.995).length>=7;ts.sort(locked?(a,b)=>TD[b].sb-TD[a].sb:(a,b)=>TD[b].make-TD[a].make||TD[b].sb-TD[a].sb);
+    const locked=ts.filter(t=>TD[t].make>=.995).length>=7;const mk=t=>{const v=TD[t].make;return v>=.985?1:Math.round(v*100)/100};ts.sort(locked?(a,b)=>TD[b].sb-TD[a].sb:(a,b)=>mk(b)-mk(a)||TD[b].sb-TD[a].sb);
     return `<table class="ot ${cf.toLowerCase()}"><tr><th>${cf}</th><th>Make</th><th>WC</th><th>R1 opp</th><th>SB</th><th title="Players you've drafted">You</th><th title="Players the rest of the draft has taken">Field</th></tr>${ts.map(t=>`<tr${c.my[t]?' class="own"':''}><td class="tm"${tst(t)}>${lg(t)}${esc(t)}</td><td>${f(TD[t].make)}</td><td>${f(TD[t].wc)}</td><td class="r1${c.my[TD[t].opp]&&TD[t].oppP>=.15?' cl':''}" title="${TD[t].opp?pc0(TD[t].oppP)+' if they play Wild Card weekend':''}">${TD[t].bye>=.5?'bye':TD[t].opp&&TD[t].oppP>=.15?esc(TD[t].opp)+(TD[t].oppP<.9?' '+Math.round(TD[t].oppP*100)+'%':''):'–'}</td><td>${f(TD[t].sb)}</td><td class="dn${c.my[t]?' me':''}">${c.my[t]||'·'}</td><td class="dn">${c.opp[t]||'·'}</td></tr>`).join('')}</table>`};
   $('odds').innerHTML=`<div class="og">${tb('AFC')}${tb('NFC')}</div>`}
 // Bracket popup: the 4 most likely seedings per conference (or the one known bracket), plus each team's likeliest Wild Card and Divisional opponents
