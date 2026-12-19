@@ -238,7 +238,7 @@ function sizeTop(){const h=document.querySelector('header.top');if(h)document.do
 // ---- Draft Slots: per-slot breakdown ----
 let SV=0;
 function plUpside(p){const r=R&&R[p[2]],x=p[4]&&PD.byId[p[4]];if(!r)return 0;const cl=x?x.pr.cl:Math.max(0,30-p[3]*.25);
-  if(x&&(x.status==='CUT'||x.status==='RES'))return 0;return cl*(r.wc+r.div+(r.conf||0)+2*r.sb)}
+  if(isOut(x))return 0;return cl*(r.wc+r.div+(r.conf||0)+2*r.sb)}
 function slotView(){if(!R)return;const s=SV,my=picksOf(s);
   document.querySelectorAll('#slotpick button').forEach(b=>b.classList.toggle('on',+b.dataset.s===s));
   const st=SLOT?SLOT.tms.map(t=>({t,...SLOT.res[t][s],v:SLOT.res[t][s].core*R[t].sb})).sort((a,b)=>b.v-a.v):[];

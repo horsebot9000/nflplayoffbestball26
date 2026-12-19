@@ -60,10 +60,10 @@ function buildSeason(){
     else{let p=kalshiGameP(g),src='Kalshi';if(p===null&&g[6]!==null){p=1/(1+Math.exp(-g[6]/6.8));src='Line'}if(p===null)src='Model (no market yet)';rem.push({g,hi,ai,p,src,sd,sc,nt:g[8]})}}
   const S={b,rem,n,add};S.pow=fitPower(S);return S}
 function seasonDraw(T,S,acc){
-  const {b,rem,n}=S,w=b.w.slice(),l=b.l.slice(),t=b.t,dw=b.dw.slice(),dg=b.dg.slice(),cw=b.cw.slice(),cg=b.cg.slice(),h=b.h.slice(),hg=b.hg,rnd=new Float64Array(n);
+  const {b,rem,n}=S,w=b.w.slice(),l=b.l.slice(),t=b.t,dw=b.dw.slice(),dg=b.dg.slice(),cw=b.cw.slice(),cg=b.cg.slice(),h=b.h.slice(),hg=b.hg.slice(),rnd=new Float64Array(n);
   for(let i=0;i<n;i++)rnd[i]=Math.random();
   for(const x of rem){const H=T[TIX[x.hi]],A=T[TIX[x.ai]];const p=x.p!==null?x.p:pWin(S.pow[x.hi]+H.a,S.pow[x.ai]+A.a,!x.nt);const hw=Math.random()<p?1:0;
-    w[x.hi]+=hw;l[x.hi]+=1-hw;w[x.ai]+=1-hw;l[x.ai]+=hw;h[x.hi*n+x.ai]+=hw;h[x.ai*n+x.hi]+=1-hw;
+    w[x.hi]+=hw;l[x.hi]+=1-hw;w[x.ai]+=1-hw;l[x.ai]+=hw;h[x.hi*n+x.ai]+=hw;h[x.ai*n+x.hi]+=1-hw;hg[x.hi*n+x.ai]++;hg[x.ai*n+x.hi]++;
     if(x.sd){dw[x.hi]+=hw;dw[x.ai]+=1-hw;dg[x.hi]++;dg[x.ai]++}if(x.sc){cw[x.hi]+=hw;cw[x.ai]+=1-hw;cg[x.hi]++;cg[x.ai]++}}
   const wp=i=>(w[i]+.5*t[i])/Math.max(1,w[i]+l[i]+t[i]);
   const cmp=(a,c)=>{const i=TI[a],j=TI[c];let d=wp(j)-wp(i);if(Math.abs(d)>1e-9)return d;
@@ -73,7 +73,21 @@ function seasonDraw(T,S,acc){
   if(acc)for(let i=0;i<n;i++)acc[TIX[i]].wins+=w[i]+.5*t[i];
   const out={};for(const cf of ['AFC','NFC']){
     const winners=Object.values(DIVS[cf]).map(d=>d.slice().sort(cmp)[0]).sort(cmp);
-    const rest=Object.values(DIVS[cf]).flat().filter(c=>!winners.includes(c)).sort(cmp).slice(0,3);out[cf]=winners.concat(rest)}
+    const rest=Object.values(DIVS[cf]).flat().filter(c=>!winners.includes(c)).sort(cmp);out[cf]=winners.concat(rest.slice(0,3));out['_'+cf]=winners.concat(rest)}
+  return out}
+// Seeds the market has settled (or prices at 99%+) are fixed: Kalshi knows the real tiebreakers, the sim only goes as far as conference record.
+// L[cf][k] = team locked at seed k+1. Division winners fill open seeds 1-4, the best remaining teams fill open seeds 5-7.
+function seedLocks(teams){const L={AFC:Array(7).fill(null),NFC:Array(7).fill(null)};let n=0;
+  for(const c in teams){const sd=teams[c].seed;if(!CONF[c]||!sd)continue;sd.forEach((v,k)=>{if(v>=.99&&!L[CONF[c]][k]){L[CONF[c]][k]=c;n++}})}
+  return n?L:null}
+function lockSeeds(field,L){if(!L)return field;const out={};
+  for(const cf of ['AFC','NFC']){const lk=L[cf],full=field['_'+cf]||field[cf];if(!lk.some(Boolean)){out[cf]=field[cf];continue}
+    const res=lk.slice(),fixed=new Set(lk.filter(Boolean)),divDone=new Set(lk.slice(0,4).filter(Boolean).map(t=>DIVOF[t])),wins=[];
+    for(const t of full){const d=DIVOF[t];if(fixed.has(t)||divDone.has(d))continue;divDone.add(d);wins.push(t)}   // best team left in each open division
+    for(let k=0;k<4;k++)if(!res[k])res[k]=wins.shift()||null;
+    const used=new Set(res.filter(Boolean)),wc=full.filter(t=>!used.has(t));
+    for(let k=4;k<7;k++)if(!res[k])res[k]=wc.shift()||null;
+    out[cf]=res.filter(Boolean)}
   return out}
 function fitPower(S){ // points-scale power ratings from priced games (Kalshi or spread), shrunk toward a record-based prior
   const n=TIX.length,rec=recordsFromSched(),m=TIX.map(c=>{const x=rec[c],g=x.w+x.l+x.t;return g?((x.w+.5*x.t)/g-.5)*16:0}),r=m.slice(),obs=[];
@@ -114,7 +128,8 @@ function run(teams,{iters=14,calN=3000,N=20000,onProgress}={}){
   const seedMode=!SEASON&&Object.values(teams).some(x=>x.seed&&x.seed.some(v=>v>0));
   const OU=SEASON?seedOuTargets():{};
   if(seedMode)for(const c in T){const sd=teams[c].seed||[0,0,0,0,0,0,0];T[c].W=sd.map(v=>Math.max(0,v||0));T[c].W0=T[c].W.slice()}
-  const draw=acc=>SEASON?seasonDraw(T,SEASON,acc):seedMode?seasonSeeds(T):season(T);
+  const LOCK=SEASON?seedLocks(teams):null;
+  const draw=acc=>SEASON?lockSeeds(seasonDraw(T,SEASON,acc),LOCK):seedMode?seasonSeeds(T):season(T);
   const confTot={AFC:0,NFC:0};for(const c in teams){const x=teams[c];if(x.conf>0&&CONFOF[c])confTot[CONFOF[c]]+=x.conf}
   const sbTot=Object.values(teams).reduce((s,x)=>s+(x.make>0?x.sb:0),0);
   for(let it=0;it<iters;it++){
@@ -188,9 +203,13 @@ function matchPlayer(name,pos){const k=nkey(name);let c=(PD.idx[k]||[]);const by
   if(c.length>1)return c.slice().sort((a,b)=>PD.byId[b].logs.length-PD.byId[a].logs.length)[0];return null}
 // ---- player tags and card, shared by both pages ----
 const INJ={Q:'Questionable',D:'Doubtful',O:'Out',IR:'Injured reserve',PUP:'PUP list',SUS:'Suspended'};
-const isOut=x=>!!x&&(x.status==='CUT'||x.status==='RES'||(x.inj&&x.inj.s==='IR'));
+// Reserve/IR counts as out for the playoffs only when ESPN's expected return is after the Super Bowl, or there is no return date.
+const SB_DATE='2027-02-14'; // Super Bowl LXI; update each season
+const onIR=x=>!!x&&(x.status==='RES'||(x.inj&&x.inj.s==='IR'));
+const mayReturn=x=>onIR(x)&&!!(x.inj&&x.inj.ret)&&x.inj.ret<SB_DATE;
+const isOut=x=>!!x&&(x.status==='CUT'||(onIR(x)&&!mayReturn(x)));
 function playerTags(x){if(!x)return '';const t=[];
-  if(STATUS[x.status])t.push(`<span class="tag st">${STATUS[x.status]}</span>`);
+  if(STATUS[x.status])t.push(`<span class="tag st">${x.status==='RES'&&mayReturn(x)?'IR, may return':STATUS[x.status]}</span>`);
   const i=x.inj;if(i&&i.s&&!(i.s==='IR'&&x.status==='RES'))t.push(`<span class="tag inj i${esc(i.s)}" title="${esc([INJ[i.s]||i.s,i.what,i.prac].filter(Boolean).join(' · '))}">${esc(i.s)}</span>`);
   return t.join('')}
 function injHTML(x){const i=x&&x.inj;if(!i)return '';
