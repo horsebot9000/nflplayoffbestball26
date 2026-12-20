@@ -16,7 +16,7 @@ a{color:var(--acc2)}
 .top{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;background:#000;padding:10px 12px;border-bottom:3px solid var(--acc2);position:sticky;top:0;z-index:5}
 .top .live{color:var(--mute);font-size:12px;flex:1 1 auto}
 .main{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:10px;max-width:1800px;margin:0 auto}
-@media(min-width:1000px){.main{grid-template-columns:minmax(380px,560px) minmax(0,1fr)}.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:start}.gridcol{position:sticky;top:56px;align-self:start;max-height:calc(100vh - 68px);overflow:auto}}
+@media(min-width:1000px){.main{grid-template-columns:minmax(380px,560px) minmax(0,1fr)}.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:start}.gridcol{position:sticky;top:56px;align-self:start;max-height:calc(100vh - 74px);overflow:auto}}
 @media(max-width:999px){.gridcol{order:2}}
 .gridcol .panel{padding:8px}.gridcol{display:grid;gap:8px}
 .snap table{font-size:13px}.snap td{padding:4px 6px;white-space:normal;text-align:left}.snap td:first-child{color:var(--mute);font-size:11px;text-transform:uppercase;font-weight:700;width:6.5em}
@@ -141,6 +141,7 @@ footer{padding:12px;color:var(--mute);font-size:12px;text-align:center}
 .bl h2{margin-bottom:6px}.blg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.blh{font-weight:700;font-size:12px;color:var(--mute);border-bottom:1px solid var(--rule);padding-bottom:2px;margin-bottom:2px}
 .blr{display:flex;align-items:center;gap:4px;padding:2px 3px;border-radius:4px;font-size:13px;line-height:1.15}.blr .bn{flex:1;min-width:0;display:flex;flex-direction:column;overflow:hidden;white-space:nowrap}.blr .bn>*{overflow:hidden;text-overflow:ellipsis}.blr .pn{font-weight:700;text-align:left}.blr .sub{font-size:11px}.blr .sub img{width:12px;height:12px;vertical-align:-2px;margin-right:2px}
 .blr.own{box-shadow:inset 0 0 0 1px #fff}.bp{font-size:12px;font-weight:700;color:#ccc}.bp.lo{color:#ff6b6b}.bp.hi{color:var(--acc2)}
+.pj{width:100%}.pj td{text-align:right;padding-top:1px!important;padding-bottom:1px!important}.pj td.tm{text-align:left;font-weight:700}.pj th{text-align:right}.pj th:first-child{text-align:left}.pj tr.you td{background:rgba(255,255,255,.08);color:#fff;font-weight:700}.pj td.r1{color:var(--acc2);font-weight:700}.pj td.rl{color:#ff6b6b}
 </style></head><body>
 <header class="top">
 <h1>Draft Companion</h1>
@@ -150,7 +151,7 @@ footer{padding:12px;color:var(--mute);font-size:12px;text-align:center}
 </header>
 
 <div class="main">
-<aside class="gridcol"><div class="panel gridp"><div class="dg" id="grid"></div></div><div class="panel odds" id="odds"></div></aside>
+<aside class="gridcol"><div class="panel gridp"><div class="dg" id="grid"></div></div><div class="panel odds" id="odds"></div><div class="panel odds" id="proj"></div></aside>
 <div class="col">
   <div class="clock" id="clock"><button id="pastebtn" title="DraftKings Draft Board tab, Ctrl+A, Ctrl+C, then click here">Paste picks</button><div id="clockt"></div><span class="sp"></span><span id="pastemsg" class="pmsg"></span></div>
   <div class="panel trk" id="trk"></div>
@@ -184,7 +185,7 @@ footer{padding:12px;color:var(--mute);font-size:12px;text-align:center}
 </div>
 <dialog id="card" aria-label="Player card"><button class="alt" id="cardx" aria-label="Close">Close</button><div id="cardbody"></div></dialog>
 <div class="shade" id="shade"></div>
-<!-- version Dec 20a -->
+<!-- version Dec 20b -->
 
 <script src="core.js"></script>
 <script>
@@ -457,6 +458,22 @@ function wcCls(c){if(!c.mine.length)return '';const pace=c.wcExp/c.mine.length;r
 function sbPairs(c){const out=[];if(M.length){for(const [k,v] of M){const [a,n]=k.split('-');out.push({a,n,pr:v,k:(c.my[a]||0)+(c.my[n]||0)})}return out}
   const A=Object.keys(CONF).filter(t=>CONF[t]==='AFC'),N=Object.keys(CONF).filter(t=>CONF[t]==='NFC');const sa=A.reduce((x,t)=>x+(TD[t]?.sb||0),0)||1,sn=N.reduce((x,t)=>x+(TD[t]?.sb||0),0)||1;
   for(const a of A)for(const n of N){const pr=(TD[a]?.sb||0)/sa*(TD[n]?.sb||0)/sn;if(pr>0)out.push({a,n,pr,k:(c.my[a]||0)+(c.my[n]||0)})}return out}
+// Projected best-ball score by playoff round for every seat: each sim draws which teams play each round
+// (same draws for every seat), then takes the best QB, RB, 2 WR, TE, FLEX from that seat's live players.
+let projKey='',projVal=null;
+function projSeats(){const key=SEQ.join()+'|'+Object.values(TD).map(t=>t.r.join()).join();if(key===projKey)return projVal;
+  const ros=Array.from({length:S.T},()=>[]);SEQ.forEach((id,i)=>{const p=id&&byId.get(id);if(p)ros[own(i)].push(p)});
+  const tms=[...new Set(ros.flat().map(p=>p.team))],n=2000,out=ros.map(()=>[0,0,0,0]);let sd=12345;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+  const best=L=>{const by={QB:[],RB:[],WR:[],TE:[]};for(const x of L)by[x.pos]&&by[x.pos].push(x.v);for(const k in by)by[k].sort((a,b)=>b-a);
+    let t=(by.QB[0]||0)+(by.RB[0]||0)+(by.WR[0]||0)+(by.WR[1]||0)+(by.TE[0]||0);t+=Math.max(by.RB[1]||0,by.WR[2]||0,by.TE[1]||0);return t};
+  for(let k=0;k<n;k++)for(let r=0;r<4;r++){const al={};for(const t of tms){const d=TD[t];al[t]=d&&rnd()<d.r[r]}
+    ros.forEach((L,s)=>{out[s][r]+=best(L.filter(p=>al[p.team]&&!p.out).map(p=>({pos:p.pos,v:p.pg||0})))})}
+  projKey=key;projVal=out.map(a=>a.map(x=>x/n));return projVal}
+function renderProj(c){const el=$('proj');if(!R||!c.mine.length&&!S.gone.length){el.innerHTML='';return}
+  const v=projSeats(),tot=v.map(a=>a.reduce((x,y)=>x+y,0)),cols=[0,1,2,3].map(r=>v.map(a=>a[r])).concat([tot]);
+  const rk=(arr,s)=>1+arr.filter(x=>x>arr[s]+1e-9).length;
+  const ord_=[...v.keys()].sort((a,b)=>tot[b]-tot[a]);
+  el.innerHTML=`<table class="ot pj"><tr><th>Projected points</th><th>WC</th><th>DIV</th><th>CONF</th><th>SB</th><th>Total</th></tr>${ord_.map(s=>`<tr class="${s===S.seat-1?'you':''}"><td class="tm">${s===S.seat-1?'You':'S'+(s+1)}</td>${cols.map(arr=>{const k=rk(arr,s);return `<td class="${k===1?'r1':k===S.T?'rl':''}">${arr[s].toFixed(1)}</td>`}).join('')}</tr>`).join('')}</table>`}
 function renderPod(c){
   const rows=c.seats.map((m,s)=>{const st=Object.keys(m).filter(t=>m[t]>=2).sort((a,b)=>m[b]-m[a]);const qb=SEQ.map((id,i)=>[byId.get(id),i]).filter(([p,i])=>p&&own(i)===s&&p.pos==='QB').map(([p])=>p.team);
     return `<div class="seat"><b>Seat ${s+1}${s===S.seat-1?' (you)':''}</b>${st.length?st.map(t=>`${esc(t)}×${m[t]}`).join(', '):'<span class="sub">no stacks yet</span>'}${qb.length?` <span class="sub">QB ${qb.map(esc).join(', ')}</span>`:''}</div>`}).join('');
@@ -518,7 +535,7 @@ const LGA={JAC:'jax',WAS:'wsh'},lg=t=>t&&TCOL0[t]?`<img class="lg" src="https://
 const TCOL0={ARI:1,ATL:1,BAL:1,BUF:1,CAR:1,CHI:1,CIN:1,CLE:1,DAL:1,DEN:1,DET:1,GB:1,HOU:1,IND:1,JAC:1,KC:1,LV:1,LAC:1,LAR:1,MIA:1,MIN:1,NE:1,NO:1,NYG:1,NYJ:1,PHI:1,PIT:1,SF:1,SEA:1,TB:1,TEN:1,WAS:1};
 const TCOL={ARI:'#B0243F',ATL:'#D0283C',BAL:'#6A4FC0',BUF:'#1F5FD6',CAR:'#0085CA',CHI:'#E0581E',CIN:'#FB4F14',CLE:'#B8561F',DAL:'#2F6FD6',DEN:'#F57E2A',DET:'#0076B6',GB:'#3C8C40',HOU:'#C8102E',IND:'#1E5FBF',JAC:'#00838F',KC:'#E31837',LV:'#A5ACAF',LAC:'#0080C6',LAR:'#3768D8',MIA:'#008E97',MIN:'#7A45C2',NE:'#C60C30',NO:'#D3BC8D',NYG:'#2D5BD1',NYJ:'#18A05A',PHI:'#138A8F',PIT:'#FFB612',SF:'#C9243F',SEA:'#69BE28',TB:'#D50A0A',TEN:'#4B92DB',WAS:'#B33A3A'},tcol=t=>TCOL[t]||'#666',tst=t=>` style="border-left-color:${tcol(t)}"`;
 function shortName(n){const w=n.split(' ').filter(x=>!/^(Jr\.?|Sr\.?|II|III|IV|V)$/.test(x));return w.length>1?w[0][0]+'. '+w.slice(1).join(' '):n}
-function render(){derive();setRepl();const c=ctx();renderTrk(c);renderSnap(c);renderGrid(c);renderStack(c);renderClock(c);renderRec(c);renderBest(c);renderSum(c);renderOdds(c);renderBrk(c);renderBoard(c);renderMine(c);renderPod(c);}
+function render(){derive();setRepl();const c=ctx();renderTrk(c);renderSnap(c);renderGrid(c);renderStack(c);renderClock(c);renderRec(c);renderBest(c);renderSum(c);renderOdds(c);renderProj(c);renderBrk(c);renderBoard(c);renderMine(c);renderPod(c);}
 
 // ---- actions ----
 // mine=true: your pick. Otherwise it just goes on the gone list; order between you and others never matters.
