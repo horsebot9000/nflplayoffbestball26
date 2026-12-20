@@ -138,6 +138,9 @@ label{display:inline-flex;gap:6px;align-items:center}
 .note{color:var(--mute);font-size:12px;margin:.5em 0 0}
 footer{padding:12px;color:var(--mute);font-size:12px;text-align:center}
 .rounds{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:14px;text-align:center;font-size:11px;color:var(--mute)}.rounds span{background:rgba(255,255,255,.05);border-radius:4px;padding:7px 2px}.rounds b{display:block;font-family:"Roboto Condensed";font-size:19px;color:var(--acc2);line-height:1.1}.sub .conf{font-size:11px;font-weight:700;padding:1px 5px;border-radius:3px;background:rgba(255,255,255,.1);margin-left:2px}
+.bl h2{margin-bottom:6px}.blg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.blh{font-weight:700;font-size:12px;color:var(--mute);border-bottom:1px solid var(--rule);padding-bottom:2px;margin-bottom:2px}
+.blr{display:flex;align-items:center;gap:4px;padding:2px 3px;border-radius:4px;font-size:13px;line-height:1.15}.blr .bn{flex:1;min-width:0;display:flex;flex-direction:column;overflow:hidden;white-space:nowrap}.blr .bn>*{overflow:hidden;text-overflow:ellipsis}.blr .pn{font-weight:700;text-align:left}.blr .sub{font-size:11px}.blr .sub img{width:12px;height:12px;vertical-align:-2px;margin-right:2px}
+.blr.own{box-shadow:inset 0 0 0 1px #fff}.bp{font-size:12px;font-weight:700;color:#ccc}.bp.lo{color:#ff6b6b}.bp.hi{color:var(--acc2)}
 </style></head><body>
 <header class="top">
 <h1>Draft Companion</h1>
@@ -149,16 +152,12 @@ footer{padding:12px;color:var(--mute);font-size:12px;text-align:center}
 <div class="main">
 <aside class="gridcol"><div class="panel gridp"><div class="dg" id="grid"></div></div><div class="panel odds" id="odds"></div></aside>
 <div class="col">
-  <div class="clock" id="clock"><button id="pastebtn" title="DraftKings Draft Board tab, Ctrl+A, Ctrl+C, then click here">Paste picks</button><div id="clockt"></div><span class="sp"></span><span id="pastemsg" class="pmsg"></span><button class="alt" id="undo">Undo</button></div>
+  <div class="clock" id="clock"><button id="pastebtn" title="DraftKings Draft Board tab, Ctrl+A, Ctrl+C, then click here">Paste picks</button><div id="clockt"></div><span class="sp"></span><span id="pastemsg" class="pmsg"></span></div>
   <div class="panel trk" id="trk"></div>
-  <div class="duo"><div class="stackcol"><div class="panel">
-    <input id="q" type="search" placeholder="Find a player" autocomplete="off" aria-label="Find a player" style="width:100%">
-    <div id="fixbar"></div>
-    <div class="tiles" id="tiles"></div>
-  </div><div class="panel snap" id="snap"></div></div><div class="panel" id="rec"></div></div>
+  <div class="duo"><div class="stackcol"><div class="panel bl" id="bl"></div><div class="panel snap" id="snap"></div></div><div class="panel" id="rec"></div></div>
   <div class="panel sum" id="sum"></div>
   <details class="panel pop" data-k="board"><summary><h2>All Players</h2></summary>
-    <div class="ctl" style="margin-top:8px"><div class="chips" id="posf"></div><div class="chips" id="sortf"></div></div>
+    <div class="ctl" style="margin-top:8px"><input id="q" type="search" placeholder="Search" autocomplete="off" aria-label="Search players" style="flex:1;min-width:160px"><div class="chips" id="posf"></div><div class="chips" id="sortf"></div></div>
     <div class="list" id="board"></div>
     <button class="alt more" id="more">Show more</button>
   </details>
@@ -178,7 +177,6 @@ footer{padding:12px;color:var(--mute);font-size:12px;text-align:center}
     <input type="file" id="file" accept=".csv,text/csv" aria-label="DraftKings rankings CSV">
     <div class="ctl" style="margin-top:8px"><button class="alt" id="adpreset">Use built-in ADP</button></div>
     <p class="note" id="adpmsg"></p>
-    <h3>Keyboard</h3><p class="note" style="margin-top:0">Ctrl+V sync · 1-8 mark a tile taken · Shift+1-8 mine · type a name + Enter taken, Shift+Enter mine · Ctrl+Z undo</p>
     <h3>Weights</h3>
     <div class="grid3" id="tune"></div>
   </details>
@@ -186,7 +184,7 @@ footer{padding:12px;color:var(--mute);font-size:12px;text-align:center}
 </div>
 <dialog id="card" aria-label="Player card"><button class="alt" id="cardx" aria-label="Close">Close</button><div id="cardbody"></div></dialog>
 <div class="shade" id="shade"></div>
-<!-- version Dec 18e -->
+<!-- version Dec 20a -->
 
 <script src="core.js"></script>
 <script>
@@ -341,9 +339,9 @@ function renderRec(c){const el=$('rec');if(c.done){el.className='panel';el.inner
    head=`${c.onMe?'Your pick':'Your next pick'} ${ord(a)} <span class="pnum">(${a+1})</span>${b2<c.N?` <span class="then">then ${ord(b2)} (${b2+1})</span>`:''}`}
   const cmb=stackCombos(c,all);if(cmb.length)top=top.slice(0,6);
   el.className='panel'+(c.onMe?' me':'');
-  el.innerHTML=`<h2>${head}</h2>`+(cmb.length?`<div class="cmb"><div class="ch">Stack combos</div>${cmb.map(x=>`<div class="cr"><b class="ct"${tst(x.t)}>${lg(x.t)}${esc(x.t)}</b><span><b>${esc(sn(x.a.name))}</b> <span class="sub">${esc(x.a.pos)} ${x.A===c.cur?'now':ord(x.A)}</span> + <b>${esc(sn(x.b.name))}</b> <span class="sub">${esc(x.b.pos)} ${ord(x.B)}</span> <span class="${x.j>=.7?'ok':'warn'}">${Math.round(x.j*100)}% both</span></span>${c.onMe&&x.A===c.cur?`<button class="dft" data-id="${esc(x.a.id)}">Draft</button>`:''}</div>`).join('')}</div>`:'')+top.map((r,i)=>{const p=r.p,nm=p.nid?`<button class="pn nm" data-card="${esc(p.nid)}">${esc(p.name)}</button>`:`<b class="nm">${esc(p.name)}</b>`;
+  el.innerHTML=`<h2>${head}</h2>`+(cmb.length?`<div class="cmb"><div class="ch">Stack combos</div>${cmb.map(x=>`<div class="cr"><b class="ct"${tst(x.t)}>${lg(x.t)}${esc(x.t)}</b><span><b>${esc(sn(x.a.name))}</b> <span class="sub">${esc(x.a.pos)} ${x.A===c.cur?'now':ord(x.A)}</span> + <b>${esc(sn(x.b.name))}</b> <span class="sub">${esc(x.b.pos)} ${ord(x.B)}</span> <span class="${x.j>=.7?'ok':'warn'}">${Math.round(x.j*100)}% both</span></span></div>`).join('')}</div>`:'')+top.map((r,i)=>{const p=r.p,nm=p.nid?`<button class="pn nm" data-card="${esc(p.nid)}">${esc(p.name)}</button>`:`<b class="nm">${esc(p.name)}</b>`;
     return `<div class="rec"><span class="n1">${i+1}</span><span><span class="pos">${esc(p.pos)}</span>${nm} <span class="sub">${esc(p.team)} · ADP ${p.e.toFixed(1)}</span>${mv(p)}${wcv(p.team)}${playerTags(p.nid&&PD.byId[p.nid])}${c.onMe?'':` <span class="sub">${Math.round(r.av*100)}% there</span>`}</span>
-    ${c.onMe?`<button class="dft" data-id="${esc(p.id)}">Draft</button>`:''}<span class="why">${why(r,c)}</span></div>`}).join('')}
+    <span class="why">${why(r,c)}</span></div>`}).join('')}
 // Stack combos: same-team pairs you can realistically get with your next two picks (QB + pass catcher, QB + RB, or two pass catchers)
 const sn=n=>n.split(' ').slice(1).join(' ')||n;
 function stackCombos(c,all){let A=c.cur;while(A<c.N&&!isMine(A))A++;let B=A+1;while(B<c.N&&!isMine(B))B++;if(A>=c.N||B>=c.N)return [];
@@ -356,12 +354,12 @@ function stackCombos(c,all){let A=c.cur;while(A<c.N&&!isMine(A))A++;let B=A+1;wh
     const rb=x.p.pos==='RB'||y.p.pos==='RB',v=pa*x.s+pa*pb*(y.s+S.stackW*rel*(rb?1.1:qb?1.5:1));out.push({t:x.p.team,a:x.p,b:y.p,A,B,j:pa*pb,v})}
   const seen=new Set(),best=[];for(const o of out.filter(o=>o.j>=.4).sort((a,b)=>b.v-a.v)){const k=[o.a.id,o.b.id].sort().join();if(seen.has(k))continue;seen.add(k);best.push(o);if(best.length>=3)break}
   const top=all.slice().sort((a,b)=>b.s-a.s)[0];return best.length&&top&&best[0].v>=top.s*1.1?best:best.filter(o=>o.v>=(top?top.s:0)*1.1)}
-function renderTiles(c){const q=$('q').value.trim().toLowerCase();
-  let rows=P.filter(p=>q?!S.mine.includes(p.id):!c.taken.has(p.id));
-  if(q)rows=rows.filter(p=>p.name.toLowerCase().includes(q)||nkey(p.name).includes(nkey(q))||p.team.toLowerCase()===q);
-  rows=rows.sort((a,b)=>(a.out-b.out)||a.e-b.e).slice(0,8);
-  const full=S.gone.length>=S.T*S.R-S.R&&S.fix==null,mfull=S.mine.length>=S.R&&S.fix==null;
-  $('tiles').innerHTML=rows.map((p,i)=>`<div class="tile ${esc(p.pos)}"${tst(p.team)}><button class="tg" data-id="${esc(p.id)}" title="${S.fix!=null?'Swap into '+ord(S.fix):'Gone (key '+(i+1)+')'}"${full?' disabled':''}><span class="k">${i+1}</span><b>${esc(shortName(p.name))}</b><span class="sub">${S.gone.includes(p.id)?'gone · ':''}${lg(p.team)}${esc(p.pos)} ${esc(p.team)} · ${p.e.toFixed(0)}</span>${playerTags(p.nid&&PD.byId[p.nid])}</button><button class="me" data-id="${esc(p.id)}" title="My pick (Shift+${i+1})"${mfull?' disabled':''}>Mine</button></div>`).join('')||'<p class="note">No match.</p>'}
+function renderBest(c){const el=$('bl');if(c.done){el.innerHTML='';return}
+  const tm=new Set(Object.keys(c.my)),at=c.target>=0?ord(c.target):'';
+  const col=pos=>{const rows=P.filter(p=>p.pos===pos&&!c.taken.has(p.id)&&!p.out&&!p.bk).sort((a,b)=>a.e-b.e).slice(0,6);
+    return `<div class="blc"><div class="blh">${pos}</div>${rows.map(p=>{const b=backP(p,c),cl=b===null?'':b<.35?'lo':b>.75?'hi':'';const nm=p.nid?`<button class="pn" data-card="${esc(p.nid)}">${esc(shortName(p.name))}</button>`:`<b>${esc(shortName(p.name))}</b>`;
+      return `<div class="blr${tm.has(p.team)?' own':''}"><span class="bn">${nm}<span class="sub">${lg(p.team)}${esc(p.team)} · ${p.e.toFixed(0)}</span></span>${b===null?'':`<span class="bp ${cl}">${Math.round(b*100)}%</span>`}</div>`}).join('')||'<div class="sub">none</div>'}</div>`};
+  el.innerHTML=`<h2>Best left${at?` <span class="sub">% still there at ${at}</span>`:''}</h2><div class="blg">${['QB','RB','WR','TE'].map(col).join('')}</div>`}
 function confCls(c){if(!c.heavy)return '';const sh=Math.max(c.cc.AFC,c.cc.NFC)/c.ccN;return sh>=.85&&c.ccN>=6||sh===1&&c.ccN>=5?'bad':'warn'}
 // After a paste your own picks land in the taken list. For each of your spots already passed with no pick of yours,
 // ask which player was yours, offering the players logged around that spot.
@@ -439,12 +437,10 @@ function renderBoard(c){
     const nm=p.nid?`<button class="pn" data-card="${esc(p.nid)}">${esc(p.name)}</button>`:`<b>${esc(p.name)}</b>`;
     return `<div class="row"><span class="rk">${i+1}</span><span><span class="pos">${esc(p.pos)}</span>${nm} <span class="sub">${esc(p.team)}</span>${wcv(p.team)}${playerTags(p.nid&&PD.byId[p.nid])}</span>
     <span class="r"><b>${Math.round(r.s/mx*100)}</b> <span class="sub">ADP ${p.e.toFixed(1)}</span>${mv(p)}</span>
-    <span class="bb"><button class="dft" data-id="${esc(p.id)}">${S.fix!=null?'Swap in':'Draft'}</button>${S.fix!=null?'':`<button class="alt gn" data-id="${esc(p.id)}">Gone</button>`}</span>
     <span class="tg"><span class="sub">SB ${td?pct(td.sb):'–'} · Upside ${r.up?(r.uv>=0?'+':'')+r.uv.toFixed(1):'–'}</span> ${bp} ${r.tags.map(t=>`<span class="tag ${t[0]}">${esc(t[1])}</span>`).join('')}</span></div>`}).join('')||'<p class="note">No players match.</p>';
   $('more').hidden=rows.length<=show;
   $('posf').innerHTML=['ALL','QB','RB','WR','TE'].map(x=>`<button data-pos="${x}" aria-pressed="${S.pos===x}">${x==='ALL'?'All':x}</button>`).join('');
-  $('sortf').innerHTML=[['adp','ADP'],['best','Best'],['up','Upside'],['auto','Auto']].map(([k,l])=>`<button data-sort="${k}" aria-pressed="${S.sort===k}" title="${k==='auto'?'ADP while others pick, Best when you are up':''}">${l}</button>`).join('');
-  $('fixbar').innerHTML=S.fix!=null&&SEQ[S.fix]?`<div class="fixbar">Fixing ${ord(S.fix)} (${esc(byId.get(SEQ[S.fix])?.name||'?')}). Pick the right player. <button class="alt" id="fixx" style="min-height:28px;padding:2px 8px">Cancel</button></div>`:''}
+  $('sortf').innerHTML=[['adp','ADP'],['best','Best'],['up','Upside'],['auto','Auto']].map(([k,l])=>`<button data-sort="${k}" aria-pressed="${S.sort===k}" title="${k==='auto'?'ADP while others pick, Best when you are up':''}">${l}</button>`).join('');}
 function renderMine(c){
   const ex=[0,1,2,3].map(i=>c.mine.reduce((a,p)=>a+(TD[p.team]?TD[p.team].r[i]:0),0));
   const pairs=sbPairs(c),p5=pairs.filter(x=>x.k>=5).reduce((a,x)=>a+x.pr,0),p3=pairs.filter(x=>x.k>=3).reduce((a,x)=>a+x.pr,0);
@@ -522,8 +518,7 @@ const LGA={JAC:'jax',WAS:'wsh'},lg=t=>t&&TCOL0[t]?`<img class="lg" src="https://
 const TCOL0={ARI:1,ATL:1,BAL:1,BUF:1,CAR:1,CHI:1,CIN:1,CLE:1,DAL:1,DEN:1,DET:1,GB:1,HOU:1,IND:1,JAC:1,KC:1,LV:1,LAC:1,LAR:1,MIA:1,MIN:1,NE:1,NO:1,NYG:1,NYJ:1,PHI:1,PIT:1,SF:1,SEA:1,TB:1,TEN:1,WAS:1};
 const TCOL={ARI:'#B0243F',ATL:'#D0283C',BAL:'#6A4FC0',BUF:'#1F5FD6',CAR:'#0085CA',CHI:'#E0581E',CIN:'#FB4F14',CLE:'#B8561F',DAL:'#2F6FD6',DEN:'#F57E2A',DET:'#0076B6',GB:'#3C8C40',HOU:'#C8102E',IND:'#1E5FBF',JAC:'#00838F',KC:'#E31837',LV:'#A5ACAF',LAC:'#0080C6',LAR:'#3768D8',MIA:'#008E97',MIN:'#7A45C2',NE:'#C60C30',NO:'#D3BC8D',NYG:'#2D5BD1',NYJ:'#18A05A',PHI:'#138A8F',PIT:'#FFB612',SF:'#C9243F',SEA:'#69BE28',TB:'#D50A0A',TEN:'#4B92DB',WAS:'#B33A3A'},tcol=t=>TCOL[t]||'#666',tst=t=>` style="border-left-color:${tcol(t)}"`;
 function shortName(n){const w=n.split(' ').filter(x=>!/^(Jr\.?|Sr\.?|II|III|IV|V)$/.test(x));return w.length>1?w[0][0]+'. '+w.slice(1).join(' '):n}
-$('grid').onclick=e=>{const b=e.target.closest('.c.f');if(!b)return;const i=+b.dataset.i;S.fix=S.fix===i?null:i;render();$('q').focus()};
-function render(){derive();setRepl();const c=ctx();renderTrk(c);renderSnap(c);renderGrid(c);renderStack(c);renderClock(c);renderRec(c);renderTiles(c);renderSum(c);renderOdds(c);renderBrk(c);renderBoard(c);renderMine(c);renderPod(c);}
+function render(){derive();setRepl();const c=ctx();renderTrk(c);renderSnap(c);renderGrid(c);renderStack(c);renderClock(c);renderRec(c);renderBest(c);renderSum(c);renderOdds(c);renderBrk(c);renderBoard(c);renderMine(c);renderPod(c);}
 
 // ---- actions ----
 // mine=true: your pick. Otherwise it just goes on the gone list; order between you and others never matters.
@@ -532,15 +527,13 @@ function pick(id,mine){
   else{if(mine&&S.gone.includes(id)&&!S.mine.includes(id)&&S.mine.length<S.R){S.gone.splice(S.gone.indexOf(id),1);S.mine.push(id);S.hist.push(['m',id])}
     else{if(S.mine.includes(id)||S.gone.includes(id))return;
     if(mine){if(S.mine.length>=S.R)return;S.mine.push(id)}else{if(S.gone.length>=S.T*S.R-S.R)return;S.gone.push(id)}S.hist.push([mine?'m':'g',id])}}
-  $('q').value='';save();render();$('q').focus()}
-$('board').onclick=e=>{const d=e.target.closest('.dft');if(d)return pick(d.dataset.id,true);const g=e.target.closest('.gn');if(g)return pick(g.dataset.id);const n=e.target.closest('.pn');if(n)openCard(n.dataset.card)};
+  $('q').value='';save();render()}
+$('board').onclick=e=>{const n=e.target.closest('.pn');if(n)openCard(n.dataset.card)};
 function openCard(id){const x=PD.byId[id];if(!x)return;$('cardbody').innerHTML=cardHTML(id,R&&R[x.team],false);if(!$('card').open)$('card').showModal();$('card').scrollTop=0}
 $('cardx').onclick=()=>$('card').close();$('card').addEventListener('click',e=>{if(e.target===$('card'))$('card').close()});
-$('card').addEventListener('close',()=>$('q').focus());
-$('q').addEventListener('input',()=>{show=25;const c=ctx();renderTiles(c);renderBoard(c)});
-$('tiles').onclick=e=>{const m=e.target.closest('.me');if(m)return pick(m.dataset.id,true);const b=e.target.closest('.tile');if(b)pick(b.dataset.id)};
-$('rec').onclick=e=>{const d=e.target.closest('.dft');if(d)return pick(d.dataset.id,true);const n=e.target.closest('.pn');if(n)openCard(n.dataset.card)};
-$('q').addEventListener('keydown',e=>{if(e.key==='Enter'){const b=$('tiles').querySelector(e.shiftKey?'.me':'.tg');if(b&&!b.disabled)pick(b.dataset.id,e.shiftKey);else $('q').select()}else if(e.key==='Escape'){$('q').value='';S.fix=null;render()}});
+$('q').addEventListener('input',()=>{show=25;renderBoard(ctx())});
+$('bl').onclick=e=>{const n=e.target.closest('.pn');if(n)openCard(n.dataset.card)};
+$('rec').onclick=e=>{const n=e.target.closest('.pn');if(n)openCard(n.dataset.card)};
 // ---- paste sync: copy the draft board or pick list by hand, paste anywhere here ----
 // Every player name found in the text is marked gone (your own picks stay yours). Pasting again only adds what's new.
 function findNames(text){const T=' '+nkey(text.replace(/[^A-Za-z0-9'’.\- ]+/g,' '))+' ',hits=[],seen=new Set();
@@ -580,7 +573,7 @@ function pasteSync(text,quiet){const max=S.T*S.R,{cells,heads,mySeat}=parseBoard
   if(mySeat){S.seat=mySeat;$('seat').value=S.seat;if(heads.length===S.T)S.dkName=heads[mySeat-1]}
   const t=new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit',second:'2-digit'});
   // a Draft Board with no picks yet (e.g. before the draft starts): the board is the truth, so clear everything
-  if(!cells.length&&heads.length===S.T){S.lastPaste=text.slice(0,20000);S.mine=[];S.gone=[];S.hist=[];S.pn={};S.fix=null;$('pastemsg').textContent=`Synced ${t} · 0 picks`;save();render();$('q').focus();return}
+  if(!cells.length&&heads.length===S.T){S.lastPaste=text.slice(0,20000);S.mine=[];S.gone=[];S.hist=[];S.pn={};S.fix=null;$('pastemsg').textContent=`Synced ${t} · 0 picks`;save();render();return}
   if(cells.length){S.lastPaste=text.slice(0,20000);const byN=new Map();for(const c of cells)if(c.p&&!byN.has(c.n))byN.set(c.n,c.p.id);
     const ns=[...byN.keys()].sort((a,b)=>a-b),inPaste=new Set(byN.values()),mine=[],gone=[];S.pn={};for(const n of ns)S.pn[byN.get(n)]=n;
     for(const n of ns)(own(n-1)===S.seat-1?mine:gone).push(byN.get(n));
@@ -588,23 +581,21 @@ function pasteSync(text,quiet){const max=S.T*S.R,{cells,heads,mySeat}=parseBoard
     const before=S.mine.length+S.gone.length;S.mine=mine;S.gone=gone;S.hist=ns.map(n=>[own(n-1)===S.seat-1?'m':'g',byN.get(n)]);
     const miss=cells.filter(c=>!c.p).map(c=>c.name);
     $('pastemsg').textContent=`Synced ${t} · ${ns.length} picks${miss.length?' · not found: '+miss.join(', '):''}`;
-    save();render();$('q').focus();return}
+    save();render();return}
   // anything copied from DraftKings that isn't the Draft Board (e.g. the Players tab) is ignored rather than guessed at
   const found=findNames(text);
   if(found.length>=12||/draftkings|autodraft|on the clock|drafting now/i.test(text)){$('pastemsg').textContent='Nothing changed. Copy the Draft Board tab, not the Players tab.';return}
   if(!found.length){if(!quiet)$('pastemsg').textContent='No picks found. Open the Draft Board, press Ctrl+A then Ctrl+C, and try again.';return}
   let add=0;for(const p of found){if(S.mine.includes(p.id)||S.gone.includes(p.id))continue;if(S.gone.length>=max-S.R)break;S.gone.push(p.id);S.hist.push(['g',p.id]);add++}
-  $('pastemsg').textContent=`Synced ${t} · ${found.length} names`;save();render();$('q').focus()}
+  $('pastemsg').textContent=`Synced ${t} · ${found.length} names`;save();render()}
 document.addEventListener('paste',e=>{const t=(e.clipboardData||window.clipboardData).getData('text')||'';const a=document.activeElement;
   if(a&&a!==$('q')&&/INPUT|TEXTAREA/.test(a.tagName))return;if(a===$('q')&&t.length<40&&!/\n/.test(t))return;
   e.preventDefault();pasteSync(t)});
 $('pastebtn').onclick=async()=>{try{const t=await navigator.clipboard.readText();pasteSync(t)}catch(e){$('pastemsg').textContent='Your browser blocked the button. Press Ctrl+V instead.'}};
-function undo(){if(S.fix!=null){S.fix=null}else{const h=S.hist.pop();if(h){const L=h[0]==='m'?S.mine:S.gone;const i=L.lastIndexOf(h[1]);if(i>=0)L.splice(i,1)}}save();render();$('q').focus()}
-$('undo').onclick=undo;
+function undo(){if(S.fix!=null){S.fix=null}else{const h=S.hist.pop();if(h){const L=h[0]==='m'?S.mine:S.gone;const i=L.lastIndexOf(h[1]);if(i>=0)L.splice(i,1)}}save();render()}
 $('more').onclick=()=>{show+=25;renderBoard(ctx())};
 $('posf').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.pos=b.dataset.pos;save();renderBoard(ctx())};
 $('sortf').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.sort=b.dataset.sort;save();renderBoard(ctx())};
-$('fixbar').onclick=e=>{if(e.target.id==='fixx'){S.fix=null;render()}};
 $('seat').onchange=()=>{S.seat=+$('seat').value;save();if(S.lastPaste)pasteSync(S.lastPaste,true);else render()};
 $('nT').onchange=()=>{S.T=Math.max(2,Math.min(12,+$('nT').value||6));S.seat=Math.min(S.seat,S.T);save();renderSetup();render()};
 $('nR').onchange=()=>{S.R=Math.max(1,Math.min(20,+$('nR').value||12));save();render()};
@@ -630,9 +621,6 @@ $('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;const lines=
   for(const id of S.mine.concat(S.gone))if(!byId.has(id)){const [pos,...n]=id.split('|');const p={id,name:n.join('|'),pos,team:'',e:999,cl:0,pg:0,cf:1,out:false};P.push(p);byId.set(id,p)}
   save();renderSetup();render();if(lost)$('adpmsg').textContent+=` ${lost} drafted players were not in the file.`};
 $('adpreset').onclick=()=>{S.adpPrev=null;S.adp=null;S.adpName='';setPlayers();save();renderSetup();render()};
-document.addEventListener('keydown',e=>{const dg=/^Digit[1-8]$/.test(e.code)?+e.code.slice(5):0;if(dg&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!$('card').open&&(document.activeElement===$('q')?!$('q').value:!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))){const b=$('tiles').querySelectorAll(e.shiftKey?'.me':'.tg')[dg-1];if(b&&!b.disabled){e.preventDefault();pick(b.dataset.id,e.shiftKey)}return}
-  if(e.key==='z'&&(e.ctrlKey||e.metaKey)&&!$('card').open&&(document.activeElement===$('q')?!$('q').value:!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))){e.preventDefault();undo();return}
-  if(e.key==='/'&&document.activeElement!==$('q')&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();$('q').focus()}});
 
 // ---- odds: same live Kalshi feed and sim as the research page ----
 function simulate(){if(simBusy)return;simBusy=true;setTimeout(()=>{try{const out=run(teams,{iters:12,calN:2500,N:15000});R=out.res;M=out.matchups;BR=out.brackets;DV=out.divOpp||{};WO=out.wcOpp||{};render();renderPort()}finally{simBusy=false}},20)}
@@ -646,7 +634,7 @@ async function boot(){
   S.port=[];if(S.tgtV!==2){S.tgt=structuredClone(DEF.tgt);S.tgtV=2}
   if(!S.v){S.v=2;if(S.sort==='auto')S.sort='adp'}
   if(S.picks){S.mine=[];S.gone=[];S.picks.forEach((id,i)=>(isMine(i)?S.mine:S.gone).push(id));S.hist=S.picks.map((id,i)=>[isMine(i)?'m':'g',id]);delete S.picks}S.fix=null;S.open=S.open||{};for(const d of document.querySelectorAll('details[data-k]')){const k=d.dataset.k;if(k in S.open)d.open=S.open[k];d.addEventListener('toggle',()=>{S.open[k]=d.open;save()})}
-  setPlayers();renderSetup();render();renderPort();$('q').focus();
+  setPlayers();renderSetup();render();renderPort();
   const pl=getData('players.json').then(d=>{PD.byId=d.players;PD.lastWeek=d.last_week;
     for(const id in PD.byId){const x=PD.byId[id];x.pr=projOf(x);const k=nkey(x.n);(PD.idx[k]=PD.idx[k]||[]).push(id);const w=k.split(' ');if(w.length>1){const ik=x.pos+'|'+w[0][0]+'|'+w.slice(1).join(' ');(PD.ini[ik]=PD.ini[ik]||[]).push(id)}}
     PD.ready=true;setPlayers();render()}).catch(()=>{});
