@@ -146,7 +146,7 @@ footer{padding:12px;color:var(--mute);font-size:12px;text-align:center}
 <header class="top">
 <h1>Draft Companion</h1>
 <span class="live" id="live">Loading odds…</span>
-<nav class="nav" id="nav"><button data-pop="board">Players</button><button data-pop="mine">Team Details</button><button data-pop="stk">Stack Targets</button><button data-pop="pod">Pod Stacks</button><button data-pop="brk">Bracket</button><button data-pop="setup">Setup</button><button class="reset" id="reset">Reset draft</button></nav>
+<nav class="nav" id="nav"><button data-pop="board">Players</button><button data-pop="mine">Team Details</button><button data-pop="stk">Stack Targets</button><button data-pop="pod">Pod Stacks</button><button data-pop="brk">Bracket</button><button data-pop="port">Portfolio</button><button data-pop="setup">Setup</button><button class="reset" id="reset">Reset draft</button></nav>
 <a href="./">Research</a>
 </header>
 
@@ -173,7 +173,6 @@ footer{padding:12px;color:var(--mute);font-size:12px;text-align:center}
       <label>Your seat<select id="seat" aria-label="Your seat"></select></label>
     </div>
     <div class="ctl" style="margin-top:10px"><button class="alt" id="newd">New draft</button></div>
-    <p class="note" id="savemsg"></p>
     <h3>ADP</h3>
     <input type="file" id="file" accept=".csv,text/csv" aria-label="DraftKings rankings CSV">
     <div class="ctl" style="margin-top:8px"><button class="alt" id="adpreset">Use built-in ADP</button></div>
@@ -181,11 +180,15 @@ footer{padding:12px;color:var(--mute);font-size:12px;text-align:center}
     <h3>Weights</h3>
     <div class="grid3" id="tune"></div>
   </details>
+  <details class="panel pop" data-k="port"><summary><h2>Portfolio</h2></summary>
+    <div class="ctl" style="margin-top:10px"><button id="save">Save this draft</button><span class="note" id="savemsg" style="margin:0"></span></div>
+    <div id="port" style="margin-top:10px"></div>
+  </details>
 </div>
 </div>
 <dialog id="card" aria-label="Player card"><button class="alt" id="cardx" aria-label="Close">Close</button><div id="cardbody"></div></dialog>
 <div class="shade" id="shade"></div>
-<!-- version Dec 20b -->
+<!-- version Dec 22b -->
 
 <script src="core.js"></script>
 <script>
@@ -481,7 +484,7 @@ function renderPod(c){
   $('pod').innerHTML=`${rows}${hot.length?`<p class="note">Most taken by others: ${hot.map(t=>`${esc(t)} ${c.opp[t]}`).join(', ')}</p>`:''}`}
 function renderLog(){return;
   $('log').innerHTML=SEQ.map((id,i)=>{if(!id)return '';const p=byId.get(id);return `<button data-i="${i}" class="${isMine(i)?'mine':''}${S.fix===i?' fix':''}">${ord(i)} · S${own(i)+1} · ${p?`${esc(p.name)} <span class="sub">${esc(p.pos)} ${esc(p.team)}</span>`:esc(id)}</button>`}).reverse().join('')||'<p class="note">No picks yet.</p>'}
-function renderPort(){return;
+function renderPort(){
   const n=S.port.length;if(!n){$('port').innerHTML='<p class="note">No saved drafts.</p>';return}
   const ex={},st={};for(const d of S.port){const c={};d.teams.forEach(t=>c[t]=(c[t]||0)+1);for(const t in c){ex[t]=(ex[t]||0)+1;if(c[t]>=2)st[t]=(st[t]||0)+1}}
   const ts=Object.keys(ex).sort((a,b)=>(st[b]||0)-(st[a]||0)||ex[b]-ex[a]);
@@ -624,7 +627,14 @@ $('nav').onclick=e=>{const b=e.target.closest('[data-pop]');if(b)openPop(b.datas
 document.querySelectorAll('details.pop>summary').forEach(x=>x.addEventListener('click',e=>e.preventDefault()));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closePop()});
 $('reset').onclick=()=>$('newd').click();
-$('newd').onclick=()=>{if((S.mine.length||S.gone.length)&&!confirm('Clear this draft? Save it to your portfolio first if you want to keep it.'))return;S.mine=[];S.gone=[];S.hist=[];S.fix=null;S.lastPaste='';S.pn={};S.heads=null;S.xp={};$('pastemsg').textContent='';closePop();save();setPlayers();render()};
+$('newd').onclick=()=>{if((S.mine.length||S.gone.length)&&!confirm('Clear this draft? Save it to your portfolio first if you want to keep it.'))return;S.mine=[];S.gone=[];S.hist=[];S.fix=null;S.lastPaste='';S.pn={};S.heads=null;S.xp={};$('pastemsg').textContent='';$('savemsg').textContent='';closePop();save();setPlayers();render()};
+// saving the same draft again (same seat, every saved player still on the roster) updates it instead of adding a second copy
+$('save').onclick=()=>{const c=ctx();if(!c.mine.length){$('savemsg').textContent='No picks yet.';return}
+  const names=c.mine.map(p=>p.name),i=S.port.findIndex(d=>d.seat===S.seat&&d.names.every(n=>names.includes(n)));
+  const d={at:new Date().toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}),seat:S.seat,teams:c.mine.map(p=>p.team),names};
+  if(i<0)S.port.push(d);else S.port[i]=d;
+  save();$('savemsg').textContent=`${i<0?'Saved':'Updated'} (${names.length} of ${S.R} picks).`;renderPort();render()};
+$('port').onclick=e=>{const b=e.target.closest('[data-del]');if(!b||!confirm('Delete this saved draft?'))return;S.port.splice(+b.dataset.del,1);save();$('savemsg').textContent='';renderPort();render()};
 $('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;const lines=(await f.text()).split(/\r?\n/);
   const split=l=>{const o=[];let q=false,x='';for(const ch of l){if(ch==='"')q=!q;else if(ch===','&&!q){o.push(x);x=''}else x+=ch}o.push(x);return o.map(s=>s.trim())};
   const h=split(lines[0]).map(s=>s.toLowerCase()),iN=h.indexOf('name'),iP=h.indexOf('position'),iA=h.indexOf('adp'),iT=h.indexOf('team');
@@ -648,7 +658,7 @@ async function loadLive(){
   catch(e){$('live').textContent='Live odds unavailable · using saved snapshot';$('live').title=e.message}}
 async function boot(){
   try{S=Object.assign(structuredClone(DEF),JSON.parse(localStorage.getItem(KEY))||{})}catch(e){S=structuredClone(DEF)}
-  S.port=[];if(S.tgtV!==2){S.tgt=structuredClone(DEF.tgt);S.tgtV=2}
+  if(!Array.isArray(S.port))S.port=[];if(S.tgtV!==2){S.tgt=structuredClone(DEF.tgt);S.tgtV=2}
   if(!S.v){S.v=2;if(S.sort==='auto')S.sort='adp'}
   if(S.picks){S.mine=[];S.gone=[];S.picks.forEach((id,i)=>(isMine(i)?S.mine:S.gone).push(id));S.hist=S.picks.map((id,i)=>[isMine(i)?'m':'g',id]);delete S.picks}S.fix=null;S.open=S.open||{};for(const d of document.querySelectorAll('details[data-k]')){const k=d.dataset.k;if(k in S.open)d.open=S.open[k];d.addEventListener('toggle',()=>{S.open[k]=d.open;save()})}
   setPlayers();renderSetup();render();renderPort();
