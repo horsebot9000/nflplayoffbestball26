@@ -178,12 +178,13 @@ const relayUrl=(()=>{const q=new URLSearchParams(location.search).get('relay');i
   return localStorage.getItem('oddsRelay')||RELAY_URL})();
 async function getJSON(u){const r=await fetch(u,{cache:'no-store'});const d=await r.json().catch(()=>({error:'not JSON (HTTP '+r.status+')'}));
   if(!r.ok||d.error)throw new Error(d.error||('HTTP '+r.status));return d}
+async function getOddsFile(){try{return await getJSON('odds.json?t='+Date.now())}catch(e){return getJSON('data/odds.json?t='+Date.now()).catch(()=>{throw e})}}
 async function getOdds(){
   let why='';
   if(relayUrl){try{const d=await getJSON(relayUrl);d.via='relay';
-    try{const f=await getJSON('odds.json?t='+Date.now());for(const c in f.teams||{}){const x=d.teams[c]=d.teams[c]||{};for(const k of ['div','cg'])if(x[k]===undefined)x[k]=f.teams[c][k]}if(!d.games)d.games=f.games;if(!d.seedou)d.seedou=f.seedou}catch(e){}
+    try{const f=await getOddsFile();for(const c in f.teams||{}){const x=d.teams[c]=d.teams[c]||{};for(const k of ['div','cg'])if(x[k]===undefined)x[k]=f.teams[c][k]}if(!d.games)d.games=f.games;if(!d.seedou)d.seedou=f.seedou}catch(e){}
     return d}catch(e){why='live relay: '+(e.message||e)}}
-  try{const d=await getJSON('odds.json?t='+Date.now());d.via='file';d.why=why;return d}
+  try{const d=await getOddsFile();d.via='file';d.why=why;return d}
   catch(e){throw new Error((why?why+'; ':'')+'odds.json: '+e.message)}}
 // ---- nflverse player data: current teams, game logs, projections ----
 const PD={ready:false,byId:{},idx:{},ini:{},updated:null,lastWeek:0};

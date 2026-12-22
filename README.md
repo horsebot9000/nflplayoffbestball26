@@ -16,6 +16,8 @@ Kalshi refuses API calls made from a web page, so the page can't call Kalshi its
    server side each time you hit "Refresh live odds" (cached 20 seconds). Setup below.
 2. **`odds.json`**, rebuilt by the GitHub Actions workflow about every 10 minutes. For a fresh pull,
    go to Actions > "Refresh Kalshi odds and publish site" > Run workflow (about a minute).
+   If Kalshi rate-limits the workflow it waits and retries; if it still fails, the last good odds
+   (`data/odds.json`) stay up and the run is marked failed.
 3. The Dec 8 snapshot built into the page, if both fail.
 
 The page rechecks every 5 minutes.

@@ -644,7 +644,7 @@ function simulate(){if(simBusy)return;simBusy=true;setTimeout(()=>{try{const out
 async function loadLive(){
   try{const d=await getOdds();if(!d.teams||!Object.keys(d.teams).length)throw new Error('no NFL markets');
     teams=fromLive(d);let at=new Date(d.updated);if(isNaN(at))at=new Date();
-    $('live').textContent=`Kalshi ${d.via==='relay'?'live':'feed'} · ${at.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}`;simulate()}
+    $('live').textContent=`Kalshi ${d.via==='relay'?'live':'feed'} · ${at.toLocaleString([],{...(Date.now()-at>12*36e5?{month:'short',day:'numeric'}:{}),hour:'numeric',minute:'2-digit'})}`;simulate()}
   catch(e){$('live').textContent='Live odds unavailable · using saved snapshot';$('live').title=e.message}}
 async function boot(){
   try{S=Object.assign(structuredClone(DEF),JSON.parse(localStorage.getItem(KEY))||{})}catch(e){S=structuredClone(DEF)}

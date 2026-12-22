@@ -26,12 +26,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Pull Kalshi odds
+      - name: Copy the pages
         run: |
           mkdir -p _site
           cp index.html draft.html core.js _site/ && cp -r data _site/
-          python3 serve.py --once > _site/odds.json
-          python3 -c "import json;d=json.load(open('_site/odds.json'));print(d['updated'],d['season'],d['counts'],len(d['teams']),'teams')"
+
+      - name: Pull Kalshi odds
+        id: odds
+        continue-on-error: true   # the last good odds stay up if Kalshi is down; the last step still marks the run failed
+        run: |
+          if [ -s data/odds.json ]; then cp data/odds.json _site/odds.json; fi
+          python3 serve.py --once > odds.tmp
+          python3 -c "import json;d=json.load(open('odds.tmp'));print(d['updated'],d['season'],d['counts'],len(d['teams']),'teams');assert len(d['teams'])>=30,'too few teams'"
+          mv odds.tmp _site/odds.json
 
       - name: Pull nflverse schedule and results
         continue-on-error: true
@@ -44,6 +51,19 @@ jobs:
         run: |
           python3 scripts/build_players.py > players.tmp && mv players.tmp _site/players.json
           python3 -c "import json;d=json.load(open('_site/players.json'));print(d['season'],'through week',d['last_week'],len(d['players']),'players')"
+
+      - name: Save a fallback copy of the data files on main (only when they change)
+        continue-on-error: true
+        run: |
+          mkdir -p data
+          for f in players.json schedule.json; do [ -s "_site/$f" ] && python3 -c "import json,sys;d=json.load(open('_site/$f'));d.pop('updated',None);json.dump(d,open('data/$f','w'),separators=(',',':'))"; done
+          if [ "${{ steps.odds.outcome }}" = "success" ]; then cp _site/odds.json data/odds.json; fi
+          git add data
+          if ! git diff --cached --quiet; then
+            git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Update data snapshot"
+            git push && sleep 20   # let GitHub queue the Pages build this push starts, so the next step waits for it
+          fi
+          rm -rf _site/data && cp -r data _site/
 
       - name: Let any branch-based Pages build finish first, so this deploy (with the data files) lands last
         env:
@@ -68,24 +88,13 @@ jobs:
         if: steps.deploy.outcome == 'failure'
         uses: actions/deploy-pages@v4
 
-      - name: Save a fallback copy of the data files on main (only when they change)
-        continue-on-error: true
-        run: |
-          mkdir -p data
-          for f in players.json schedule.json; do [ -s "_site/$f" ] && python3 -c "import json,sys;d=json.load(open('_site/$f'));d.pop('updated',None);json.dump(d,open('data/$f','w'),separators=(',',':'))"; done
-          git add data
-          if ! git diff --cached --quiet; then
-            git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Update nflverse data snapshot"
-            git push
-          fi
-
       - name: Check the live site serves the data files
         run: |
           sleep 30
           curl -sf "https://horsebot9000.github.io/nflplayoffbestball26/?t=$(date +%s)" | grep -c "setTab(" || echo "MISSING index.html tabs"
           curl -sf "https://horsebot9000.github.io/nflplayoffbestball26/core.js?t=$(date +%s)" | grep -c "getData(" || echo "MISSING core.js"
           curl -sf "https://horsebot9000.github.io/nflplayoffbestball26/draft.html?t=$(date +%s)" | grep -c "Draft Companion" || echo "MISSING draft.html"
-          for f in odds.json players.json schedule.json data/players.json; do
+          for f in odds.json players.json schedule.json data/players.json data/odds.json; do
             curl -sf "https://horsebot9000.github.io/nflplayoffbestball26/$f?t=$(date +%s)" | head -c 120 || echo "MISSING $f"; echo
           done
 
@@ -94,3 +103,9 @@ jobs:
           curl -sL -D hdr.txt -o relay.json -H "Origin: https://horsebot9000.github.io" "https://script.google.com/macros/s/AKfycbw2DqHYZhJBNgxr-HXkTtuBWNd5gOEklwo-zyGin-HrdzjSPGIY_MbnO9RRgiX18jkfgA/exec" || true
           grep -i -E "^(HTTP|access-control-allow-origin)" hdr.txt || true
           python3 -c "import json;d=json.load(open('relay.json'));print('relay', d.get('error') or (d['updated'], d['counts'], len(d['teams']), 'teams', 'games' in d))" || echo "relay not JSON"
+
+      - name: Report a failed Kalshi pull
+        if: steps.odds.outcome == 'failure'
+        run: |
+          echo "::error::Kalshi odds were not refreshed. The site was published with the last good odds."
+          exit 1

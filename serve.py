@@ -8,7 +8,7 @@ Needs only Python 3.8+ (no installs). It serves this folder and adds:
   /kalshi/<path>    raw pass-through to Kalshi's public read-only API
 Kalshi's market-data endpoints are public and need no account or key.
 """
-import json, os, sys, time, urllib.request, urllib.parse
+import json, os, random, sys, time, urllib.error, urllib.request, urllib.parse
 from datetime import datetime, timezone
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 
@@ -19,14 +19,31 @@ SERIES = {"make": "KXNFLPLAYOFF", "sb": "KXSB", "afc": "KXNFLAFCCHAMP",
           "nfc": "KXNFLNFCCHAMP", "seed": "KXNFLSEED", "rq": "KXNFLROUNDQUAL"}
 ALIAS = {"JAX": "JAC", "LA": "LAR", "WSH": "WAS", "LVR": "LV"}
 _cache = {"t": 0, "body": None}
+ONCE = "--once" in sys.argv
+GAP_S = 0.5                      # minimum time between Kalshi calls
+RETRIES = 6 if ONCE else 2       # the scheduled job can wait out a rate limit; a page load can't
+MAX_WAIT_S = 60 if ONCE else 5
+_last = {"t": 0}
 
 
 def get(path, params):
     url = f"{API}/{path}?{urllib.parse.urlencode(params)}"
     req = urllib.request.Request(url, headers={"Accept": "application/json",
                                                "User-Agent": "playoff-bestball-local/1.0"})
-    with urllib.request.urlopen(req, timeout=20) as r:
-        return json.load(r)
+    for attempt in range(RETRIES + 1):
+        time.sleep(max(0, _last["t"] + GAP_S - time.monotonic()))
+        _last["t"] = time.monotonic()
+        try:
+            with urllib.request.urlopen(req, timeout=20) as r:
+                return json.load(r)
+        except urllib.error.HTTPError as e:
+            if attempt == RETRIES or (e.code != 429 and e.code < 500):
+                raise
+            asked = e.headers.get("Retry-After") or ""
+            wait = max(int(asked) if asked.isdigit() else 0, 5 * 2 ** attempt)
+            wait = min(wait, MAX_WAIT_S) + random.random()
+            print(f"Kalshi HTTP {e.code} on {params.get('series_ticker', path)}, retrying in {wait:.0f}s", file=sys.stderr)
+            time.sleep(wait)
 
 
 def markets(series, **extra):
@@ -154,7 +171,7 @@ class H(SimpleHTTPRequestHandler):
 
 if __name__ == "__main__":
     os.chdir(os.path.dirname(os.path.abspath(__file__)))
-    if "--once" in sys.argv:          # print the odds and exit, for a quick check
+    if ONCE:          # print the odds and exit, for a quick check
         print(json.dumps(build(), indent=1))
         sys.exit()
     print(f"Serving on http://localhost:{PORT}  (Ctrl+C to stop)")
