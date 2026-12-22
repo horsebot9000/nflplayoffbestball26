@@ -1,0 +1,25 @@
+name: Relay check
+on:
+  push:
+    branches: [claude/project-thread-qvqg2e]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - run: |
+          OLD=AKfycbw2DqHYZhJBNgxr-HXkTtuBWNd5gOEklwo-zyGin-HrdzjSPGIY_MbnO9RRgiX18jkfgA
+          NEW=AKfycbxxxhv4smUW4HNPakfgIkW_QxZdgyFQITz8l95uRC0y7XUM_OvvDtIoCAQ08BpZb3uy
+          for k in OLD NEW; do
+            curl -sL -D h.txt -o $k.json -H "Origin: https://horsebot9000.github.io" "https://script.google.com/macros/s/${!k}/exec"
+            echo "== $k"; grep -iE "^(HTTP|access-control-allow-origin|content-type)" h.txt
+            head -c 200 $k.json; echo
+          done
+          python3 - <<'P'
+          import json
+          o,n=json.load(open('OLD.json')),json.load(open('NEW.json'))
+          for k,d in(('OLD',o),('NEW',n)):
+              t=d.get('teams',{});print('RES',k,d.get('error'),d.get('updated'),d.get('season'),d.get('counts'),sorted(d),{f:sum(x.get(f) is not None for x in t.values()) for f in('make','sb','conf','div','cg','cname')},'seeds',sum(any(v is not None for v in x['seed']) for x in t.values()))
+          T=n['teams'];print('RES missing teams',set(o['teams'])-set(T),'max diff',{f:max(abs((T[c].get(f) or 0)-(o['teams'][c].get(f) or 0)) for c in T) for f in('make','sb','conf')})
+          print('RES sums div',sum(x.get('div') or 0 for x in T.values()),'cg',sum(x.get('cg') or 0 for x in T.values()),{c:(T[c].get('div'),T[c].get('cg'),T[c].get('conf')) for c in('SF','BUF','KC')})
+          P
