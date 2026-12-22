@@ -18,9 +18,15 @@ Kalshi refuses API calls made from a web page, so the page can't call Kalshi its
    go to Actions > "Refresh Kalshi odds and publish site" > Run workflow (about a minute).
    If Kalshi rate-limits the workflow it waits and retries; if it still fails, the last good odds
    (`data/odds.json`) stay up and the run is marked failed.
-3. The Dec 8 snapshot built into the page, if both fail.
+3. Nothing. There is no saved snapshot: if both fail, the odds columns stay blank.
 
 The page rechecks every 5 minutes.
+
+## Old data
+- Odds over 30 minutes old get a yellow bar with their age. Odds over 6 hours old are not used.
+- Injuries, player stats and schedule show a warning after 12 hours, or when final scores or a week of stats are missing.
+- ADP shows its date (`ADP_DATE` in `core.js`, change it with every ADP update) and a warning after 2 days.
+  An open tab asks for a reload when newer ADP is on the site. An uploaded ADP file is dropped once the built-in list is newer.
 
 ## Set up the live relay (5 minutes, free)
 1. Go to https://script.google.com > New project. Replace the code with `apps-script/Code.gs`. Save.

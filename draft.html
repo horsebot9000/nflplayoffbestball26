@@ -185,9 +185,9 @@ footer{padding:12px;color:var(--mute);font-size:12px;text-align:center}
 </div>
 <dialog id="card" aria-label="Player card"><button class="alt" id="cardx" aria-label="Close">Close</button><div id="cardbody"></div></dialog>
 <div class="shade" id="shade"></div>
-<!-- version Dec 20b -->
+<!-- version Dec 22 -->
 
-<script src="core.js"></script>
+<script src="core.js?v=2"></script>
 <script>
 {
 const KEY='draftCompanion.v1';
@@ -374,7 +374,7 @@ function renderTrk(c){const m=c.mine,K=['QB','RB','WR','TE'],RN=['WC','Div','Con
   const rows=K.map((k,ki)=>{const ps=m.filter(p=>p.pos===k).sort((a,b)=>a.e-b.e),h=ps.length,[lo,hi]=S.tgt[k];
     const need=h>=hi?'<span class="nd full">full</span>':miss[k]?`<span class="nd ${urgent(k)?'r':'y'}">need ${miss[k]}</span>`:(c.wcl&&m.length>=3&&c.wcl.hole[k]>=.25?'<span class="nd y">need WC</span>':'<span class="nd g">ok</span>');
     const cf=x=>ps.filter(p=>CONF[p.team]===x).map(pl).join('');
-    return `<tr><th>${k}</th><td class="pl cfa">${cf('AFC')}</td><td class="pl cfn">${cf('NFC')}</td><td class="hv"><b>${h}</b> of ${k==='WR'?lo+'-'+hi:lo}</td><td>${need}</td>${RN.map((_,i)=>`<td class="x ${cls(ki,i)}">${ex[ki][i].toFixed(1)}</td>`).join('')}</tr>`}).join('');
+    return `<tr><th>${k}</th><td class="pl cfa">${cf('AFC')}</td><td class="pl cfn">${cf('NFC')}</td><td class="hv"><b>${h}</b> of ${k==='WR'?lo+'-'+hi:lo}</td><td>${need}</td>${RN.map((_,i)=>`<td class="x ${R?cls(ki,i):''}">${R?ex[ki][i].toFixed(1):'–'}</td>`).join('')}</tr>`}).join('');
   const tot=RN.map((_,i)=>ex.reduce((a,r)=>a+r[i],0));
   const banner=c.done?'Draft complete':left?`<b>${left}</b> pick${left>1?'s':''} left${mt?` · must fill <b class="${tight?'r':''}">${K.filter(k=>miss[k]).map(k=>`${k}${miss[k]>1?' ×'+miss[k]:''}`).join(', ')}</b>`:''} · <b>${Math.max(0,left-mt)}</b> free`:'';
   // checks: (1) your top AFC stack + top NFC stack can fill a Super Bowl lineup, (2) 6+ players who play Wild Card weekend
@@ -383,7 +383,7 @@ function renderTrk(c){const m=c.mine,K=['QB','RB','WR','TE'],RN=['WC','Div','Con
   const sbN={QB:1,RB:1,WR:2,TE:1},ck=(ok,t)=>`<span class="ck ${ok?'y1':'n1'}">${t} ${ok?'✓':'✗'}</span>`;
   const wcN=m.filter(p=>!p.out&&(TD[p.team]?.wc||0)>=.5).length;
   const checks=m.length?`<div class="cks"><span class="lbl" title="Can your main AFC and NFC stacks fill a Super Bowl lineup on their own?">SB lineup${pair.length?': '+pair.join('+'):''}</span>${pair.length?Object.keys(sbN).map(k=>ck(pc2(k)>=sbN[k],`${k} ${Math.min(pc2(k),sbN[k])}/${sbN[k]}`)).join(''):'<span class="sub">no stack yet</span>'}<span class="lbl" style="margin-left:8px">WC players</span>${ck(wcN>=6,wcN+' of 6')}</div>`:'';
-  $('trk').innerHTML=`<div class="tb"><h2>Your Team</h2><span class="ban">${banner}</span>${checks}</div><table class="tt"><tr><th></th><th class="l afh">AFC</th><th class="l nfh">NFC</th><th>Goal</th><th>Need</th>${RN.map(r=>`<th>${r}</th>`).join('')}</tr>${rows}<tr class="tot"><th></th><td class="l sub" colspan="2">Projected players playing each round</td><td><b>${m.length}</b></td><td></td>${tot.map(v=>`<td>${v.toFixed(1)}</td>`).join('')}</tr></table>`}
+  $('trk').innerHTML=`<div class="tb"><h2>Your Team</h2><span class="ban">${banner}</span>${checks}</div><table class="tt"><tr><th></th><th class="l afh">AFC</th><th class="l nfh">NFC</th><th>Goal</th><th>Need</th>${RN.map(r=>`<th>${r}</th>`).join('')}</tr>${rows}<tr class="tot"><th></th><td class="l sub" colspan="2">Projected players playing each round</td><td><b>${m.length}</b></td><td></td>${tot.map(v=>`<td>${R?v.toFixed(1):'–'}</td>`).join('')}</tr></table>`}
 function renderSnap(c){const m=c.mine;if(!m.length){$('snap').innerHTML='<div class="sline">No picks yet</div>';return}
   const st=Object.keys(c.my).filter(t=>c.my[t]>=2).sort((a,b)=>c.my[b]-c.my[a]);
   const stk=st.length?st.map(t=>`<b>${esc(t)} ${c.my[t]}</b>${c.qbT.has(t)?' <span class="ok">QB</span>':''} <span class="sub">${CONF[t]||''}</span>`).join(' · '):'<span class="sub">none yet</span>';
@@ -491,7 +491,7 @@ function renderSetup(){
   $('seat').innerHTML=Array.from({length:S.T},(_,i)=>`<option value="${i+1}"${S.seat===i+1?' selected':''}>${i+1}</option>`).join('');
   $('nT').value=S.T;$('nR').value=S.R;
   $('tune').innerHTML=TUNE.map(([k,l])=>`<label>${l}<input type="number" step="any" data-k="${k}" value="${S[k]}"></label>`).join('');
-  $('adpmsg').textContent=(S.adp?`Using ${S.adpName||'uploaded file'}: ${S.adp.length} players.`:`Using built-in ADP: ${ADP.length} players.`)+(S.adp&&S.adpPrev?` ▲▼ compared with ${S.adpPrevName}.`:'')}
+  $('adpmsg').textContent=(S.adp?`Using ${S.adpName||'uploaded file'}: ${S.adp.length} players, ${dayStr(S.adpAt)}.`:`Using built-in ADP from ${dayStr(ADP_DATE)}: ${ADP.length} players.`)+(S.adp&&S.adpPrev?` ▲▼ compared with ${S.adpPrevName}.`:'')}
 // ---- next stack scan: which teams you can still stack from your upcoming picks ----
 // Each team's available players get a random "taken at" pick from ADP (same spread as the back % column);
 // at each of your next picks you take that team's best player still there. Repeated 400 times.
@@ -633,30 +633,32 @@ $('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;const lines=
   if(!out.length){$('adpmsg').textContent='No players with ADP in that file.';return}
   const lost=S.mine.concat(S.gone).filter(id=>!out.some(a=>a[1]+'|'+a[0]===id)).length;
   const prev={};for(const a of S.adp||ADP)prev[a[1]+'|'+a[0]]=a[3];S.adpPrev=prev;S.adpPrevName=S.adp?S.adpName||'last file':'built-in ADP';
-  S.adp=out.sort((a,b)=>a[3]-b[3]);S.adpName=f.name;setPlayers();
+  S.adp=out.sort((a,b)=>a[3]-b[3]);S.adpName=f.name;S.adpAt=etDay(new Date(f.lastModified));FR.adp=S.adpAt;FR.newAdp='';showFresh();setPlayers();
   // keep picks of players that dropped out of the file so the board stays in order
   for(const id of S.mine.concat(S.gone))if(!byId.has(id)){const [pos,...n]=id.split('|');const p={id,name:n.join('|'),pos,team:'',e:999,cl:0,pg:0,cf:1,out:false};P.push(p);byId.set(id,p)}
   save();renderSetup();render();if(lost)$('adpmsg').textContent+=` ${lost} drafted players were not in the file.`};
-$('adpreset').onclick=()=>{S.adpPrev=null;S.adp=null;S.adpName='';setPlayers();save();renderSetup();render()};
+$('adpreset').onclick=()=>{S.adpPrev=null;S.adp=null;S.adpName='';S.adpAt='';FR.adp=ADP_DATE;showFresh();setPlayers();save();renderSetup();render()};
 
 // ---- odds: same live Kalshi feed and sim as the research page ----
 function simulate(){if(simBusy)return;simBusy=true;setTimeout(()=>{try{const out=run(teams,{iters:12,calN:2500,N:15000});R=out.res;M=out.matchups;BR=out.brackets;DV=out.divOpp||{};WO=out.wcOpp||{};render();renderPort()}finally{simBusy=false}},20)}
-async function loadLive(){
-  try{const d=await getOdds();if(!d.teams||!Object.keys(d.teams).length)throw new Error('no NFL markets');
-    teams=fromLive(d);let at=new Date(d.updated);if(isNaN(at))at=new Date();
-    $('live').textContent=`Kalshi ${d.via==='relay'?'live':'feed'} · ${at.toLocaleString([],{...(Date.now()-at>12*36e5?{month:'short',day:'numeric'}:{}),hour:'numeric',minute:'2-digit'})}`;simulate()}
-  catch(e){$('live').textContent='Live odds unavailable · using saved snapshot';$('live').title=e.message}}
+const canSim=()=>oddsOK()&&(SCHED||Object.values(teams).some(t=>t.seed));
+function noOdds(){R=null;M=[];BR=null;DV={};WO={};render();renderPort()}
+async function loadLive(){const t=await pullOdds();if(t)teams=t;if(!canSim()){if(R)noOdds()}else if(t||!R)simulate();showFresh()}
+async function loadPlayers(){if(await pullPlayers()){setPlayers();render()}}
+async function loadSched(){if(!await pullSched())return false;const rec=recordsFromSched();for(const c in teams)Object.assign(teams[c],rec[c]);return true}
+async function loadData(){const [,n]=await Promise.all([loadPlayers(),loadSched(),checkAdp()]);if(n&&canSim())simulate();showFresh()}
+// An ADP file saved in this browser is dropped once the built-in list is newer. Drafted players missing from the new list stay on the board.
+function dropOldAdp(){if(!S.adp||(S.adpAt||'')>=ADP_DATE)return;S.xp=S.xp||{};
+  for(const id of S.mine.concat(S.gone)){if(ADP.some(a=>a[1]+'|'+a[0]===id)||S.xp[id])continue;const o=S.adp.find(a=>a[1]+'|'+a[0]===id);if(o)S.xp[id]=[o[0],o[1],o[2]]}
+  S.adp=null;S.adpName='';S.adpAt='';S.adpPrev=null;save()}
 async function boot(){
   try{S=Object.assign(structuredClone(DEF),JSON.parse(localStorage.getItem(KEY))||{})}catch(e){S=structuredClone(DEF)}
   S.port=[];if(S.tgtV!==2){S.tgt=structuredClone(DEF.tgt);S.tgtV=2}
   if(!S.v){S.v=2;if(S.sort==='auto')S.sort='adp'}
   if(S.picks){S.mine=[];S.gone=[];S.picks.forEach((id,i)=>(isMine(i)?S.mine:S.gone).push(id));S.hist=S.picks.map((id,i)=>[isMine(i)?'m':'g',id]);delete S.picks}S.fix=null;S.open=S.open||{};for(const d of document.querySelectorAll('details[data-k]')){const k=d.dataset.k;if(k in S.open)d.open=S.open[k];d.addEventListener('toggle',()=>{S.open[k]=d.open;save()})}
-  setPlayers();renderSetup();render();renderPort();
-  const pl=getData('players.json').then(d=>{PD.byId=d.players;PD.lastWeek=d.last_week;
-    for(const id in PD.byId){const x=PD.byId[id];x.pr=projOf(x);const k=nkey(x.n);(PD.idx[k]=PD.idx[k]||[]).push(id);const w=k.split(' ');if(w.length>1){const ik=x.pos+'|'+w[0][0]+'|'+w.slice(1).join(' ');(PD.ini[ik]=PD.ini[ik]||[]).push(id)}}
-    PD.ready=true;setPlayers();render()}).catch(()=>{});
-  try{SCHED=await getData('schedule.json');const rec=recordsFromSched();for(const c in teams)if(rec[c])Object.assign(teams[c],rec[c])}catch(e){SCHED=null}
-  simulate();await loadLive();setInterval(loadLive,10*60e3);await pl}
+  dropOldAdp();FR.adp=S.adp?S.adpAt:ADP_DATE;setPlayers();renderSetup();render();renderPort();
+  setInterval(()=>{if(R&&!oddsOK())noOdds();showFresh()},6e4);checkAdp().then(showFresh);
+  const pl=loadPlayers().then(showFresh);await loadSched();await loadLive();keepFresh(loadLive,loadData);await pl}
 boot();
 }
 </script>

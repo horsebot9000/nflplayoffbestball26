@@ -11,6 +11,7 @@ Usage: python3 scripts/build_players.py [season] > players.json   (stdlib only)
 """
 import csv, io, json, sys, urllib.request
 from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 
 BASE = "https://github.com/nflverse/nflverse-data/releases/download"
 POS = {"QB", "RB", "WR", "TE", "FB"}
@@ -43,8 +44,26 @@ def nkey(n):
     return " ".join(x for x in w if x not in ("jr", "sr", "ii", "iii", "iv", "v"))
 
 
+def last_played(season):
+    """{team: (week, kickoff)} of each team's latest finished game, to tell this week's injury status from last week's."""
+    req = urllib.request.Request("https://raw.githubusercontent.com/nflverse/nfldata/master/data/games.csv", headers={"User-Agent": "playoff-bestball/1.0"})
+    with urllib.request.urlopen(req, timeout=120) as r:
+        games = list(csv.DictReader(io.TextIOWrapper(r, encoding="utf-8")))
+    out = {}
+    for g in games:
+        if g["season"] != season or g["result"] == "":
+            continue
+        ko = datetime.fromisoformat(f"{g['gameday']}T{g['gametime'] or '13:00'}").replace(tzinfo=ZoneInfo("America/New_York"))
+        for t in (team(g["away_team"]), team(g["home_team"])):
+            out[t] = max(out.get(t, (0, ko)), (int(g["week"]), ko))
+    return out
+
+
 def add_injuries(out, season):
-    """inj = {s: Q/D/O/IR/PUP/SUS, what, prac, wk, note, date, ret}. Latest report week only."""
+    """inj = {s: Q/D/O/IR/PUP/SUS, what, prac, wk, note, date, ret, old}. old = status set before the team's last game.
+    Returns when the current-status feed last answered; if it is down, the previous build's injuries carry over with their own time."""
+    played = last_played(season)
+    updated = None
     try:
         rep = rows(f"injuries/injuries_{season}.csv")
         last = {}  # each team's latest report week (teams file on different days)
@@ -61,6 +80,8 @@ def add_injuries(out, season):
             what = r["report_primary_injury"] or r["practice_primary_injury"] or ""
             if not (st or prac):
                 continue
+            if int(r["week"]) <= played.get(team(r["team"]), (0,))[0]:
+                continue   # that game is over, so its status is history
             out[r["gsis_id"]]["inj"] = {"s": st, "what": what, "prac": prac, "wk": int(r["week"])}
             n += 1
         print(f"nflverse injuries: week {wk}, {n} players", file=sys.stderr)
@@ -90,7 +111,9 @@ def add_injuries(out, season):
                 st = (i.get("status") or "").lower()
                 fs = ((det.get("fantasyStatus") or {}).get("abbreviation") or "").upper()
                 code = GAME_STATUS.get(st) or ("IR" if "reserve" in st or fs == "IR" else "SUS" if "suspen" in st else "PUP" if "pup" in st or "physically" in st else "")
-                if code and not inj["s"]:
+                ko = played.get(p["last_team"], (0, None))[1]
+                before = bool(ko and i.get("date") and datetime.fromisoformat(i["date"].replace("Z", "+00:00")) < ko)
+                if code and not (before and inj["s"]):   # current status beats the weekly report, unless it predates the last game
                     inj["s"] = code
                 if not inj["what"]:
                     inj["what"] = " ".join(x for x in (det.get("side") if det.get("side") not in (None, "Not Specified") else "", det.get("type")) if x)
@@ -98,10 +121,27 @@ def add_injuries(out, season):
                 inj["date"] = (i.get("date") or "")[:10]
                 if det.get("returnDate"):
                     inj["ret"] = det["returnDate"][:10]
+                if before and not inj["wk"] and inj["s"] in ("Q", "D", "O"):
+                    inj["old"] = 1
                 n += 1
+        if not n:
+            raise ValueError("no injuries in the feed")
+        updated = datetime.now(timezone.utc).isoformat(timespec="seconds")
         print(f"ESPN injuries: {n} matched", file=sys.stderr)
     except Exception as e:
         print(f"ESPN injuries failed: {e}", file=sys.stderr)
+        try:
+            with open("data/players.json") as fh:
+                prev = json.load(fh)
+            if prev["season"] == season and prev.get("inj_updated"):
+                updated = prev["inj_updated"]
+                for pid, x in prev["players"].items():
+                    if x.get("inj") and pid in out:
+                        now = out[pid].get("inj") or {}
+                        out[pid]["inj"] = {**x["inj"], **{k: v for k, v in now.items() if v}}
+        except Exception as e2:
+            print(f"No earlier injuries to carry over: {e2}", file=sys.stderr)
+    return updated
 
 
 def main():
@@ -139,8 +179,14 @@ def main():
         p["logs"].sort(key=lambda l: (l[1] == "P", l[0]))
     # drop practice-squad/depth players who never recorded a stat and aren't active
     out = {k: v for k, v in out.items() if v["logs"] or v["status"] in ("ACT", "RES", "INA")}
-    add_injuries(out, season)
-    json.dump({"updated": datetime.now(timezone.utc).isoformat(timespec="seconds"), "season": season,
+    newest = {}
+    for v in out.values():
+        newest[v["last_team"]] = max(newest.get(v["last_team"], 0), v["wk"])
+    for v in out.values():     # dropped from his team's roster without a cut listed
+        if v["wk"] and v["wk"] < newest[v["last_team"]] and v["status"] != "CUT":
+            v["off"] = v["wk"] + 1
+    inj_updated = add_injuries(out, season)
+    json.dump({"updated": datetime.now(timezone.utc).isoformat(timespec="seconds"), "inj_updated": inj_updated, "season": season,
                "last_week": last_week, "source": "nflverse (nflfastR) weekly rosters + player stats",
                "players": out}, sys.stdout, separators=(",", ":"))
 

@@ -122,11 +122,11 @@ details>summary{cursor:pointer;list-style:none}details>summary::-webkit-details-
 <div class="panel" style="max-width:640px">
 <p style="margin-top:0" class="sub">DK rankings CSV (ID, Name, Position, ADP, Team)</p>
 <input type="file" id="file" accept=".csv,text/csv" aria-label="DK rankings CSV">
-<p class="note" id="filemsg">Using the ADP file uploaded on Dec 8, 2026.</p></div>
+<p class="note" id="filemsg"></p></div>
 </div></section>
 
 <dialog id="card" aria-label="Player card"><button class="alt" id="cardx" aria-label="Close">Close</button><div id="cardbody"></div></dialog>
-<script src="core.js"></script>
+<script src="core.js?v=2"></script>
 <script>
 {
 let teams=structuredClone(TEAMS),adp=ADP.slice(),R=null,M=[];
@@ -134,13 +134,14 @@ function sortable(tbl,cols,rows,state,render){
   tbl.innerHTML='<thead><tr>'+cols.map((c,i)=>`<th data-i="${i}" class="${c.l?'l':''}"${state.i===i?` aria-sort="${state.d<0?'descending':'ascending'}"`:''}>${c.h}</th>`).join('')+'</tr></thead><tbody>'+
   rows.slice().sort((a,b)=>{const x=cols[state.i].v(a),y=cols[state.i].v(b);return (x>y?1:x<y?-1:0)*state.d}).map(render).join('')+'</tbody>';
   tbl.querySelector('thead').onclick=e=>{const th=e.target.closest('th');if(!th)return;const i=+th.dataset.i;state.d=state.i===i?-state.d:(cols[i].l?1:-1);state.i=i;sortable(tbl,cols,rows,state,render)}}
+const recStr=q=>SCHED&&q?`${q.w}-${q.l}${q.t?'-'+q.t:''}`:'';
 const LS={i:8,d:-1},PS={i:9,d:-1};
 function ladder(){
   const w={};let tot=0;for(const p of adp){const x=Math.max(0,73-p[3]);w[p[2]]=(w[p[2]]||0)+x;tot+=x}
   const rows=Object.keys(R).filter(c=>R[c].make>0.001).map(c=>{const ds=(w[c]||0)/(tot||1);return {c,...R[c],ds,val:ds>0?R[c].sb/2/ds:0}});
   const seedMode=r=>{let b=0;r.seed.forEach((v,i)=>{if(v>r.seed[b])b=i});return r.seed[b]>0?b+1:'-'};
   const cols=[{h:'Team',l:1,v:r=>r.c},{h:'Proj W',v:r=>r.wins||0},{h:'Seed',v:r=>seedMode(r)},{h:'Make',v:r=>r.make},{h:'Bye',v:r=>r.bye},{h:'Wild Card',v:r=>r.wc},{h:'Divisional',v:r=>r.div},{h:'Conf game',v:r=>r.conf},{h:'Super Bowl',v:r=>r.sb},{h:'Win SB',v:r=>r.win},{h:'Draft share',v:r=>r.ds},{h:'Value',v:r=>r.ds>0?r.val:-1}];
-  sortable($('ladder'),cols,rows,LS,r=>`<tr><td><button class="tn" data-t="${esc(r.c)}">${esc(r.c)}</button> <span class="sub">${esc(teams[r.c].w)}-${esc(teams[r.c].l)}${teams[r.c].t?'-'+teams[r.c].t:''}</span></td><td>${(r.wins||0).toFixed(1)}</td><td>${seedMode(r)}</td><td>${pct(r.make)}</td><td>${pct(r.bye)}</td>`+
+  sortable($('ladder'),cols,rows,LS,r=>`<tr><td><button class="tn" data-t="${esc(r.c)}">${esc(r.c)}</button> <span class="sub">${recStr(teams[r.c])}</span></td><td>${(r.wins||0).toFixed(1)}</td><td>${seedMode(r)}</td><td>${pct(r.make)}</td><td>${pct(r.bye)}</td>`+
    ['wc','div','conf','sb'].map(k=>`<td style="${heat(r[k])}">${pct(r[k])}</td>`).join('')+`<td>${pct(r.win,1)}</td><td>${pct(r.ds,1)}</td><td class="${r.ds===0?'':r.val>=1.25?'up':r.val<=0.8?'dn':''}">${r.ds===0?'–':r.val.toFixed(2)}</td></tr>`)}
 function matchups(){
   const top=M.slice(0,12),mx=top[0]?top[0][1]:1;
@@ -148,30 +149,20 @@ function matchups(){
    return `<div class="bar"><span><b>${esc(a)}</b> v <b>${esc(n)}</b></span><span><i style="width:${(v/mx*100).toFixed(1)}%"></i><span class="sub">${ca} + ${cn} players in ADP pool</span></span><span>${pct(v,1)}</span></div>`}).join('')}
 function players(){
   const q=$('q').value.trim().toLowerCase(),fp=$('fp').value,ft=$('ft').value;
-  const rows=adp.filter(p=>(!q||p[0].toLowerCase().includes(q))&&(!fp||p[1]===fp)&&(!ft||p[2]===ft)).map(p=>{const r=R[p[2]]||{wc:0,div:0,sb:0,eg:0,bye:0};const x=p[4]&&PD.byId[p[4]],pg=x?x.pr.pg:0,cl=x?x.pr.cl:0,out=isOut(x);const r0=r.conf||0;return {n:p[0],pos:p[1],t:p[2],adp:p[3],rd:Math.ceil(p[3]/6),...r,id:p[4],pg,cl,up:out?0:cl*((r.wc||0)+(r.div||0)+r0+2*(r.sb||0)),sbv:out?0:cl*(r.sb||0)}});
+  const rows=adp.filter(p=>(!q||p[0].toLowerCase().includes(q))&&(!fp||p[1]===fp)&&(!ft||p[2]===ft)).map(p=>{const r=(R&&R[p[2]])||{wc:0,div:0,sb:0,eg:0,bye:0};const x=p[4]&&PD.byId[p[4]],pg=x?x.pr.pg:0,cl=x?x.pr.cl:0,out=isOut(x);const r0=r.conf||0;return {n:p[0],pos:p[1],t:p[2],adp:p[3],rd:Math.ceil(p[3]/6),...r,id:p[4],pg,cl,up:out?0:cl*((r.wc||0)+(r.div||0)+r0+2*(r.sb||0)),sbv:out?0:cl*(r.sb||0)}});
   const cols=[{h:'Player',l:1,v:r=>r.n},{h:'ADP',v:r=>r.adp},{h:'Round',v:r=>r.rd},{h:'Pos',l:1,v:r=>r.pos},{h:'Team',l:1,v:r=>r.t},{h:'Wild Card',v:r=>r.wc},{h:'Super Bowl',v:r=>r.sb},{h:'Proj/G',v:r=>r.pg},{h:'Ceil/G',v:r=>r.cl},{h:'Upside',v:r=>r.up},{h:'SB value',v:r=>r.sbv}];
-  sortable($('pl'),cols,rows,PS,r=>`<tr><td class="l">${r.id?`<button class="pn" data-id="${esc(r.id)}">${esc(r.n)}</button>`:`<b>${esc(r.n)}</b>`}${statusTag(r.id)}</td><td>${r.adp.toFixed(1)}</td><td>${r.rd}</td><td class="l"><span class="pos">${esc(r.pos)}</span></td><td class="l">${TEAMS[r.t]?`<button class="tn" data-t="${esc(r.t)}">${esc(r.t)}</button>`:esc(r.t)}</td><td style="${heat(r.wc)}">${pct(r.wc)}</td><td style="${heat(r.sb)}">${pct(r.sb)}</td><td>${PD.ready&&r.id?r.pg.toFixed(1):''}</td><td>${PD.ready&&r.id?r.cl.toFixed(1):''}</td><td class="dk">${PD.ready&&r.id?r.up.toFixed(1):''}</td><td>${PD.ready&&r.id?r.sbv.toFixed(1):''}</td></tr>`);
-  $('adpnote').textContent=`${adp.length} players with ADP. ${rows.length} shown. `+(PD.ready?`Stats through week ${PD.lastWeek}. Ceil/G = 85th percentile game. Upside = Ceil/G × playoff games, Super Bowl counted double. SB value = Ceil/G × reach SB.`:PD.err?`Player data didn't load (${PD.err}), so teams come from the ADP file.`:'Loading player data…')}
+  sortable($('pl'),cols,rows,PS,r=>`<tr><td class="l">${r.id?`<button class="pn" data-id="${esc(r.id)}">${esc(r.n)}</button>`:`<b>${esc(r.n)}</b>`}${statusTag(r.id)}</td><td>${r.adp.toFixed(1)}</td><td>${r.rd}</td><td class="l"><span class="pos">${esc(r.pos)}</span></td><td class="l">${TEAMS[r.t]?`<button class="tn" data-t="${esc(r.t)}">${esc(r.t)}</button>`:esc(r.t)}</td><td style="${heat(r.wc)}">${R?pct(r.wc):''}</td><td style="${heat(r.sb)}">${R?pct(r.sb):''}</td><td>${PD.ready&&r.id?r.pg.toFixed(1):''}</td><td>${PD.ready&&r.id?r.cl.toFixed(1):''}</td><td class="dk">${R&&PD.ready&&r.id?r.up.toFixed(1):''}</td><td>${R&&PD.ready&&r.id?r.sbv.toFixed(1):''}</td></tr>`);
+  $('adpnote').textContent=`${adp.length} players with ADP. ${rows.length} shown. `+(PD.ready?`Stats through week ${PD.lastWeek}. Ceil/G = 85th percentile game. Upside = Ceil/G × playoff games, Super Bowl counted double. SB value = Ceil/G × reach SB.`:FR.plErr?`Player data didn't load, so teams come from the ADP file.`:'Loading player data…')}
 function teamSelect(){const ts=[...new Set(adp.map(p=>p[2]))].sort();$('ft').innerHTML='<option value="">All teams</option>'+ts.map(t=>`<option>${esc(t)}</option>`).join('')}
-const LIVE={at:null,timer:null};
+const canSim=()=>oddsOK()&&(SCHED||Object.values(teams).some(t=>t.seed));
+function noOdds(){R=null;M=[];SLOT=null;const m='<tbody><tr><td class="l">No current odds.</td></tr></tbody>';
+  $('ladder').innerHTML=m;$('mu').textContent='No current odds.';for(const k of ['slots','sv-picks','sv-stacks'])$(k).innerHTML=m;$('sv-pair').innerHTML='';players()}
 async function loadLive(manual){
-  $('live').textContent='Loading Kalshi…';
-  try{const d=await getOdds();
-    if(!d.teams||!Object.keys(d.teams).length)throw new Error('Kalshi returned no NFL markets');
-    teams=fromLive(d);LIVE.at=new Date(d.updated);if(isNaN(LIVE.at))LIVE.at=new Date();
-    const t=LIVE.at.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}),age=Math.round((Date.now()-LIVE.at)/60e3);
-    const src=d.via==='relay'?`Kalshi live · ${t}`:`Kalshi · ${t}${age>=2?` (${age} min old)`:''}`;
-    $('live').textContent=src+(d.why?' · relay down':'');
-    if(!LIVE.timer)LIVE.timer=setInterval(()=>loadLive(),5*60e3);simulate()}
-  catch(e){$('live').textContent='Kalshi unavailable · Dec 8 snapshot';$('live').title=e.message}}
+  if(manual)$('live').textContent='Loading Kalshi…';
+  const t=await pullOdds();if(t)teams=t;
+  if(!canSim())noOdds();else if(t||!R)simulate();showFresh()}
 function applyPlayers(){if(!PD.ready)return;for(const p of adp){const id=matchPlayer(p[0],p[1]);p[4]=id;if(id){const x=PD.byId[id];if(x.team)p[2]=x.team}}}
-async function loadPlayers(){
-  try{const d=await getData('players.json');
-    PD.byId=d.players;PD.updated=d.updated?new Date(d.updated):null;PD.lastWeek=d.last_week;
-    for(const id in PD.byId){const x=PD.byId[id];x.pr=projOf(x);const k=nkey(x.n);(PD.idx[k]=PD.idx[k]||[]).push(id);
-      const w=k.split(' ');if(w.length>1){const ik=x.pos+'|'+w[0][0]+'|'+w.slice(1).join(' ');(PD.ini[ik]=PD.ini[ik]||[]).push(id)}}
-    PD.ready=true;applyPlayers();teamSelect();if(R)renderAll();if(SLOT)runSlots()}
-  catch(e){PD.err=e.message;if(R)players()}}
+async function loadPlayers(){if(await pullPlayers()){applyPlayers();teamSelect();if(R)renderAll();else players();if(SLOT)runSlots()}else if(!PD.ready)players()}
 function statusTag(id){return playerTags(id&&PD.byId[id])}
 function openCard(id){const x=PD.byId[id];if(!x)return;$('cardbody').innerHTML=cardHTML(id,R&&R[x.team],true);if(!$('card').open)$('card').showModal();$('card').scrollTop=0}
 // ---- Draft slot study: which team stacks each DK seat can build (6 seats, 12-round snake) ----
@@ -224,10 +215,10 @@ function openTeam(c){if(!TEAMS[c])return;const r=R&&R[c],rec=(recordsFromSched()
     return `<tr><td class="l">${g[0]}</td><td class="l">${home?'vs':'@'} <button class="tn" data-t="${esc(opp)}">${esc(opp)}</button></td><td class="l"><b class="${res==='W'?'up':res==='L'?'dn':''}">${res}</b> ${us}-${them}</td><td class="l sub">${top}</td></tr>`});
   const div=DIVOF[c],mates=TIX.filter(t=>DIVOF[t]===div).map(t=>{const q=(recordsFromSched()||{})[t]||teams[t];return {code:t,w:q.w,l:q.l,t:q.t||0}}).sort((a,b)=>(b.w+.5*b.t)/(b.w+b.l+b.t||1)-(a.w+.5*a.t)/(a.w+a.l+a.t||1));
   $('cardbody').innerHTML=`<h2 style="margin:0">${esc(TEAMS[c].n)} <span class="sub">${esc(c)}</span></h2>
-    <div class="sub">${esc(div)} · ${rec.w}-${rec.l}${rec.t?'-'+rec.t:''}</div>
+    <div class="sub">${esc(div)} · ${recStr(rec)}</div>
     ${r?`<div class="facts cf"><span><b>${f1(r.wins||0)}</b>proj wins</span><span><b>${pct(r.make)}</b>make playoffs</span><span><b>${pct(r.bye)}</b>#1 seed</span><span><b>${pct(r.sb)}</b>reach SB</span><span><b>${r.eg.toFixed(2)}</b>exp playoff games</span></div>`:''}
-    ${teams[c]&&(teams[c].div||teams[c].cg)?`<p class="sub" style="margin:.6em 0 0">Market: divisional round ${pct(teams[c].div||0)}, conf title game ${pct(teams[c].cg||0)}, Super Bowl ${pct(teams[c].conf||0)} · Sim: ${pct(r.div)}, ${pct(r.conf)}, ${pct(r.sb)}</p>`:''}
-    <h3>Division</h3><div class="scroll"><table><tbody>${mates.map(m=>`<tr><td class="l"><button class="tn" data-t="${m.code}">${m.code}</button></td><td>${m.w}-${m.l}${m.t?'-'+m.t:''}</td><td>${R&&R[m.code]?f1(R[m.code].wins)+' proj W':''}</td><td>${R&&R[m.code]?pct(R[m.code].make)+' make':''}</td></tr>`).join('')}</tbody></table></div>
+    ${r&&teams[c]&&(teams[c].div||teams[c].cg)?`<p class="sub" style="margin:.6em 0 0">Market${FR.via==='relay'&&ageOf(FR.fileAt)>ODDS_WARN?` (${fmtAt(FR.fileAt)})`:''}: divisional round ${pct(teams[c].div||0)}, conf title game ${pct(teams[c].cg||0)}, Super Bowl ${pct(teams[c].conf||0)} · Sim: ${pct(r.div)}, ${pct(r.conf)}, ${pct(r.sb)}</p>`:''}
+    <h3>Division</h3><div class="scroll"><table><tbody>${mates.map(m=>`<tr><td class="l"><button class="tn" data-t="${m.code}">${m.code}</button></td><td>${recStr(m)}</td><td>${R&&R[m.code]?f1(R[m.code].wins)+' proj W':''}</td><td>${R&&R[m.code]?pct(R[m.code].make)+' make':''}</td></tr>`).join('')}</tbody></table></div>
     <h3>Upcoming</h3><div class="scroll"><table><thead><tr><th class="l">Wk</th><th class="l">Date</th><th class="l">Opp</th><th>Win</th><th class="l">Odds</th></tr></thead><tbody>${up.join('')||'<tr><td class="l" colspan="5">Regular season complete.</td></tr>'}</tbody></table></div>
     <h3>Game log</h3><div class="scroll"><table><thead><tr><th class="l">Wk</th><th class="l">Opp</th><th class="l">Result</th><th class="l">Top DK scorers</th></tr></thead><tbody>${past.join('')}</tbody></table></div>`;
   if(!$('card').open)$('card').showModal();$('card').scrollTop=0}
@@ -266,7 +257,7 @@ $('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;const txt=aw
   if([iN,iP,iA,iT].some(i=>i<0)){$('filemsg').textContent='That file is missing a Name, Position, ADP or Team column.';return}
   const out=[];for(const l of lines.slice(1)){const f=l.split(',');const a=parseFloat(f[iA]);if(!f[iN]||isNaN(a))continue;const t=(f[iT]||'').trim().toUpperCase();out.push([f[iN].trim(),(f[iP]||'').trim(),ALIAS[t]||t,Math.round(a*10)/10])}
   if(!out.length){$('filemsg').textContent='No players with ADP found in that file.';return}
-  adp=out.sort((a,b)=>a[3]-b[3]);applyPlayers();SLOT=null;$('filemsg').textContent=`Loaded ${out.length} players from ${f.name}.`;teamSelect();renderAll();runSlots()};
+  adp=out.sort((a,b)=>a[3]-b[3]);applyPlayers();SLOT=null;FR.adp=etDay(new Date(f.lastModified));FR.newAdp='';$('filemsg').textContent=`Loaded ${out.length} players from ${f.name} (${dayStr(FR.adp)}).`;showFresh();teamSelect();if(R){renderAll();runSlots()}else players()};
 for(const id of ['q','fp','ft'])$(id).addEventListener('input',players);
 $('refresh').onclick=()=>loadLive(true);
 document.addEventListener('click',e=>{const b=e.target.closest('.pn');if(b)return openCard(b.dataset.id);const t=e.target.closest('.tn');if(t)openTeam(t.dataset.t)});
@@ -275,8 +266,10 @@ $('slotm').onchange=slotTable;
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.tab)};
 $('slotpick').onclick=e=>{const b=e.target.closest('button');if(b){SV=+b.dataset.s;slotView();slotTable()}};
 addEventListener('resize',sizeTop);{const h=({stacks:'slot',data:'adp'})[location.hash.slice(1)]||location.hash.slice(1);if(document.querySelector(`section.tab[data-tab="${h}"]`))setTab(h);else sizeTop()}
-async function loadSchedLocal(){try{SCHED=await getData('schedule.json');const rec=recordsFromSched();for(const c in teams)if(rec[c])Object.assign(teams[c],rec[c])}catch(e){console.warn('schedule',e)}}
-teamSelect();loadPlayers();loadSchedLocal().then(()=>{simulate();loadLive()});
+async function loadSchedLocal(){if(!await pullSched())return false;const rec=recordsFromSched();for(const c in teams)Object.assign(teams[c],rec[c]);return true}
+async function loadData(){const [,n]=await Promise.all([loadPlayers(),loadSchedLocal(),checkAdp()]);if(n&&canSim())simulate();showFresh()}
+setInterval(()=>{if(R&&!oddsOK())noOdds();showFresh()},6e4);
+$('filemsg').textContent=`Using DK ADP from ${dayStr(ADP_DATE)}.`;teamSelect();players();loadPlayers().then(showFresh);checkAdp().then(showFresh);loadSchedLocal().then(()=>loadLive(true)).then(()=>keepFresh(loadLive,loadData));
 }
 </script>
 <footer style="padding:8px max(2vw,12px)"><div class="wrap"><p class="note">Independent fan-made research tool. Not affiliated with or endorsed by DraftKings.</p></div></footer>

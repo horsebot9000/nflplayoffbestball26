@@ -57,11 +57,11 @@ jobs:
           python3 scripts/build_players.py > players.tmp && mv players.tmp _site/players.json
           python3 -c "import json;d=json.load(open('_site/players.json'));print(d['season'],'through week',d['last_week'],len(d['players']),'players')"
 
-      - name: Save a fallback copy of the data files on main (only when they change)
+      - name: Save a fallback copy of the data files on main (with the time each was pulled)
         continue-on-error: true
         run: |
           mkdir -p data
-          for f in players.json schedule.json; do [ -s "_site/$f" ] && python3 -c "import json,sys;d=json.load(open('_site/$f'));d.pop('updated',None);json.dump(d,open('data/$f','w'),separators=(',',':'))"; done
+          for f in players.json schedule.json; do [ -s "_site/$f" ] && cp "_site/$f" "data/$f"; done
           if [ "${{ steps.odds.outcome }}" = "success" ]; then cp _site/odds.json data/odds.json; fi
           git add data
           if ! git diff --cached --quiet; then
@@ -102,6 +102,14 @@ jobs:
           for f in odds.json players.json schedule.json data/players.json data/odds.json; do
             curl -sf "https://horsebot9000.github.io/nflplayoffbestball26/$f?t=$(date +%s)" | head -c 120 || echo "MISSING $f"; echo
           done
+
+      - name: Print the age of each live data file
+        if: always()
+        run: |
+          for f in odds.json players.json schedule.json; do for d in "" data/; do
+            curl -sf "https://horsebot9000.github.io/nflplayoffbestball26/$d$f?t=$(date +%s)" -o live.tmp && python3 -c "import json;d=json.load(open('live.tmp'));print('AGE $d$f', d.get('updated'), 'injuries', d.get('inj_updated','-'))" || echo "AGE $d$f MISSING"
+          done; done
+          curl -sf "https://horsebot9000.github.io/nflplayoffbestball26/core.js?t=$(date +%s)" | grep -o "^const ADP_DATE='[0-9-]*'" || echo "ADP_DATE MISSING"
 
       - name: Check the Apps Script live relay
         run: |

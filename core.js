@@ -1,19 +1,10 @@
 // Shared model for the research page and the draft companion: teams, default odds and ADP, season + playoff sim, live odds, nflverse player data.
 const DIVS={AFC:{E:['BUF','NE','NYJ','MIA'],N:['PIT','CIN','CLE','BAL'],S:['JAC','HOU','IND','TEN'],W:['DEN','KC','LV','LAC']},NFC:{E:['NYG','WAS','DAL','PHI'],N:['CHI','DET','MIN','GB'],S:['CAR','TB','ATL','NO'],W:['SF','SEA','LAR','ARI']}};
 const CONF={};for(const c in DIVS)for(const d in DIVS[c])for(const t of DIVS[c][d])CONF[t]=c;
-// make: Kalshi KXNFLPLAYOFF, Dec 8 2026 ~11 AM ET. sb: Kalshi KXSB-27 bid/ask mid, page copy dated Nov 28 2026.
-const TEAMS={
-BUF:{n:'Bills',w:10,l:2,make:1.00,sb:.165},DEN:{n:'Broncos',w:9,l:3,make:.99,sb:.045},JAC:{n:'Jaguars',w:8,l:4,make:.97,sb:.08},
-PIT:{n:'Steelers',w:8,l:4,make:.82,sb:.002},KC:{n:'Chiefs',w:9,l:3,make:1.00,sb:.085},CIN:{n:'Bengals',w:8,l:4,make:.93,sb:.075},
-NE:{n:'Patriots',w:7,l:5,make:.59,sb:.002},CLE:{n:'Browns',w:7,l:5,make:.50,sb:.002},HOU:{n:'Texans',w:5,l:7,make:.12,sb:.015},
-LV:{n:'Raiders',w:5,l:7,make:.08,sb:.002},BAL:{n:'Ravens',w:4,l:8,make:.03,sb:.002},NYJ:{n:'Jets',w:4,l:8,make:.02,sb:.002},
-IND:{n:'Colts',w:3,l:9,make:.004,sb:.002},TEN:{n:'Titans',w:2,l:10,make:0,sb:0},LAC:{n:'Chargers',w:3,l:9,make:0,sb:0},MIA:{n:'Dolphins',w:3,l:9,make:0,sb:0},
-SF:{n:'49ers',w:11,l:1,make:1.00,sb:.195},CHI:{n:'Bears',w:10,l:2,make:.98,sb:.095},NYG:{n:'Giants',w:7,l:4,t:1,make:.84,sb:.015},
-CAR:{n:'Panthers',w:6,l:6,make:.85,sb:.002},DET:{n:'Lions',w:9,l:3,make:.89,sb:.035},MIN:{n:'Vikings',w:9,l:3,make:.96,sb:.045},
-GB:{n:'Packers',w:7,l:5,make:.31,sb:.015},SEA:{n:'Seahawks',w:7,l:5,make:.50,sb:.045},LAR:{n:'Rams',w:7,l:5,make:.39,sb:.055},
-TB:{n:'Buccaneers',w:4,l:8,make:.15,sb:.002},WAS:{n:'Commanders',w:5,l:6,t:1,make:.13,sb:.002},DAL:{n:'Cowboys',w:5,l:8,make:.04,sb:.002},
-ATL:{n:'Falcons',w:3,l:9,make:.04,sb:.002},PHI:{n:'Eagles',w:4,l:8,make:.02,sb:.002},NO:{n:'Saints',w:3,l:9,make:.02,sb:.002},ARI:{n:'Cardinals',w:4,l:9,make:.005,sb:.002}};
+// Names only. No saved odds or records here on purpose: without live data the pages show blanks, never old numbers.
+const TEAMS={BUF:{n:'Bills'},DEN:{n:'Broncos'},JAC:{n:'Jaguars'},PIT:{n:'Steelers'},KC:{n:'Chiefs'},CIN:{n:'Bengals'},NE:{n:'Patriots'},CLE:{n:'Browns'},HOU:{n:'Texans'},LV:{n:'Raiders'},BAL:{n:'Ravens'},NYJ:{n:'Jets'},IND:{n:'Colts'},TEN:{n:'Titans'},LAC:{n:'Chargers'},MIA:{n:'Dolphins'},SF:{n:'49ers'},CHI:{n:'Bears'},NYG:{n:'Giants'},CAR:{n:'Panthers'},DET:{n:'Lions'},MIN:{n:'Vikings'},GB:{n:'Packers'},SEA:{n:'Seahawks'},LAR:{n:'Rams'},TB:{n:'Buccaneers'},WAS:{n:'Commanders'},DAL:{n:'Cowboys'},ATL:{n:'Falcons'},PHI:{n:'Eagles'},NO:{n:'Saints'},ARI:{n:'Cardinals'}};
 
+const ADP_DATE='2026-12-22'; // day of the DK export below; change it with every ADP update
 const ADP=[["Christian McCaffrey","RB","SF",1.7],["Jahmyr Gibbs","RB","DET",2.4],["Ja'Marr Chase","WR","CIN",3.2],["Kenneth Walker III","RB","KC",4.4],["Josh Allen","QB","BUF",4.8],["James Cook III","RB","BUF",6.9],["Jaxon Smith-Njigba","WR","SEA",7.5],["Amon-Ra St. Brown","WR","DET",8.3],["Brock Purdy","QB","SF",9.2],["Justin Jefferson","WR","MIN",11.3],["Tee Higgins","WR","CIN",12.4],["George Kittle","TE","SF",13.5],["Joe Burrow","QB","CIN",13.7],["Chuba Hubbard","RB","CAR",15.4],["D'Andre Swift","RB","CHI",15.4],["Parker Washington","WR","JAX",15.7],["Caleb Williams","QB","CHI",16.8],["Patrick Mahomes","QB","KC",18.8],["Bhayshul Tuten","RB","JAX",20.8],["Travis Kelce","TE","KC",21.4],["DJ Moore","WR","BUF",22.0],["Luther Burden III","WR","CHI",22.1],["Rome Odunze","WR","CHI",23.2],["Mike Evans","WR","SF",23.8],["Chase Brown","RB","CIN",25.9],["Trevor Lawrence","QB","JAX",26.9],["Jonah Coleman","RB","DEN",27.8],["Tetairoa McMillan","WR","CAR",28.2],["Jameson Williams","WR","DET",28.3],["Jared Goff","QB","DET",30.8],["Zach Charbonnet","RB","SEA",34.2],["Deebo Samuel Sr.","WR","SF",34.2],["Josh Downs","WR","KC",34.6],["Colston Loveland","TE","CHI",34.8],["Sam LaPorta","TE","DET",35.9],["Kyle Monangai","RB","CHI",37.0],["Khalil Shakir","WR","BUF",37.4],["Pat Bryant","WR","DEN",38.6],["Dalton Kincaid","TE","BUF",40.1],["Rashee Rice","WR","KC",40.9],["T.J. Hockenson","TE","MIN",41.2],["Jakobi Meyers","WR","JAX",42.3],["Isaiah Likely","TE","NYG",43.4],["Malik Nabers","WR","NYG",43.6],["Bo Nix","QB","DEN",45.5],["Bryce Young","QB","CAR",45.8],["Brenton Strange","TE","JAX",47.9],["Kirk Cousins","QB","MIN",50.2],["Keenan Allen","WR","SF",50.5],["Jalen Coker","WR","CAR",51.2],["Mike Gesicki","TE","CIN",52.4],["RJ Harvey","RB","DEN",52.8],["Aaron Jones Sr.","RB","MIN",52.8],["CeeDee Lamb","WR","DAL",53.2],["Sam Darnold","QB","SEA",54.3],["Blake Corum","RB","LAR",54.3],["Jaylen Waddle","WR","DEN",55.0],["Jonathan Taylor","RB","IND",55.6],["Jordan Addison","WR","MIN",55.9],["Emmett Johnson","RB","KC",56.1],["Brock Bowers","TE","LV",56.5],["Javonte Williams","RB","DAL",56.9],["Ashton Jeanty","RB","LV",57.3],["Harold Fannin Jr.","TE","CLE",57.4],["Kaelon Black","RB","SF",57.7],["Christian Watson","WR","GB",58.4],["Dak Prescott","QB","DAL",58.5],["Jordan Love","QB","GB",58.5],["Rhamondre Stevenson","RB","NE",58.7],["Sean Tucker","RB","TB",58.8],["Cam Skattebo","RB","NYG",59.1],["C.J. Stroud","QB","HOU",59.5],["Zay Flowers","WR","BAL",59.9],["Matthew Golden","WR","GB",60.2],["Tommy Tremble","TE","CAR",60.8],["Drake Maye","QB","NE",60.8],["Samaje Perine","RB","CIN",60.9],["Jaylen Warren","RB","PIT",61.0],["Kyren Williams","RB","LAR",61.2],["AJ Barner","TE","SEA",61.5],["Bucky Irving","RB","TB",61.6],["Puka Nacua","WR","LAR",62.0],["Jayden Daniels","QB","WAS",62.1],["Josh Jacobs","RB","GB",62.1],["Nico Collins","WR","HOU",62.7],["Jacory Croskey-Merritt","RB","WAS",62.8],["Kalif Raymond","WR","CHI",62.8],["J.J. McCarthy","QB","NYG",63.1],["Davante Adams","WR","LAR",63.3],["KC Concepcion Jr.","WR","CLE",63.4],["Ty Johnson","RB","BUF",63.6],["Matthew Stafford","QB","LAR",63.9],["Tucker Kraft","TE","GB",64.3],["Brian Thomas Jr.","WR","JAX",64.4],["Chris Rodriguez Jr.","RB","JAX",64.5],["Xavier Worthy","WR","KC",64.5],["Stefon Diggs","WR","WAS",64.6],["A.J. Brown","WR","NE",64.7],["Shedeur Sanders","QB","CLE",64.7],["George Pickens","WR","DAL",64.8],["De'Zhaun Stribling","WR","SF",64.9],["Jordan Mason","RB","MIN",64.9],["J.K. Dobbins","RB","JAX",65.1],["Keon Coleman","WR","BUF",65.2],["Sione Vaki","RB","DET",65.2],["Hunter Henry","TE","NE",65.4],["Evan Engram","TE","DEN",65.5],["Emanuel Wilson","RB","SEA",65.5],["Dylan Sampson","RB","CLE",65.6],["Dawson Knox","TE","BUF",65.7],["Isiah Pacheco","RB","DET",65.7],["Darren Waller","TE","CAR",65.9],["Isaac TeSlaa","WR","DET",65.9],["Cooper Kupp","WR","SEA",65.9],["TreVeyon Henderson","RB","NE",66.0],["Sam Roush","TE","CHI",66.0],["Courtland Sutton","WR","DEN",66.1],["Raheim Sanders","RB","CLE",66.1],["Noah Gray","TE","KC",66.4],["Jordan Watkins","WR","SF",66.4],["Adam Trautman","TE","DEN",66.5],["Dohnte Meyers","WR","CIN",66.5],["Quinshon Judkins","RB","CLE",66.6],["Cyrus Allen","WR","KC",66.7],["Travis Hunter","WR","JAX",66.7],["Josh Cameron","WR","JAX",66.7],["Tai Felton","WR","MIN",66.9],["Konata Mumpfield","WR","LAR",66.9],["Rashid Shaheed","WR","SEA",67.0],["Pat Freiermuth","TE","PIT",67.0],["Jonathon Brooks","RB","CAR",67.0],["Kyle Juszczyk","RB","SF",67.0],["Germie Bernard","WR","PIT",67.1],["Tyquan Thornton","WR","KC",67.1],["Demarcus Robinson","WR","SF",67.2],["Denzel Boston","WR","CLE",67.2],["Mason Rudolph","QB","PIT",67.2],["DK Metcalf","WR","PIT",67.3],["Romeo Doubs","WR","NE",67.3],["Troy Franklin","WR","DEN",67.6],["Malachi Fields","WR","NYG",67.6],["Brock Wright","TE","DET",67.6],["Nate Boerkircher","TE","JAX",67.8],["Luke Farrell","TE","SF",67.8],["John Metchie III","WR","CAR",67.8],["Joshua Palmer","WR","BUF",67.9],["DeMario Douglas","WR","NE",68.0],["Zavion Thomas","WR","CHI",68.1],["Tyler Higbee","TE","LAR",68.1],["Mac Jones","QB","SF",68.2],["Jack Endries","TE","CIN",68.3],["Eli Raridon","TE","NE",68.3],["Tyrell Shavers","WR","BUF",68.3],["Ray Davis","RB","BUF",68.4],["Tyrone Tracy Jr.","RB","NYG",68.4],["Andrei Iosivas","WR","CIN",68.7],["Colby Parkinson","TE","LAR",68.8],["Myles Price","WR","MIN",69.2],["Mack Hollins","WR","NE",69.3],["Drew Sample","TE","CIN",69.3],["Colbie Young","WR","CIN",69.6]];
 const HFA=1.5,SCALE=7;const CONFOF={};for(const cf in DIVS)for(const d in DIVS[cf])for(const t of DIVS[cf][d])CONFOF[t]=cf;
 function gauss(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
@@ -102,8 +93,6 @@ function seedOuTargets(){ // KXNFLSEEDOU-27-<TEAM><k>: P(seed k or better)
   const o={};for(const m of SEEDOU){const mm=(m.ticker||'').match(/-([A-Z]+?)(\d)$/);if(!mm)continue;let c=ALIAS[mm[1]]||mm[1];if(!CONF[c])continue;(o[c]=o[c]||[]).push([+mm[2],m.p])}
   return o}
 async function getData(f){for(const u of [f,'data/'+f]){try{const r=await fetch(u+'?t='+Date.now(),{cache:'no-store'});if(r.ok)return await r.json()}catch(e){}}throw new Error(f+' not found')}
-async function loadSchedule(){try{SCHED=await getData('schedule.json');
-    const rec=recordsFromSched();for(const c in teams)if(rec[c])Object.assign(teams[c],rec[c]);$('odds').value=oddsText(teams)}catch(e){SCHED=null}}
 function game(T,h,a,neutral){return Math.random()<pWin(T[h].r,T[a].r,!neutral)?h:a}
 function playoffs(T,field,acc){
   const champ={};
@@ -165,7 +154,7 @@ const pct=(x,d=0)=>x<0.0005?'–':x<0.01&&d===0?'<1%':(x*100).toFixed(d)+'%';
 const heat=x=>`background:rgba(var(--heat),${(x*0.55).toFixed(3)})`;
 const ALIAS={JAX:'JAC',LA:'LAR',WSH:'WAS',LVR:'LV'};
 function fromLive(d){KGAMES=d.games||[];SEEDOU=d.seedou||[];const rec=recordsFromSched()||{};const src=d.teams||{},sum={AFC:[0,0,0,0,0,0,0],NFC:[0,0,0,0,0,0,0]},T={};
-  for(const c in CONF){const x=src[c]||{};const sd=[0,1,2,3,4,5,6].map(k=>Math.max(0,+((x.seed||[])[k])||0));sd.forEach((v,k)=>sum[CONF[c]][k]+=v);T[c]={...TEAMS[c],...(rec[c]||{}),div:+x.div||0,cg:+x.cg||0,sb:+x.sb||0,conf:+x.conf||0,make:+x.make||0,seed:sd}}
+  for(const c in CONF){const x=src[c]||{};const sd=[0,1,2,3,4,5,6].map(k=>Math.max(0,+((x.seed||[])[k])||0));sd.forEach((v,k)=>sum[CONF[c]][k]+=v);T[c]={...TEAMS[c],w:0,l:0,t:0,...(rec[c]||{}),div:+x.div||0,cg:+x.cg||0,sb:+x.sb||0,conf:+x.conf||0,make:+x.make||0,seed:sd}}
   const haveSeeds=Object.values(sum).every(a=>a.every(v=>v>0.3));
   if(haveSeeds){for(let it=0;it<30;it++){const col={AFC:[0,0,0,0,0,0,0],NFC:[0,0,0,0,0,0,0]};for(const c in T)T[c].seed.forEach((v,k)=>col[CONF[c]][k]+=v);
     for(const c in T){const t=T[c];t.seed=t.seed.map((v,k)=>col[CONF[c]][k]>0?v/col[CONF[c]][k]:0);const rs=t.seed.reduce((a,b)=>a+b,0);if(t.make>0&&rs>0&&it<29)t.seed=t.seed.map(v=>v*Math.min(1,t.make)/rs)}}}
@@ -182,10 +171,61 @@ async function getOddsFile(){try{return await getJSON('odds.json?t='+Date.now())
 async function getOdds(){
   let why='';
   if(relayUrl){try{const d=await getJSON(relayUrl);d.via='relay';
-    try{const f=await getOddsFile();for(const c in f.teams||{}){const x=d.teams[c]=d.teams[c]||{};for(const k of ['div','cg'])if(x[k]===undefined)x[k]=f.teams[c][k]}if(!d.games)d.games=f.games;if(!d.seedou)d.seedou=f.seedou}catch(e){}
+    try{const f=await getOddsFile();if(!(Date.now()-new Date(f.updated)<ODDS_MAX))throw 0;FR.fileAt=new Date(f.updated);for(const c in f.teams||{}){const x=d.teams[c]=d.teams[c]||{};for(const k of ['div','cg'])if(x[k]===undefined)x[k]=f.teams[c][k]}if(!d.games)d.games=f.games;if(!d.seedou)d.seedou=f.seedou}catch(e){}
     return d}catch(e){why='live relay: '+(e.message||e)}}
   try{const d=await getOddsFile();d.via='file';d.why=why;return d}
   catch(e){throw new Error((why?why+'; ':'')+'odds.json: '+e.message)}}
+// ---- Freshness: old data is labeled with its age or not used at all ----
+const ODDS_MAX=6*36e5,ODDS_WARN=30*6e4,DATA_WARN=12*36e5; // odds past 6 hours are dropped; past 30 minutes they get a warning
+const FR={oddsAt:null,via:'',fileAt:null,players:null,inj:null,plErr:'',sched:null,schedErr:'',newAdp:'',adp:ADP_DATE};
+const etDay=d=>d.toLocaleDateString('en-CA',{timeZone:'America/New_York'});
+const ageOf=d=>d?Date.now()-d:Infinity;
+const fmtAt=d=>!d?'unknown':d.toLocaleString([],{...(d.toDateString()===new Date().toDateString()?{}:{month:'short',day:'numeric'}),hour:'numeric',minute:'2-digit'});
+const asDate=u=>{const d=u?new Date(u):null;return d&&!isNaN(d)?d:null};
+const oddsOK=()=>ageOf(FR.oddsAt)<ODDS_MAX;
+// Pull odds. Returns the new team odds, or null when nothing newer and usable came back.
+async function pullOdds(){
+  try{const d=await getOdds(),at=asDate(d.updated),n=Object.values(d.teams||{}).filter(x=>x.make!=null&&x.sb!=null).length;
+    if(!at||n<30)throw new Error('incomplete odds');
+    if(ageOf(at)>=ODDS_MAX||(FR.oddsAt&&at<FR.oddsAt))return null;
+    FR.oddsAt=at;FR.via=d.via;return fromLive(d)}
+  catch(e){console.warn('odds',e);return null}}
+async function pullPlayers(){
+  try{const d=await getData('players.json'),at=asDate(d.updated);if(PD.ready&&(!at||(FR.players&&at<=FR.players)))return false;
+    PD.byId=d.players;PD.idx={};PD.ini={};PD.lastWeek=d.last_week;
+    for(const id in PD.byId){const x=PD.byId[id];x.pr=projOf(x);const k=nkey(x.n);(PD.idx[k]=PD.idx[k]||[]).push(id);
+      const w=k.split(' ');if(w.length>1){const ik=x.pos+'|'+w[0][0]+'|'+w.slice(1).join(' ');(PD.ini[ik]=PD.ini[ik]||[]).push(id)}}
+    FR.players=at;FR.inj=asDate(d.inj_updated);FR.plErr='';PD.ready=true;return true}
+  catch(e){if(!PD.ready)FR.plErr=e.message;return false}}
+async function pullSched(){
+  try{const d=await getData('schedule.json'),at=asDate(d.updated);if(SCHED&&(!at||(FR.sched&&at<=FR.sched)))return false;
+    SCHED=d;FR.sched=at;FR.schedErr='';return true}
+  catch(e){if(!SCHED)FR.schedErr=e.message;return false}}
+// An open tab or the browser cache can hold an older ADP list than the site has.
+async function checkAdp(){const src=document.querySelector('script[src^="core.js"]').getAttribute('src');
+  try{const t=await(await fetch(src,{cache:'reload'})).text(),m=t.match(/^const ADP_DATE='([\d-]+)'/m);if(m&&m[1]>ADP_DATE)FR.newAdp=m[1]}catch(e){}}
+function freshIssues(){const o=[],h=d=>{const x=ageOf(d)/36e5;return x<1?Math.round(x*60)+' min':x<48?Math.round(x)+' hr':Math.round(x/24)+' days'};
+  if(!oddsOK())o.push(FR.oddsAt?`Odds from ${fmtAt(FR.oddsAt)} are too old to use. Team odds are off until new ones load.`:'No current odds. Team odds are off until they load.');
+  else if(ageOf(FR.oddsAt)>ODDS_WARN)o.push(`Odds are ${h(FR.oddsAt)} old`);
+  if(FR.plErr)o.push('Player data didn\'t load: no injuries, stats or team changes');
+  else if(PD.ready){if(ageOf(FR.inj)>DATA_WARN)o.push(`Injuries last updated ${fmtAt(FR.inj)}`);
+    if(ageOf(FR.players)>DATA_WARN)o.push(`Player stats last updated ${fmtAt(FR.players)}`)}
+  if(FR.schedErr)o.push('Schedule didn\'t load: no records or results');
+  else if(SCHED){const td=etDay(new Date()),miss=SCHED.games.filter(g=>g[4]===null&&g[1]<td).length;
+    if(miss)o.push(`${miss} final score${miss>1?'s':''} missing, so records and odds are behind`);
+    else if(ageOf(FR.sched)>DATA_WARN)o.push(`Schedule last updated ${fmtAt(FR.sched)}`);
+    if(PD.ready){const wk=Math.max(0,...SCHED.games.filter(g=>g[4]!==null&&g[1]<td).map(g=>g[0]));if(wk>PD.lastWeek)o.push(`Week ${wk} player stats aren't in yet`)}}
+  if(!FR.newAdp&&(new Date(etDay(new Date()))-new Date(FR.adp))/864e5>=2)o.push(`ADP is from ${dayStr(FR.adp)}`);
+  return o}
+function showFresh(){
+  const L=$('live');L.textContent=(oddsOK()?`Kalshi ${ageOf(FR.oddsAt)<=ODDS_WARN&&FR.via==='relay'?'live · ':'· '}${fmtAt(FR.oddsAt)}`:'Kalshi · no current odds')+(PD.ready?` | Injuries · ${fmtAt(FR.inj)}`:'')+` | ADP · ${dayStr(FR.adp)}`;
+  let b=$('fresh');if(!b){b=document.createElement('div');b.id='fresh';b.setAttribute('role','status');b.style.cssText='flex:1 0 100%;background:#f5c542;color:#111;font-size:13px;font-weight:700;padding:4px 12px;border-radius:3px';document.querySelector('header.top').append(b)}
+  const x=freshIssues(),html=(FR.newAdp?`New ADP is out (${dayStr(FR.newAdp)}). <button id="freshgo" style="min-height:0;padding:1px 10px;font-size:13px;background:#111;color:#fff;border:0">Reload</button> `:'')+x.map(esc).join(' · ');
+  if(b.dataset.h!==html){b.dataset.h=html;b.innerHTML=html;b.hidden=!html;b.style.display=html?'':'none';const g=$('freshgo');if(g)g.onclick=()=>location.reload();dispatchEvent(new Event('resize'))}}
+// Keep both pages current: odds every 5 min, player data and schedule every 30, and right away when the tab is reopened.
+function keepFresh(odds,data){let last=Date.now();
+  setInterval(odds,5*6e4);setInterval(data,30*6e4);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-last>6e4){last=Date.now();odds();data()}})}
 // ---- nflverse player data: current teams, game logs, projections ----
 const PD={ready:false,byId:{},idx:{},ini:{},updated:null,lastWeek:0};
 const SCORING={passYd:.04,passTd:4,int:-1,pass300:3,rushYd:.1,rushTd:6,rush100:3,rec:1,recYd:.1,recTd:6,rec100:3,fl:-1,two:2}; // DK playoff best ball rules (08/13/2026): +3 for 100+ rushing yards
@@ -211,11 +251,13 @@ const mayReturn=x=>onIR(x)&&!!(x.inj&&x.inj.ret)&&x.inj.ret<SB_DATE;
 const isOut=x=>!!x&&(x.status==='CUT'||(onIR(x)&&!mayReturn(x)));
 function playerTags(x){if(!x)return '';const t=[];
   if(STATUS[x.status])t.push(`<span class="tag st">${x.status==='RES'&&mayReturn(x)?'IR, may return':STATUS[x.status]}</span>`);
-  const i=x.inj;if(i&&i.s&&!(i.s==='IR'&&x.status==='RES'))t.push(`<span class="tag inj i${esc(i.s)}" title="${esc([INJ[i.s]||i.s,i.what,i.prac].filter(Boolean).join(' · '))}">${esc(i.s)}</span>`);
+  const i=x.inj;if(i&&i.s&&!(i.s==='IR'&&x.status==='RES'))t.push(`<span class="tag inj i${esc(i.s)}" title="${esc([INJ[i.s]||i.s,i.what,i.prac].filter(Boolean).join(' · '))}">${esc(i.s)}${i.old&&i.date?' '+dayStr(i.date):''}</span>`);
+  if(x.off)t.push(`<span class="tag st">off roster since wk ${esc(x.off)}</span>`);
   return t.join('')}
+const dayStr=d=>new Date(d+'T12:00:00').toLocaleDateString([],{month:'short',day:'numeric'});
 function injHTML(x){const i=x&&x.inj;if(!i)return '';
   const head=[i.s?`<b class="i${esc(i.s)}">${esc(INJ[i.s]||i.s)}</b>`:'',i.what?esc(i.what):'',i.prac?esc(i.prac):'',i.wk?`week ${i.wk} report`:''].filter(Boolean).join(' · ');
-  return `<div class="injbox">${head}${i.ret?` · est. return ${esc(i.ret)}`:''}${i.note?`<p>${esc(i.note)}</p>`:''}${i.date?`<span class="sub">Updated ${esc(i.date)}</span>`:''}</div>`}
+  return `<div class="injbox">${head}${i.ret?` · est. return ${esc(i.ret)}`:''}${i.note?`<p>${esc(i.note)}</p>`:''}${i.date?`<span class="sub">Updated ${dayStr(i.date)}${i.old?', before the last game':''}</span>`:''}</div>`}
 function roundsHTML(r){if(!r)return '';
   return `<div class="rounds">${[['Bye',r.bye],['Wild Card',r.wc],['Divisional',r.div],['Conf Champ',r.conf],['Super Bowl',r.sb]].map(([h,v])=>`<span><b>${pct(v||0)}</b>${h}</span>`).join('')}</div>`}
 function cardHTML(id,TR,teamBtn){const x=PD.byId[id];if(!x)return '';const pr=x.pr,sbp=TR?TR.sb:null,up=TR?pr.cl*(TR.wc+TR.div+TR.conf+2*TR.sb):0,out=isOut(x);
