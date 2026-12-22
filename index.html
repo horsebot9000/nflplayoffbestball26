@@ -126,7 +126,7 @@ details>summary{cursor:pointer;list-style:none}details>summary::-webkit-details-
 </div></section>
 
 <dialog id="card" aria-label="Player card"><button class="alt" id="cardx" aria-label="Close">Close</button><div id="cardbody"></div></dialog>
-<script src="core.js?v=2"></script>
+<script src="core.js?v=3"></script>
 <script>
 {
 let teams=structuredClone(TEAMS),adp=ADP.slice(),R=null,M=[];
@@ -217,7 +217,7 @@ function openTeam(c){if(!TEAMS[c])return;const r=R&&R[c],rec=(recordsFromSched()
   $('cardbody').innerHTML=`<h2 style="margin:0">${esc(TEAMS[c].n)} <span class="sub">${esc(c)}</span></h2>
     <div class="sub">${esc(div)} · ${recStr(rec)}</div>
     ${r?`<div class="facts cf"><span><b>${f1(r.wins||0)}</b>proj wins</span><span><b>${pct(r.make)}</b>make playoffs</span><span><b>${pct(r.bye)}</b>#1 seed</span><span><b>${pct(r.sb)}</b>reach SB</span><span><b>${r.eg.toFixed(2)}</b>exp playoff games</span></div>`:''}
-    ${r&&teams[c]&&(teams[c].div||teams[c].cg)?`<p class="sub" style="margin:.6em 0 0">Market${FR.via==='relay'&&ageOf(FR.fileAt)>ODDS_WARN?` (${fmtAt(FR.fileAt)})`:''}: divisional round ${pct(teams[c].div||0)}, conf title game ${pct(teams[c].cg||0)}, Super Bowl ${pct(teams[c].conf||0)} · Sim: ${pct(r.div)}, ${pct(r.conf)}, ${pct(r.sb)}</p>`:''}
+    ${r&&teams[c]&&(teams[c].div||teams[c].cg)?`<p class="sub" style="margin:.6em 0 0">Market${FR.fileAt&&ageOf(FR.fileAt)>ODDS_WARN?` (${fmtAt(FR.fileAt)})`:''}: divisional round ${pct(teams[c].div||0)}, conf title game ${pct(teams[c].cg||0)}, Super Bowl ${pct(teams[c].conf||0)} · Sim: ${pct(r.div)}, ${pct(r.conf)}, ${pct(r.sb)}</p>`:''}
     <h3>Division</h3><div class="scroll"><table><tbody>${mates.map(m=>`<tr><td class="l"><button class="tn" data-t="${m.code}">${m.code}</button></td><td>${recStr(m)}</td><td>${R&&R[m.code]?f1(R[m.code].wins)+' proj W':''}</td><td>${R&&R[m.code]?pct(R[m.code].make)+' make':''}</td></tr>`).join('')}</tbody></table></div>
     <h3>Upcoming</h3><div class="scroll"><table><thead><tr><th class="l">Wk</th><th class="l">Date</th><th class="l">Opp</th><th>Win</th><th class="l">Odds</th></tr></thead><tbody>${up.join('')||'<tr><td class="l" colspan="5">Regular season complete.</td></tr>'}</tbody></table></div>
     <h3>Game log</h3><div class="scroll"><table><thead><tr><th class="l">Wk</th><th class="l">Opp</th><th class="l">Result</th><th class="l">Top DK scorers</th></tr></thead><tbody>${past.join('')}</tbody></table></div>`;

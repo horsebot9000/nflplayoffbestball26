@@ -113,7 +113,7 @@ jobs:
 
       - name: Check the Apps Script live relay
         run: |
-          curl -sL -D hdr.txt -o relay.json -H "Origin: https://horsebot9000.github.io" "https://script.google.com/macros/s/AKfycbw2DqHYZhJBNgxr-HXkTtuBWNd5gOEklwo-zyGin-HrdzjSPGIY_MbnO9RRgiX18jkfgA/exec" || true
+          curl -sL -D hdr.txt -o relay.json -H "Origin: https://horsebot9000.github.io" "https://script.google.com/macros/s/AKfycbxxxhv4smUW4HNPakfgIkW_QxZdgyFQITz8l95uRC0y7XUM_OvvDtIoCAQ08BpZb3uy/exec" || true
           grep -i -E "^(HTTP|access-control-allow-origin)" hdr.txt || true
           python3 -c "import json;d=json.load(open('relay.json'));print('relay', d.get('error') or (d['updated'], d['counts'], len(d['teams']), 'teams', 'games' in d))" || echo "relay not JSON"
 

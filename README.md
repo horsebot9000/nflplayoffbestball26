@@ -33,8 +33,8 @@ The page rechecks every 5 minutes.
 2. Pick `test` in the function menu and Run it. Approve the permission prompt (it only needs to fetch URLs).
    The log should show 32 teams.
 3. Deploy > New deployment > type **Web app**. Execute as: **Me**. Who has access: **Anyone**. Deploy.
-4. Copy the Web app URL (ends in `/exec`) and paste it into `RELAY_URL` in `index.html`.
-   To try it first without editing, open the site with `?relay=<that URL>`; the page remembers it in that browser.
+4. Copy the Web app URL (ends in `/exec`) and paste it into `RELAY_URL` in `core.js`.
+   To try it first without editing, open the site with `?relay=<that URL>`. It applies to that page load only.
 
 If you later edit Code.gs, use Deploy > Manage deployments > edit > New version so the same URL picks it up.
 

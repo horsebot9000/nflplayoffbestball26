@@ -161,17 +161,18 @@ function fromLive(d){KGAMES=d.games||[];SEEDOU=d.seedou||[];const rec=recordsFro
   for(const c in T){const t=T[c];if(haveSeeds)t.make=Math.min(1,t.seed.reduce((a,b)=>a+b,0));else delete t.seed}
   return T}
 // Live relay: a Google Apps Script web app that fetches Kalshi server side (Kalshi refuses calls from web pages).
-// Paste the web app's /exec URL here, or open the page once with ?relay=<url> to save it in this browser.
-const RELAY_URL='https://script.google.com/macros/s/AKfycbw2DqHYZhJBNgxr-HXkTtuBWNd5gOEklwo-zyGin-HrdzjSPGIY_MbnO9RRgiX18jkfgA/exec';
-const relayUrl=(()=>{const q=new URLSearchParams(location.search).get('relay');if(q!==null){if(q)localStorage.setItem('oddsRelay',q);else localStorage.removeItem('oddsRelay')}
-  return localStorage.getItem('oddsRelay')||RELAY_URL})();
+// Paste the web app's /exec URL here, or open the page with ?relay=<url> to try one out.
+const RELAY_URL='https://script.google.com/macros/s/AKfycbxxxhv4smUW4HNPakfgIkW_QxZdgyFQITz8l95uRC0y7XUM_OvvDtIoCAQ08BpZb3uy/exec';
+// ?relay= applies to that page load only. Earlier versions saved it in the browser, which could pin an old address.
+try{localStorage.removeItem('oddsRelay')}catch(e){}
+const relayUrl=new URLSearchParams(location.search).get('relay')||RELAY_URL;
 async function getJSON(u){const r=await fetch(u,{cache:'no-store'});const d=await r.json().catch(()=>({error:'not JSON (HTTP '+r.status+')'}));
   if(!r.ok||d.error)throw new Error(d.error||('HTTP '+r.status));return d}
 async function getOddsFile(){try{return await getJSON('odds.json?t='+Date.now())}catch(e){return getJSON('data/odds.json?t='+Date.now()).catch(()=>{throw e})}}
 async function getOdds(){
   let why='';
   if(relayUrl){try{const d=await getJSON(relayUrl);d.via='relay';
-    try{const f=await getOddsFile();if(!(Date.now()-new Date(f.updated)<ODDS_MAX))throw 0;FR.fileAt=new Date(f.updated);for(const c in f.teams||{}){const x=d.teams[c]=d.teams[c]||{};for(const k of ['div','cg'])if(x[k]===undefined)x[k]=f.teams[c][k]}if(!d.games)d.games=f.games;if(!d.seedou)d.seedou=f.seedou}catch(e){}
+    FR.fileAt=null;if(Object.values(d.teams||{}).some(x=>x.div==null||x.cg==null))try{const f=await getOddsFile();if(!(Date.now()-new Date(f.updated)<ODDS_MAX))throw 0;FR.fileAt=new Date(f.updated);for(const c in f.teams||{}){const x=d.teams[c]=d.teams[c]||{};for(const k of ['div','cg'])if(x[k]==null)x[k]=f.teams[c][k]}if(!d.games)d.games=f.games;if(!d.seedou)d.seedou=f.seedou}catch(e){}
     return d}catch(e){why='live relay: '+(e.message||e)}}
   try{const d=await getOddsFile();d.via='file';d.why=why;return d}
   catch(e){throw new Error((why?why+'; ':'')+'odds.json: '+e.message)}}
