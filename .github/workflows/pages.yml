@@ -5,7 +5,12 @@ on:
     branches: [main]
   workflow_dispatch:        # "Run workflow" button on the Actions tab for an on-demand pull
   schedule:
-    - cron: "*/10 * * * *"  # every 10 minutes (GitHub may run scheduled jobs a few minutes late)
+    # Times are UTC (ET + 5). GitHub runs scheduled jobs late or skips some when it is busy.
+    - cron: "17 */2 * * *"         # every 2 hours, the rest of the week
+    - cron: "*/15 17-23 * * 0,6"   # every 15 min, Sat and Sun 12 PM to 7 PM ET
+    - cron: "*/15 0-4 * * 0,1,2,5" # every 15 min, 7 PM to midnight ET on Sat, Sun, Mon and Thu nights
+    - cron: "*/15 17-23 25 12 *"   # every 15 min, Christmas Day games
+    - cron: "*/15 0-4 26 12 *"     # Christmas night game
 
 permissions:
   contents: write   # to save a fallback copy of the nflverse data files in data/

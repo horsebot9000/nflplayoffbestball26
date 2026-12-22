@@ -14,7 +14,7 @@ pages share lives in `core.js`.
 Kalshi refuses API calls made from a web page, so the page can't call Kalshi itself. In order:
 1. **Live relay (on demand):** a Google Apps Script web app (`apps-script/Code.gs`) that fetches Kalshi
    server side each time you hit "Refresh live odds" (cached 20 seconds). Setup below.
-2. **`odds.json`**, rebuilt by the GitHub Actions workflow about every 10 minutes. For a fresh pull,
+2. **`odds.json`**, rebuilt by the GitHub Actions workflow every 2 hours, and every 15 minutes during NFL game windows (Sat and Sun afternoons, Sat, Sun, Mon and Thu nights, Christmas). GitHub can run these late. For a fresh pull,
    go to Actions > "Refresh Kalshi odds and publish site" > Run workflow (about a minute).
    If Kalshi rate-limits the workflow it waits and retries; if it still fails, the last good odds
    (`data/odds.json`) stay up and the run is marked failed.
