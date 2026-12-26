@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-26T10:58:14+00:00",
+ "updated": "2026-12-26T11:03:10+00:00",
  "season": "27",
  "source": "Kalshi public market data (bid/ask mid)",
  "teams": {
@@ -154,7 +154,7 @@
    "seed": [
     null,
     0.0,
-    0.575,
+    0.5800000000000001,
     0.38,
     0.013333333333333334,
     0.006666666666666667,
@@ -207,7 +207,7 @@
    "conf": 0.07500000000000001,
    "seed": [
     null,
-    0.11,
+    0.115,
     0.013333333333333334,
     0.016666666666666666,
     0.24,
@@ -633,7 +633,7 @@
    "ticker": "KXNFLGAME-27JAN02WASJAC-WAS",
    "event": "KXNFLGAME-27JAN02WASJAC",
    "team": "WAS",
-   "p": 0.225,
+   "p": 0.22999999999999998,
    "close": "2027-01-03T00:30:00Z",
    "title": "Washington wins"
   },
@@ -1082,7 +1082,7 @@
   {
    "ticker": "KXNFLSEEDOU-27-MIN3",
    "event": "KXNFLSEEDOU-27",
-   "p": 0.105,
+   "p": 0.11,
    "title": "Minnesota: #3 seed or better",
    "sub": "Minnesota: #3 seed or better",
    "strike": 3.5
