@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-26T21:55:38+00:00",
+ "updated": "2026-12-26T21:58:32+00:00",
  "season": "27",
  "source": "Kalshi public market data (bid/ask mid)",
  "teams": {
@@ -364,7 +364,7 @@
    "cg": 0.0
   },
   "GB": {
-   "make": 0.065,
+   "make": 0.055,
    "sb": 0.0033333333333333335,
    "conf": 0.0033333333333333335,
    "seed": [
@@ -443,7 +443,7 @@
     null,
     0.006666666666666667,
     0.013333333333333334,
-    0.095,
+    0.085,
     0.013333333333333334,
     0.09,
     0.27
@@ -617,7 +617,7 @@
    "ticker": "KXNFLGAME-27JAN02KCLAC-LAC",
    "event": "KXNFLGAME-27JAN02KCLAC",
    "team": "LAC",
-   "p": 0.19,
+   "p": 0.195,
    "close": "2027-01-03T04:00:00Z",
    "title": "Los Angeles C wins"
   },
@@ -633,7 +633,7 @@
    "ticker": "KXNFLGAME-27JAN02WASJAC-WAS",
    "event": "KXNFLGAME-27JAN02WASJAC",
    "team": "WAS",
-   "p": 0.22,
+   "p": 0.225,
    "close": "2027-01-03T00:30:00Z",
    "title": "Washington wins"
   },
@@ -673,7 +673,7 @@
    "ticker": "KXNFLGAME-27JAN03PHISF-PHI",
    "event": "KXNFLGAME-27JAN03PHISF",
    "team": "PHI",
-   "p": 0.11,
+   "p": 0.10500000000000001,
    "close": "2027-01-04T04:20:00Z",
    "title": "Philadelphia wins"
   },
@@ -737,7 +737,7 @@
    "ticker": "KXNFLGAME-27JAN03BUFMIA-BUF",
    "event": "KXNFLGAME-27JAN03BUFMIA",
    "team": "BUF",
-   "p": 0.905,
+   "p": 0.9,
    "close": "2027-01-03T21:00:00Z",
    "title": "Buffalo wins"
   },
@@ -753,7 +753,7 @@
    "ticker": "KXNFLGAME-27JAN03INDCLE-CLE",
    "event": "KXNFLGAME-27JAN03INDCLE",
    "team": "CLE",
-   "p": 0.655,
+   "p": 0.665,
    "close": "2027-01-03T21:00:00Z",
    "title": "Cleveland wins"
   },
@@ -761,7 +761,7 @@
    "ticker": "KXNFLGAME-27JAN03SEACAR-SEA",
    "event": "KXNFLGAME-27JAN03SEACAR",
    "team": "SEA",
-   "p": 0.675,
+   "p": 0.6799999999999999,
    "close": "2027-01-03T21:00:00Z",
    "title": "Seattle wins"
   },
@@ -793,7 +793,7 @@
    "ticker": "KXNFLGAME-27JAN03PITTEN-TEN",
    "event": "KXNFLGAME-27JAN03PITTEN",
    "team": "TEN",
-   "p": 0.45999999999999996,
+   "p": 0.45499999999999996,
    "close": "2027-01-03T21:00:00Z",
    "title": "Tennessee wins"
   },
@@ -857,7 +857,7 @@
    "ticker": "KXNFLGAME-26DEC27TBATL-TB",
    "event": "KXNFLGAME-26DEC27TBATL",
    "team": "TB",
-   "p": 0.61,
+   "p": 0.615,
    "close": "2026-12-27T21:00:00Z",
    "title": "Tampa Bay wins"
   },
@@ -889,7 +889,7 @@
    "ticker": "KXNFLGAME-26DEC26CININD-IND",
    "event": "KXNFLGAME-26DEC26CININD",
    "team": "IND",
-   "p": 0.195,
+   "p": 0.185,
    "close": "2026-12-27T00:30:00Z",
    "title": "Indianapolis wins"
   },
@@ -897,7 +897,7 @@
    "ticker": "KXNFLGAME-26DEC26CININD-CIN",
    "event": "KXNFLGAME-26DEC26CININD",
    "team": "CIN",
-   "p": 0.805,
+   "p": 0.815,
    "close": "2026-12-27T00:30:00Z",
    "title": "Cincinnati wins"
   },
