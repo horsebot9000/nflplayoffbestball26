@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-27T16:59:31+00:00",
+ "updated": "2026-12-27T21:13:38+00:00",
  "season": "27",
  "source": "Kalshi public market data (bid/ask mid)",
  "teams": {
@@ -10,16 +10,16 @@
    "seed": [
     null,
     0.0,
-    0.023333333333333334,
-    0.11,
+    0.02666666666666667,
+    0.1,
     0.0,
     0.0,
-    0.006666666666666667
+    0.0
    ],
    "name": "Washington",
    "cname": "NFC",
-   "div": 0.045,
-   "cg": 0.01
+   "div": 0.04,
+   "cg": 0.013333333333333334
   },
   "TEN": {
    "make": 0.0,
@@ -72,44 +72,44 @@
    ],
    "name": "San Francisco",
    "cname": "NFC",
-   "div": 0.985,
-   "cg": 0.7
+   "div": 0.9650000000000001,
+   "cg": 0.715
   },
   "SEA": {
-   "make": 0.945,
+   "make": 0.935,
    "sb": 0.065,
-   "conf": 0.11499999999999999,
+   "conf": 0.125,
    "seed": [
     null,
     0.0,
     0.0,
     0.0,
-    0.16999999999999998,
+    0.15000000000000002,
     0.25,
-    0.48
+    0.46499999999999997
    ],
    "name": "Seattle",
    "cname": "NFC",
    "div": 0.54,
-   "cg": 0.245
+   "cg": 0.235
   },
   "PIT": {
-   "make": 0.745,
+   "make": 0.74,
    "sb": 0.0033333333333333335,
-   "conf": 0.015,
+   "conf": 0.006666666666666667,
    "seed": [
     null,
     0.006666666666666667,
-    0.013333333333333334,
-    0.023333333333333334,
-    0.10500000000000001,
-    0.30000000000000004,
-    0.265
+    0.07333333333333333,
+    0.01,
+    0.14333333333333334,
+    0.28,
+    0.09333333333333334
    ],
    "name": "Pittsburgh",
    "cname": "AFC",
-   "div": 0.2,
-   "cg": 0.055
+   "div": 0.175,
+   "cg": 0.11
   },
   "PHI": {
    "make": 0.0,
@@ -148,22 +148,22 @@
    "cg": 0.0
   },
   "NYG": {
-   "make": 0.855,
+   "make": 0.865,
    "sb": 0.015,
    "conf": 0.025,
    "seed": [
     null,
     0.0,
-    0.525,
-    0.315,
-    0.013333333333333334,
+    0.415,
+    0.42000000000000004,
+    0.02,
     0.006666666666666667,
     0.006666666666666667
    ],
    "name": "New York G",
    "cname": "NFC",
-   "div": 0.405,
-   "cg": 0.12000000000000001
+   "div": 0.375,
+   "cg": 0.135
   },
   "NO": {
    "make": 0.0,
@@ -184,39 +184,39 @@
    "cg": 0.0
   },
   "NE": {
-   "make": 0.785,
+   "make": 0.655,
    "sb": 0.015,
-   "conf": 0.045,
+   "conf": 0.025,
    "seed": [
     null,
     0.0,
     0.0,
     0.0,
-    0.185,
-    0.29500000000000004,
-    0.33999999999999997
+    0.06999999999999999,
+    0.11,
+    0.14666666666666667
    ],
    "name": "New England",
    "cname": "AFC",
-   "div": 0.275,
-   "cg": 0.175
+   "div": 0.22999999999999998,
+   "cg": 0.08
   },
   "MIN": {
-   "make": 0.945,
+   "make": 0.935,
    "sb": 0.025,
    "conf": 0.055,
    "seed": [
     null,
-    0.016666666666666666,
-    0.013333333333333334,
-    0.013333333333333334,
-    0.12,
-    0.45999999999999996,
-    0.35
+    0.02,
+    0.02,
+    0.02,
+    0.115,
+    0.44,
+    0.33499999999999996
    ],
    "name": "Minnesota",
    "cname": "NFC",
-   "div": 0.44,
+   "div": 0.43,
    "cg": 0.15500000000000003
   },
   "MIA": {
@@ -256,7 +256,7 @@
    "cg": 0.0
   },
   "LAR": {
-   "make": 0.045,
+   "make": 0.060000000000000005,
    "sb": 0.0033333333333333335,
    "conf": 0.0033333333333333335,
    "seed": [
@@ -264,14 +264,14 @@
     0.0,
     0.0,
     0.0,
-    0.013333333333333334,
-    0.016666666666666666,
-    0.03
+    0.0,
+    0.023333333333333334,
+    0.04666666666666667
    ],
    "name": "Los Angeles R",
    "cname": "NFC",
-   "div": 0.034999999999999996,
-   "cg": 0.016666666666666666
+   "div": 0.03,
+   "cg": 0.02666666666666667
   },
   "LAC": {
    "make": 0.0,
@@ -294,30 +294,30 @@
   "KC": {
    "make": 0.975,
    "sb": 0.055,
-   "conf": 0.11499999999999999,
+   "conf": 0.125,
    "seed": [
     null,
-    0.013333333333333334,
     0.023333333333333334,
-    0.03,
-    0.5800000000000001,
-    0.21000000000000002,
-    0.09
+    0.03333333333333333,
+    0.03666666666666667,
+    0.7,
+    0.115,
+    0.04
    ],
    "name": "Kansas City",
    "cname": "AFC",
-   "div": 0.515,
-   "cg": 0.265
+   "div": 0.505,
+   "cg": 0.28
   },
   "JAC": {
    "make": 1.0,
-   "sb": 0.08499999999999999,
-   "conf": 0.195,
+   "sb": 0.07500000000000001,
+   "conf": 0.185,
    "seed": [
     null,
-    0.35,
+    0.33499999999999996,
     0.5549999999999999,
-    0.10500000000000001,
+    0.08499999999999999,
     0.0,
     0.0,
     0.0
@@ -325,7 +325,7 @@
    "name": "Jacksonville",
    "cname": "AFC",
    "div": 0.69,
-   "cg": 0.385
+   "cg": 0.395
   },
   "IND": {
    "make": 0.0,
@@ -364,7 +364,7 @@
    "cg": 0.0
   },
   "GB": {
-   "make": 0.065,
+   "make": 0.07500000000000001,
    "sb": 0.0033333333333333335,
    "conf": 0.0033333333333333335,
    "seed": [
@@ -373,13 +373,13 @@
     0.0,
     0.0,
     0.0,
-    0.013333333333333334,
-    0.08
+    0.02,
+    0.09
    ],
    "name": "Green Bay",
    "cname": "NFC",
-   "div": 0.034999999999999996,
-   "cg": 0.013333333333333334
+   "div": 0.016666666666666666,
+   "cg": 0.01
   },
   "DET": {
    "make": 1.0,
@@ -387,17 +387,17 @@
    "conf": 0.08499999999999999,
    "seed": [
     null,
-    0.33499999999999996,
-    0.013333333333333334,
-    0.016666666666666666,
-    0.43,
-    0.175,
-    0.02
+    0.32999999999999996,
+    0.02,
+    0.023333333333333334,
+    0.41500000000000004,
+    0.15,
+    0.02666666666666667
    ],
    "name": "Detroit",
    "cname": "NFC",
-   "div": 0.56,
-   "cg": 0.265
+   "div": 0.565,
+   "cg": 0.275
   },
   "DEN": {
    "make": 0.995,
@@ -405,17 +405,17 @@
    "conf": 0.10500000000000001,
    "seed": [
     null,
-    0.565,
-    0.11499999999999999,
-    0.2,
-    0.07,
+    0.55,
+    0.11,
+    0.18,
+    0.09,
     0.02,
     0.006666666666666667
    ],
    "name": "Denver",
    "cname": "AFC",
-   "div": 0.6,
-   "cg": 0.28500000000000003
+   "div": 0.625,
+   "cg": 0.26
   },
   "DAL": {
    "make": 0.0,
@@ -436,40 +436,40 @@
    "cg": 0.0
   },
   "CLE": {
-   "make": 0.485,
+   "make": 0.625,
    "sb": 0.0033333333333333335,
    "conf": 0.015,
    "seed": [
     null,
     0.006666666666666667,
-    0.013333333333333334,
+    0.08666666666666667,
+    0.03,
     0.08,
-    0.013333333333333334,
-    0.095,
-    0.25
+    0.13999999999999999,
+    0.14666666666666667
    ],
    "name": "Cleveland",
    "cname": "AFC",
-   "div": 0.175,
-   "cg": 0.02
+   "div": 0.16333333333333333,
+   "cg": 0.12
   },
   "CIN": {
-   "make": 0.985,
+   "make": 0.99,
    "sb": 0.045,
    "conf": 0.10500000000000001,
    "seed": [
     null,
+    0.04,
+    0.265,
+    0.48,
     0.03,
-    0.29500000000000004,
-    0.5800000000000001,
-    0.055,
-    0.03333333333333333,
-    0.02666666666666667
+    0.04666666666666667,
+    0.03666666666666667
    ],
    "name": "Cincinnati",
    "cname": "AFC",
-   "div": 0.5700000000000001,
-   "cg": 0.245
+   "div": 0.5549999999999999,
+   "cg": 0.26
   },
   "CHI": {
    "make": 1.0,
@@ -477,17 +477,17 @@
    "conf": 0.155,
    "seed": [
     null,
-    0.61,
+    0.5900000000000001,
     0.0,
     0.0,
-    0.245,
+    0.235,
     0.1,
     0.02
    ],
    "name": "Chicago",
    "cname": "NFC",
-   "div": 0.625,
-   "cg": 0.36
+   "div": 0.63,
+   "cg": 0.345
   },
   "CAR": {
    "make": 1.0,
@@ -496,25 +496,25 @@
    "seed": [
     null,
     0.0,
-    0.44,
-    0.5549999999999999,
+    0.43,
+    0.47,
     0.0,
     0.0,
     0.0
    ],
    "name": "Carolina",
    "cname": "NFC",
-   "div": 0.42000000000000004,
-   "cg": 0.16
+   "div": 0.36,
+   "cg": 0.2
   },
   "BUF": {
    "make": 1.0,
    "sb": 0.195,
-   "conf": 0.415,
+   "conf": 0.41000000000000003,
    "seed": [
     null,
-    0.013333333333333334,
-    0.013333333333333334,
+    0.006666666666666667,
+    0.02,
     0.0,
     0.0,
     0.0,
@@ -522,7 +522,7 @@
    ],
    "name": "Buffalo",
    "cname": "AFC",
-   "div": 0.985,
+   "div": 0.97,
    "cg": 0.655
   },
   "BAL": {
@@ -585,7 +585,7 @@
    "ticker": "KXNFLGAME-27JAN03DENNE-NE",
    "event": "KXNFLGAME-27JAN03DENNE",
    "team": "NE",
-   "p": 0.39,
+   "p": 0.385,
    "close": "2027-01-04T04:20:00Z",
    "title": "New England wins"
   },
@@ -593,7 +593,7 @@
    "ticker": "KXNFLGAME-27JAN03DENNE-DEN",
    "event": "KXNFLGAME-27JAN03DENNE",
    "team": "DEN",
-   "p": 0.61,
+   "p": 0.615,
    "close": "2027-01-04T04:20:00Z",
    "title": "Denver wins"
   },
@@ -601,7 +601,7 @@
    "ticker": "KXNFLGAME-27JAN03LARTB-TB",
    "event": "KXNFLGAME-27JAN03LARTB",
    "team": "TB",
-   "p": 0.36,
+   "p": 0.365,
    "close": "2027-01-03T21:00:00Z",
    "title": "Tampa Bay wins"
   },
@@ -609,7 +609,7 @@
    "ticker": "KXNFLGAME-27JAN03LARTB-LAR",
    "event": "KXNFLGAME-27JAN03LARTB",
    "team": "LAR",
-   "p": 0.645,
+   "p": 0.64,
    "close": "2027-01-03T21:00:00Z",
    "title": "Los Angeles R wins"
   },
@@ -617,7 +617,7 @@
    "ticker": "KXNFLGAME-27JAN02KCLAC-LAC",
    "event": "KXNFLGAME-27JAN02KCLAC",
    "team": "LAC",
-   "p": 0.21000000000000002,
+   "p": 0.225,
    "close": "2027-01-03T04:00:00Z",
    "title": "Los Angeles C wins"
   },
@@ -625,7 +625,7 @@
    "ticker": "KXNFLGAME-27JAN02KCLAC-KC",
    "event": "KXNFLGAME-27JAN02KCLAC",
    "team": "KC",
-   "p": 0.79,
+   "p": 0.785,
    "close": "2027-01-03T04:00:00Z",
    "title": "Kansas City wins"
   },
@@ -641,7 +641,7 @@
    "ticker": "KXNFLGAME-27JAN02WASJAC-JAC",
    "event": "KXNFLGAME-27JAN02WASJAC",
    "team": "JAC",
-   "p": 0.75,
+   "p": 0.755,
    "close": "2027-01-03T00:30:00Z",
    "title": "Jacksonville wins"
   },
@@ -649,7 +649,7 @@
    "ticker": "KXNFLGAME-27JAN04HOUGB-HOU",
    "event": "KXNFLGAME-27JAN04HOUGB",
    "team": "HOU",
-   "p": 0.33999999999999997,
+   "p": 0.36,
    "close": "2027-01-05T04:15:00Z",
    "title": "Houston wins"
   },
@@ -657,7 +657,7 @@
    "ticker": "KXNFLGAME-27JAN04HOUGB-GB",
    "event": "KXNFLGAME-27JAN04HOUGB",
    "team": "GB",
-   "p": 0.66,
+   "p": 0.645,
    "close": "2027-01-05T04:15:00Z",
    "title": "Green Bay wins"
   },
@@ -673,7 +673,7 @@
    "ticker": "KXNFLGAME-27JAN03PHISF-PHI",
    "event": "KXNFLGAME-27JAN03PHISF",
    "team": "PHI",
-   "p": 0.1,
+   "p": 0.11,
    "close": "2027-01-04T04:20:00Z",
    "title": "Philadelphia wins"
   },
@@ -697,7 +697,7 @@
    "ticker": "KXNFLGAME-27JAN03LVARI-LV",
    "event": "KXNFLGAME-27JAN03LVARI",
    "team": "LV",
-   "p": 0.625,
+   "p": 0.65,
    "close": "2027-01-04T00:05:00Z",
    "title": "Las Vegas wins"
   },
@@ -705,7 +705,7 @@
    "ticker": "KXNFLGAME-27JAN03LVARI-ARI",
    "event": "KXNFLGAME-27JAN03LVARI",
    "team": "ARI",
-   "p": 0.365,
+   "p": 0.35,
    "close": "2027-01-04T00:05:00Z",
    "title": "Arizona wins"
   },
@@ -713,7 +713,7 @@
    "ticker": "KXNFLGAME-27JAN03MINNYJ-NYJ",
    "event": "KXNFLGAME-27JAN03MINNYJ",
    "team": "NYJ",
-   "p": 0.4,
+   "p": 0.395,
    "close": "2027-01-03T21:00:00Z",
    "title": "New York J wins"
   },
@@ -721,7 +721,7 @@
    "ticker": "KXNFLGAME-27JAN03MINNYJ-MIN",
    "event": "KXNFLGAME-27JAN03MINNYJ",
    "team": "MIN",
-   "p": 0.595,
+   "p": 0.615,
    "close": "2027-01-03T21:00:00Z",
    "title": "Minnesota wins"
   },
@@ -729,7 +729,7 @@
    "ticker": "KXNFLGAME-27JAN03BUFMIA-MIA",
    "event": "KXNFLGAME-27JAN03BUFMIA",
    "team": "MIA",
-   "p": 0.11,
+   "p": 0.11499999999999999,
    "close": "2027-01-03T21:00:00Z",
    "title": "Miami wins"
   },
@@ -737,7 +737,7 @@
    "ticker": "KXNFLGAME-27JAN03BUFMIA-BUF",
    "event": "KXNFLGAME-27JAN03BUFMIA",
    "team": "BUF",
-   "p": 0.895,
+   "p": 0.885,
    "close": "2027-01-03T21:00:00Z",
    "title": "Buffalo wins"
   },
@@ -745,7 +745,7 @@
    "ticker": "KXNFLGAME-27JAN03INDCLE-IND",
    "event": "KXNFLGAME-27JAN03INDCLE",
    "team": "IND",
-   "p": 0.26,
+   "p": 0.28500000000000003,
    "close": "2027-01-03T21:00:00Z",
    "title": "Indianapolis wins"
   },
@@ -753,7 +753,7 @@
    "ticker": "KXNFLGAME-27JAN03INDCLE-CLE",
    "event": "KXNFLGAME-27JAN03INDCLE",
    "team": "CLE",
-   "p": 0.74,
+   "p": 0.715,
    "close": "2027-01-03T21:00:00Z",
    "title": "Cleveland wins"
   },
@@ -761,7 +761,7 @@
    "ticker": "KXNFLGAME-27JAN03SEACAR-SEA",
    "event": "KXNFLGAME-27JAN03SEACAR",
    "team": "SEA",
-   "p": 0.665,
+   "p": 0.675,
    "close": "2027-01-03T21:00:00Z",
    "title": "Seattle wins"
   },
@@ -769,7 +769,7 @@
    "ticker": "KXNFLGAME-27JAN03SEACAR-CAR",
    "event": "KXNFLGAME-27JAN03SEACAR",
    "team": "CAR",
-   "p": 0.33999999999999997,
+   "p": 0.33,
    "close": "2027-01-03T21:00:00Z",
    "title": "Carolina wins"
   },
@@ -777,7 +777,7 @@
    "ticker": "KXNFLGAME-27JAN03NOATL-NO",
    "event": "KXNFLGAME-27JAN03NOATL",
    "team": "NO",
-   "p": 0.475,
+   "p": 0.505,
    "close": "2027-01-03T21:00:00Z",
    "title": "New Orleans wins"
   },
@@ -785,7 +785,7 @@
    "ticker": "KXNFLGAME-27JAN03NOATL-ATL",
    "event": "KXNFLGAME-27JAN03NOATL",
    "team": "ATL",
-   "p": 0.52,
+   "p": 0.495,
    "close": "2027-01-03T21:00:00Z",
    "title": "Atlanta wins"
   },
@@ -793,7 +793,7 @@
    "ticker": "KXNFLGAME-27JAN03PITTEN-TEN",
    "event": "KXNFLGAME-27JAN03PITTEN",
    "team": "TEN",
-   "p": 0.45499999999999996,
+   "p": 0.46499999999999997,
    "close": "2027-01-03T21:00:00Z",
    "title": "Tennessee wins"
   },
@@ -801,7 +801,7 @@
    "ticker": "KXNFLGAME-27JAN03PITTEN-PIT",
    "event": "KXNFLGAME-27JAN03PITTEN",
    "team": "PIT",
-   "p": 0.555,
+   "p": 0.54,
    "close": "2027-01-03T21:00:00Z",
    "title": "Pittsburgh wins"
   },
@@ -809,7 +809,7 @@
    "ticker": "KXNFLGAME-27JAN03NYGDAL-NYG",
    "event": "KXNFLGAME-27JAN03NYGDAL",
    "team": "NYG",
-   "p": 0.475,
+   "p": 0.455,
    "close": "2027-01-03T21:00:00Z",
    "title": "New York G wins"
   },
@@ -817,7 +817,7 @@
    "ticker": "KXNFLGAME-27JAN03NYGDAL-DAL",
    "event": "KXNFLGAME-27JAN03NYGDAL",
    "team": "DAL",
-   "p": 0.525,
+   "p": 0.56,
    "close": "2027-01-03T21:00:00Z",
    "title": "Dallas wins"
   },
@@ -833,41 +833,9 @@
    "ticker": "KXNFLGAME-26DEC31BALCIN-BAL",
    "event": "KXNFLGAME-26DEC31BALCIN",
    "team": "BAL",
-   "p": 0.245,
+   "p": 0.24,
    "close": "2027-01-01T04:15:00Z",
    "title": "Baltimore wins"
-  },
-  {
-   "ticker": "KXNFLGAME-26DEC27CARPIT-PIT",
-   "event": "KXNFLGAME-26DEC27CARPIT",
-   "team": "PIT",
-   "p": 0.375,
-   "close": "2026-12-27T21:00:00Z",
-   "title": "Pittsburgh wins"
-  },
-  {
-   "ticker": "KXNFLGAME-26DEC27CARPIT-CAR",
-   "event": "KXNFLGAME-26DEC27CARPIT",
-   "team": "CAR",
-   "p": 0.625,
-   "close": "2026-12-27T21:00:00Z",
-   "title": "Carolina wins"
-  },
-  {
-   "ticker": "KXNFLGAME-26DEC27TBATL-TB",
-   "event": "KXNFLGAME-26DEC27TBATL",
-   "team": "TB",
-   "p": 0.615,
-   "close": "2026-12-27T21:00:00Z",
-   "title": "Tampa Bay wins"
-  },
-  {
-   "ticker": "KXNFLGAME-26DEC27TBATL-ATL",
-   "event": "KXNFLGAME-26DEC27TBATL",
-   "team": "ATL",
-   "p": 0.375,
-   "close": "2026-12-27T21:00:00Z",
-   "title": "Atlanta wins"
   },
   {
    "ticker": "KXNFLGAME-26DEC28NYGDET-NYG",
@@ -881,7 +849,7 @@
    "ticker": "KXNFLGAME-26DEC28NYGDET-DET",
    "event": "KXNFLGAME-26DEC28NYGDET",
    "team": "DET",
-   "p": 0.715,
+   "p": 0.725,
    "close": "2026-12-29T04:15:00Z",
    "title": "Detroit wins"
   },
@@ -905,7 +873,7 @@
    "ticker": "KXNFLGAME-26DEC27SFKC-SF",
    "event": "KXNFLGAME-26DEC27SFKC",
    "team": "SF",
-   "p": 0.585,
+   "p": 0.525,
    "close": "2026-12-28T00:25:00Z",
    "title": "San Francisco wins"
   },
@@ -913,7 +881,7 @@
    "ticker": "KXNFLGAME-26DEC27SFKC-KC",
    "event": "KXNFLGAME-26DEC27SFKC",
    "team": "KC",
-   "p": 0.415,
+   "p": 0.475,
    "close": "2026-12-28T00:25:00Z",
    "title": "Kansas City wins"
   },
@@ -921,7 +889,7 @@
    "ticker": "KXNFLGAME-26DEC27TENLV-TEN",
    "event": "KXNFLGAME-26DEC27TENLV",
    "team": "TEN",
-   "p": 0.405,
+   "p": 0.495,
    "close": "2026-12-28T00:05:00Z",
    "title": "Tennessee wins"
   },
@@ -929,47 +897,15 @@
    "ticker": "KXNFLGAME-26DEC27TENLV-LV",
    "event": "KXNFLGAME-26DEC27TENLV",
    "team": "LV",
-   "p": 0.595,
+   "p": 0.495,
    "close": "2026-12-28T00:05:00Z",
    "title": "Las Vegas wins"
-  },
-  {
-   "ticker": "KXNFLGAME-26DEC27NENYJ-NYJ",
-   "event": "KXNFLGAME-26DEC27NENYJ",
-   "team": "NYJ",
-   "p": 0.555,
-   "close": "2026-12-27T21:00:00Z",
-   "title": "New York J wins"
-  },
-  {
-   "ticker": "KXNFLGAME-26DEC27NENYJ-NE",
-   "event": "KXNFLGAME-26DEC27NENYJ",
-   "team": "NE",
-   "p": 0.445,
-   "close": "2026-12-27T21:00:00Z",
-   "title": "New England wins"
-  },
-  {
-   "ticker": "KXNFLGAME-26DEC27LACMIA-MIA",
-   "event": "KXNFLGAME-26DEC27LACMIA",
-   "team": "MIA",
-   "p": 0.335,
-   "close": "2026-12-27T21:00:00Z",
-   "title": "Miami wins"
-  },
-  {
-   "ticker": "KXNFLGAME-26DEC27LACMIA-LAC",
-   "event": "KXNFLGAME-26DEC27LACMIA",
-   "team": "LAC",
-   "p": 0.665,
-   "close": "2026-12-27T21:00:00Z",
-   "title": "Los Angeles C wins"
   },
   {
    "ticker": "KXNFLGAME-26DEC27CLEBAL-CLE",
    "event": "KXNFLGAME-26DEC27CLEBAL",
    "team": "CLE",
-   "p": 0.405,
+   "p": 0.565,
    "close": "2026-12-27T21:00:00Z",
    "title": "Cleveland wins"
   },
@@ -977,32 +913,16 @@
    "ticker": "KXNFLGAME-26DEC27CLEBAL-BAL",
    "event": "KXNFLGAME-26DEC27CLEBAL",
    "team": "BAL",
-   "p": 0.595,
+   "p": 0.435,
    "close": "2026-12-27T21:00:00Z",
    "title": "Baltimore wins"
-  },
-  {
-   "ticker": "KXNFLGAME-26DEC27ARINO-NO",
-   "event": "KXNFLGAME-26DEC27ARINO",
-   "team": "NO",
-   "p": 0.755,
-   "close": "2026-12-27T21:00:00Z",
-   "title": "New Orleans wins"
-  },
-  {
-   "ticker": "KXNFLGAME-26DEC27ARINO-ARI",
-   "event": "KXNFLGAME-26DEC27ARINO",
-   "team": "ARI",
-   "p": 0.235,
-   "close": "2026-12-27T21:00:00Z",
-   "title": "Arizona wins"
   }
  ],
  "seedou": [
   {
    "ticker": "KXNFLSEEDOU-27-WAS6",
    "event": "KXNFLSEEDOU-27",
-   "p": 0.13,
+   "p": 0.125,
    "title": "Washington: #6 seed or better",
    "sub": "Washington: #6 seed or better",
    "strike": 6.5
@@ -1018,7 +938,7 @@
   {
    "ticker": "KXNFLSEEDOU-27-SEA6",
    "event": "KXNFLSEEDOU-27",
-   "p": 0.425,
+   "p": 0.435,
    "title": "Seattle: #6 seed or better",
    "sub": "Seattle: #6 seed or better",
    "strike": 6.5
@@ -1026,7 +946,7 @@
   {
    "ticker": "KXNFLSEEDOU-27-PIT6",
    "event": "KXNFLSEEDOU-27",
-   "p": 0.46499999999999997,
+   "p": 0.27999999999999997,
    "title": "Pittsburgh: #6 seed or better",
    "sub": "Pittsburgh: #6 seed or better",
    "strike": 6.5
@@ -1034,7 +954,7 @@
   {
    "ticker": "KXNFLSEEDOU-27-NYG6",
    "event": "KXNFLSEEDOU-27",
-   "p": 0.86,
+   "p": 0.87,
    "title": "New York G: #6 seed or better",
    "sub": "New York G: #6 seed or better",
    "strike": 6.5
@@ -1042,7 +962,7 @@
   {
    "ticker": "KXNFLSEEDOU-27-NE5",
    "event": "KXNFLSEEDOU-27",
-   "p": 0.18,
+   "p": 0.26,
    "title": "New England: #5 seed or better",
    "sub": "New England: #5 seed or better",
    "strike": 5.5
@@ -1050,23 +970,15 @@
   {
    "ticker": "KXNFLSEEDOU-27-MIN3",
    "event": "KXNFLSEEDOU-27",
-   "p": 0.016666666666666666,
+   "p": 0.023333333333333334,
    "title": "Minnesota: #3 seed or better",
    "sub": "Minnesota: #3 seed or better",
    "strike": 3.5
   },
   {
-   "ticker": "KXNFLSEEDOU-27-LAR5",
-   "event": "KXNFLSEEDOU-27",
-   "p": 0.016666666666666666,
-   "title": "Los Angeles R: #5 seed or better",
-   "sub": "Los Angeles R: #5 seed or better",
-   "strike": 5.5
-  },
-  {
    "ticker": "KXNFLSEEDOU-27-KC2",
    "event": "KXNFLSEEDOU-27",
-   "p": 0.016666666666666666,
+   "p": 0.02666666666666667,
    "title": "Kansas City: #2 seed or better",
    "sub": "Kansas City: #2 seed or better",
    "strike": 2.5
@@ -1074,7 +986,7 @@
   {
    "ticker": "KXNFLSEEDOU-27-JAC4",
    "event": "KXNFLSEEDOU-27",
-   "p": 0.975,
+   "p": 0.9650000000000001,
    "title": "Jacksonville: #4 seed or better",
    "sub": "Jacksonville: #4 seed or better",
    "strike": 4.5
@@ -1082,7 +994,7 @@
   {
    "ticker": "KXNFLSEEDOU-27-GB6",
    "event": "KXNFLSEEDOU-27",
-   "p": 0.016666666666666666,
+   "p": 0.023333333333333334,
    "title": "Green Bay: #6 seed or better",
    "sub": "Green Bay: #6 seed or better",
    "strike": 6.5
@@ -1090,7 +1002,7 @@
   {
    "ticker": "KXNFLSEEDOU-27-DET6",
    "event": "KXNFLSEEDOU-27",
-   "p": 0.965,
+   "p": 0.9550000000000001,
    "title": "Detroit: #6 seed or better",
    "sub": "Detroit: #6 seed or better",
    "strike": 6.5
@@ -1098,7 +1010,7 @@
   {
    "ticker": "KXNFLSEEDOU-27-DEN5",
    "event": "KXNFLSEEDOU-27",
-   "p": 0.9650000000000001,
+   "p": 0.96,
    "title": "Denver: #5 seed or better",
    "sub": "Denver: #5 seed or better",
    "strike": 5.5
@@ -1106,7 +1018,7 @@
   {
    "ticker": "KXNFLSEEDOU-27-CLE6",
    "event": "KXNFLSEEDOU-27",
-   "p": 0.23,
+   "p": 0.395,
    "title": "Cleveland: #6 seed or better",
    "sub": "Cleveland: #6 seed or better",
    "strike": 6.5
@@ -1114,7 +1026,7 @@
   {
    "ticker": "KXNFLSEEDOU-27-CIN6",
    "event": "KXNFLSEEDOU-27",
-   "p": 0.9550000000000001,
+   "p": 0.9450000000000001,
    "title": "Cincinnati: #6 seed or better",
    "sub": "Cincinnati: #6 seed or better",
    "strike": 6.5
@@ -1122,7 +1034,7 @@
   {
    "ticker": "KXNFLSEEDOU-27-CHI6",
    "event": "KXNFLSEEDOU-27",
-   "p": 0.975,
+   "p": 0.9650000000000001,
    "title": "Chicago: #6 seed or better",
    "sub": "Chicago: #6 seed or better",
    "strike": 6.5
@@ -1138,7 +1050,7 @@
   {
    "ticker": "KXNFLSEEDOU-27-BUF2",
    "event": "KXNFLSEEDOU-27",
-   "p": 0.975,
+   "p": 0.9650000000000001,
    "title": "Buffalo: #2 seed or better",
    "sub": "Buffalo: #2 seed or better",
    "strike": 2.5
@@ -1151,7 +1063,7 @@
   "nfc": 16,
   "seed": 192,
   "rq": 64,
-  "games": 52,
-  "seedou": 18
+  "games": 42,
+  "seedou": 17
  }
 }
