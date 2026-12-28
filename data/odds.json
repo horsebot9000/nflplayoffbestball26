@@ -1,10 +1,10 @@
 {
- "updated": "2026-12-28T19:11:06+00:00",
+ "updated": "2026-12-28T19:35:51+00:00",
  "season": "27",
  "source": "Kalshi public market data (bid/ask mid)",
  "teams": {
   "WAS": {
-   "make": 0.14500000000000002,
+   "make": 0.14,
    "sb": 0.0033333333333333335,
    "conf": 0.0033333333333333335,
    "seed": [
@@ -73,7 +73,7 @@
    "name": "San Francisco",
    "cname": "NFC",
    "div": 0.9650000000000001,
-   "cg": 0.675
+   "cg": 0.6799999999999999
   },
   "SEA": {
    "make": 0.935,
@@ -154,7 +154,7 @@
    "seed": [
     null,
     0.0,
-    0.39,
+    0.385,
     0.45999999999999996,
     0.013333333333333334,
     0.006666666666666667,
@@ -266,7 +266,7 @@
     0.0,
     0.0,
     0.016666666666666666,
-    0.03
+    0.02666666666666667
    ],
    "name": "Los Angeles R",
    "cname": "NFC",
@@ -402,7 +402,7 @@
   "DEN": {
    "make": 1.0,
    "sb": 0.035,
-   "conf": 0.095,
+   "conf": 0.10500000000000001,
    "seed": [
     null,
     0.52,
@@ -415,7 +415,7 @@
    "name": "Denver",
    "cname": "AFC",
    "div": 0.595,
-   "cg": 0.27
+   "cg": 0.265
   },
   "DAL": {
    "make": 0.0,
@@ -633,7 +633,7 @@
    "ticker": "KXNFLGAME-27JAN02WASJAC-WAS",
    "event": "KXNFLGAME-27JAN02WASJAC",
    "team": "WAS",
-   "p": 0.25,
+   "p": 0.245,
    "close": "2027-01-03T00:30:00Z",
    "title": "Washington wins"
   },
@@ -729,7 +729,7 @@
    "ticker": "KXNFLGAME-27JAN03BUFMIA-MIA",
    "event": "KXNFLGAME-27JAN03BUFMIA",
    "team": "MIA",
-   "p": 0.09,
+   "p": 0.095,
    "close": "2027-01-03T21:00:00Z",
    "title": "Miami wins"
   },
@@ -737,7 +737,7 @@
    "ticker": "KXNFLGAME-27JAN03BUFMIA-BUF",
    "event": "KXNFLGAME-27JAN03BUFMIA",
    "team": "BUF",
-   "p": 0.915,
+   "p": 0.91,
    "close": "2027-01-03T21:00:00Z",
    "title": "Buffalo wins"
   },
@@ -954,7 +954,7 @@
   {
    "ticker": "KXNFLSEEDOU-27-CLE6",
    "event": "KXNFLSEEDOU-27",
-   "p": 0.15,
+   "p": 0.145,
    "title": "Cleveland: #6 seed or better",
    "sub": "Cleveland: #6 seed or better",
    "strike": 6.5
