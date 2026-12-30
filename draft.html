@@ -195,15 +195,15 @@ footer{padding:12px;color:var(--mute);font-size:12px;text-align:center}
 </div>
 <dialog id="card" aria-label="Player card"><button class="alt" id="cardx" aria-label="Close">Close</button><div id="cardbody"></div></dialog>
 <div class="shade" id="shade"></div>
-<!-- version Dec 30c -->
+<!-- version Dec 30d -->
 
 <script src="core.js?v=3"></script>
 <script>
 {
 const KEY='draftCompanion.v1';
-const DEF={seat:1,T:6,R:12,mine:[],gone:[],hist:[],port:[],w:[1,1,1.2,1.6],alpha:.35,ceilW:.35,stackW:28,wcW:20,stackCap:5,confW:8,sbW:16,clashW:14,byeMax:3,expCap:35,expW:12,
+const DEF={seat:1,T:6,R:12,mine:[],gone:[],hist:[],port:[],w:[1,1,1.2,1.6],alpha:.35,ceilW:.35,stackW:28,wcW:20,stackCap:5,confW:8,sbW:16,clashW:14,fallW:30,byeMax:3,expCap:35,expW:12,
   tgt:{QB:[2,2],RB:[3,3],WR:[5,5],TE:[2,2]},tgtV:3,mode:.5,pos:'ALL',sort:'adp',v:2,adp:null,adpName:''};
-const TUNE=[['stackW','Stack bonus'],['stackCap','Max per team'],['confW','Other conf stack'],['sbW','SB slot fill'],['byeMax','Max bye players'],['wcW','WC coverage weight'],['clashW','WC clash penalty'],['alpha','Team odds weight'],['ceilW','Ceiling weight'],['expCap','Portfolio stack cap %'],['expW','Portfolio penalty']];
+const TUNE=[['fallW','ADP faller bonus'],['stackW','Stack bonus'],['stackCap','Max per team'],['confW','Other conf stack'],['sbW','SB slot fill'],['byeMax','Max bye players'],['wcW','WC coverage weight'],['clashW','WC clash penalty'],['alpha','Team odds weight'],['ceilW','Ceiling weight'],['expCap','Portfolio stack cap %'],['expW','Portfolio penalty']];
 const RN=['WC','Div','Conf','SB'];
 let S,P=[],byId=new Map(),TD={},Ebar=1,R=null,M=[],BR=null,DV={},WO={},teams=structuredClone(TEAMS),show=25,simBusy=false;
 
@@ -330,6 +330,11 @@ function score(p,c){
     if(Math.abs(adj)>=2){s+=adj;tags.push(adj>0?['g',slot?`WC ${p.pos} need`:'WC help']:['b','bye risk'])}}
   if(c.mine.length>=3&&n<4){c.pairs=c.pairs||sbPairs(c);const g=sbGain(p,c.mine,c.pairs);if(g>=.15){s+=S.sbW*g*vs;tags.push(['g','fills SB slot'])}} // empty QB/RB/WR/TE/FLEX slot in a likely Super Bowl you're built for
   const sh=c.share[p.team]||0;if(n<2&&c.nP&&sh*100>S.expCap){s-=S.expW*Math.min(1,(sh*100-S.expCap)/S.expCap);tags.push(['b',`stacked in ${Math.round(sh*100)}% of drafts`])}
+  // players still here well past ADP get a push (more if you still need the position); deep reaches that will likely
+  // still be there at your next pick get held back so stack bonuses don't pull them ahead of fallers
+  {const pk=c.cur+1,fall=pk-p.e,needP=(c.pc[p.pos]||0)<((S.tgt[p.pos]||[0])[0]);
+   if(fall>=3&&!p.out&&!p.bk&&(td.make||0)>=.5){s+=(S.fallW??30)*Math.min(fall,15)/15*(needP?1.5:.6)*Math.max(.6,Math.min(1.2,mult));tags.unshift(['g',`falling: ADP ${Math.round(p.e)}`])}
+   else if(c.onMe&&-fall>=6){const bp=backP(p,c);if(bp!=null&&bp>=.55){s-=(S.fallW??30)*1.5*Math.min(1,-fall/12)*(bp-.45)*2;tags.push(['n',`ADP ${Math.round(p.e)}, likely there at ${ord(c.target)}`])}}}
   const t=S.tgt[p.pos];if(t&&!c.done){const cnt=c.pc[p.pos]||0;let miss=0;for(const k in S.tgt)miss+=Math.max(0,S.tgt[k][0]-(c.pc[k]||0));
     if(cnt>=t[1]){s*=.15;tags.push(['b',`${p.pos} full`])}
     else if(p.pos!=='WR'&&cnt>=t[0]&&!(c.my[p.team]>=1)){s*=.35;tags.push(['b',`${p.pos} goal met`])}
