@@ -149,6 +149,7 @@ footer{padding:12px;color:var(--mute);font-size:12px;text-align:center}
 [data-card]{cursor:pointer}.tp[data-card]:hover,.dg .c[data-card]:hover{filter:brightness(1.2)}
 .mesel{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:#ddd}.mesel select{min-height:32px;max-width:170px;font-size:14px;font-weight:700;background:#111;color:#fff;border:2px solid #fff;border-radius:6px;padding:2px 6px}
 .mesel input{min-height:32px;width:150px;font-size:13px;background:#111;color:#fff;border:2px solid #fff;border-radius:6px;padding:2px 6px}
+.dg .c{position:relative}.dg .c .pk{position:absolute;top:1px;right:3px;font-style:normal;font-size:9px;font-weight:700;opacity:.75;color:inherit}.dg .c .pk0{font-style:normal;font-size:10px;opacity:.7}
 </style></head><body>
 <header class="top">
 <h1>Draft Companion</h1><label class="mesel">I am<select id="me" aria-label="Which drafter you are"></select><input id="mename" placeholder="DK username, Enter" aria-label="Your DraftKings username" hidden></label>
@@ -195,7 +196,7 @@ footer{padding:12px;color:var(--mute);font-size:12px;text-align:center}
 </div>
 <dialog id="card" aria-label="Player card"><button class="alt" id="cardx" aria-label="Close">Close</button><div id="cardbody"></div></dialog>
 <div class="shade" id="shade"></div>
-<!-- version Dec 30e -->
+<!-- version Dec 30f -->
 
 <script src="core.js?v=3"></script>
 <script>
@@ -564,7 +565,7 @@ function renderGrid(c){const T=S.T,Rn=S.R,bt=new Set(c.btw);const hn=s=>['QB','R
   let h=`<span></span>`+Array.from({length:T},(_,s)=>`<span class="h${s===S.seat-1?' me':''}${bt.has(s)?' bt':''}"${bt.has(s)?' title="Picks before your next turn"':''}>${s===S.seat-1?'You':'S'+(s+1)}<span class="hn">${hn(s)}</span></span>`).join('');
   for(let r=0;r<Rn;r++){h+=`<span class="rd">${r+1}</span>`;for(let s=0;s<T;s++){const i=r*T+(r%2?T-1-s:s),id=SEQ[i],p=id&&byId.get(id);
     const cls=['c',p?p.pos+' f':'',s===S.seat-1?'mine':'',i===c.cur?'now':'',S.fix===i?'fix':''].filter(Boolean).join(' ');
-    h+=p?`<button class="${cls} tcl"${gsty(p.team)} data-i="${i}"${p.nid?` data-card="${esc(p.nid)}"`:''} title="${esc(ord(i)+' '+p.name)}"><b>${esc(shortName(p.name))}</b><span>${lg(p.team)}${esc(p.pos)} ${esc(p.team)}</span></button>`:`<span class="${cls}"><span>${ord(i)}</span></span>`}}
+    h+=p?`<button class="${cls} tcl"${gsty(p.team)} data-i="${i}"${p.nid?` data-card="${esc(p.nid)}"`:''} title="${esc(ord(i)+' (pick '+(i+1)+') '+p.name)}"><b>${esc(shortName(p.name))}</b><span>${lg(p.team)}${esc(p.pos)} ${esc(p.team)}</span><em class="pk">${i+1}</em></button>`:`<span class="${cls}"><span>${ord(i)} <em class="pk0">${i+1}</em></span></span>`}}
   const g=$('grid');g.style.gridTemplateColumns=`1.6em repeat(${T},minmax(0,1fr))`;g.innerHTML=h;
   const now=g.querySelector('.now');if(now&&c.cur>0){const box=g.closest('.gridcol'),b=box.getBoundingClientRect(),n=now.getBoundingClientRect();if(n.bottom>b.bottom-10||n.top<b.top+30)box.scrollTop+=n.top-b.top-90}}
 // real team colors for the draft grid: cell = primary, stripe = secondary, text = secondary when it reads well on the primary, else white or black
