@@ -197,7 +197,7 @@ footer{padding:12px;color:var(--mute);font-size:12px;text-align:center}
 </div>
 <dialog id="card" aria-label="Player card"><button class="alt" id="cardx" aria-label="Close">Close</button><div id="cardbody"></div></dialog>
 <div class="shade" id="shade"></div>
-<!-- version Dec 30j -->
+<!-- version Dec 30k -->
 
 <script src="core.js?v=3"></script>
 <script>
@@ -535,8 +535,11 @@ function renderPort(){
   const mts=[...mt].filter(t=>(mx[t+'|'+t]||0)/n>MX_MIN).sort((a,b)=>(CONF[a]||'').localeCompare(CONF[b]||'')||(mx[b+'|'+b]||0)-(mx[a+'|'+a]||0));
   const matrix=mts.length?`<div style="overflow:auto"><table class="pmx"><tr><th></th>${mts.map(t=>`<th>${esc(t)}</th>`).join('')}</tr>${mts.map(a=>`<tr><th>${esc(a)}</th>${mts.map(b=>{const v=mx[a+'|'+b]||0;return `<td class="${a===b?'dg0':''}" style="${v&&a!==b?`background:rgba(255,255,255,${Math.min(.5,.08+v/n*.6).toFixed(2)})`:''}">${v||''}</td>`}).join('')}</tr>`).join('')}</table></div><p class="note">Drafts where both teams are stacked (2+ players). Diagonal: drafts with that team stacked. Teams stacked in 25% of drafts or fewer are left out.</p>`:'<p class="note">No team stacked in more than 25% of saved drafts yet.</p>';
   const tb=(o,h)=>{const ks=Object.keys(o).sort((a,b)=>o[b]-o[a]);return ks.length?`<table><tr><th>${h}</th><th>Drafts</th><th>Share</th></tr>${ks.map(k=>`<tr><td>${esc(k)}</td><td>${o[k]}</td><td>${pct(o[k]/n)}</td></tr>`).join('')}</table>`:''};
-  ts.sort((a,b)=>(mainC[b]||0)-(mainC[a]||0)||(st[b]||0)-(st[a]||0)||ex[b]-ex[a]);const pc_=v=>v?pct(v/n):'–';
-  const teamsT=`<table><tr><th>Team</th><th title="Drafts with any player from the team">Any</th><th title="Drafts where it's the biggest stack">Main stack</th><th title="Drafts where it's a smaller stack (2+)">Secondary</th><th>SB</th></tr>${ts.map(t=>`<tr><td>${esc(t)}</td><td>${pct(ex[t]/n)}</td><td>${pc_(mainC[t])}</td><td>${pc_(secC[t])}</td><td>${TD[t]?pct(TD[t].sb):'–'}</td></tr>`).join('')}</table>`;
+  // Teams tab: only teams stacked (2+ players) in at least one draft; click a column to sort, default = stack rate
+  const ks={any:t=>st[t]||0,main:t=>mainC[t]||0,sec:t=>secC[t]||0,sb:t=>TD[t]?.sb||0},sk=ks[S.portSort]?S.portSort:'any';
+  const tt=ts.filter(t=>st[t]).sort((a,b)=>ks[sk](b)-ks[sk](a)||(st[b]||0)-(st[a]||0)||(mainC[b]||0)-(mainC[a]||0));const pc_=v=>v?pct(v/n):'–';
+  const th=(k,l,ti)=>`<th data-psort="${k}" title="${ti}" style="cursor:pointer${sk===k?';color:#fff;text-decoration:underline':''}">${l}</th>`;
+  const teamsT=`<table><tr><th>Team</th>${th('any','Any stack',"Drafts where the team is stacked (2+ players): main, secondary or smaller")}${th('main','Main stack',"Drafts where it's the biggest stack")}${th('sec','Secondary',"Drafts where it's a smaller stack (2+)")}${th('sb','SB','Chance to win the Super Bowl')}</tr>${tt.map(t=>`<tr><td>${esc(t)}</td><td>${pct(st[t]/n)}</td><td>${pc_(mainC[t])}</td><td>${pc_(secC[t])}</td><td>${TD[t]?pct(TD[t].sb):'–'}</td></tr>`).join('')}</table>`;
   const drafts=S.port.map((d,i)=>`<div class="seat"><b>${esc(d.at)}</b> seat ${d.seat} ${stk(d).map(([t,k])=>`<b>${esc(t)} ${k}</b>`).join(' + ')} <span class="sub">${esc(d.names.join(', '))}</span> <button class="alt" data-del="${i}" style="min-height:26px;padding:0 8px">Delete</button></div>`).join('');
   const tabs=[['drafts',`Saved drafts (${n})`,drafts],['pairs','Team pairs',tb(pr,'Main pair')||'<p class="note">No drafts with two stacks yet.</p>'],['matrix','Matrix',matrix],['teams','Teams',teamsT]];
   const cur=tabs.find(x=>x[0]===S.portTab)||tabs[0];
@@ -697,7 +700,7 @@ $('save').onclick=()=>{const c=ctx();if(!c.mine.length){$('savemsg').textContent
   const d={at:new Date().toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}),seat:S.seat,teams:c.mine.map(p=>p.team),names};
   if(i<0)S.port.push(d);else S.port[i]=d;
   save();$('savemsg').textContent=`${i<0?'Saved':'Updated'} (${names.length} of ${S.R} picks).`;renderPort();render()};
-$('port').onclick=e=>{const tb=e.target.closest('[data-ptab]');if(tb){S.portTab=tb.dataset.ptab;save();renderPort();return}const b=e.target.closest('[data-del]');if(!b||!confirm('Delete this saved draft?'))return;S.port.splice(+b.dataset.del,1);save();$('savemsg').textContent='';renderPort();render()};
+$('port').onclick=e=>{const ps=e.target.closest('[data-psort]');if(ps){S.portSort=ps.dataset.psort;save();renderPort();return}const tb=e.target.closest('[data-ptab]');if(tb){S.portTab=tb.dataset.ptab;save();renderPort();return}const b=e.target.closest('[data-del]');if(!b||!confirm('Delete this saved draft?'))return;S.port.splice(+b.dataset.del,1);save();$('savemsg').textContent='';renderPort();render()};
 $('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;const lines=(await f.text()).split(/\r?\n/);
   const split=l=>{const o=[];let q=false,x='';for(const ch of l){if(ch==='"')q=!q;else if(ch===','&&!q){o.push(x);x=''}else x+=ch}o.push(x);return o.map(s=>s.trim())};
   const h=split(lines[0]).map(s=>s.toLowerCase()),iN=h.indexOf('name'),iP=h.indexOf('position'),iA=h.indexOf('adp'),iT=h.indexOf('team');
