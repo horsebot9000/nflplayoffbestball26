@@ -1,10 +1,10 @@
 {
- "updated": "2026-12-30T22:26:43+00:00",
+ "updated": "2026-12-30T22:53:42+00:00",
  "season": "27",
  "source": "Kalshi public market data (bid/ask mid)",
  "teams": {
   "WAS": {
-   "make": 0.20500000000000002,
+   "make": 0.195,
    "sb": 0.0033333333333333335,
    "conf": 0.0033333333333333335,
    "seed": [
@@ -63,7 +63,7 @@
    "conf": 0.445,
    "seed": [
     null,
-    0.105,
+    0.11,
     0.0,
     0.0,
     0.0,
@@ -91,7 +91,7 @@
    "name": "Seattle",
    "cname": "NFC",
    "div": 0.52,
-   "cg": 0.265
+   "cg": 0.27
   },
   "PIT": {
    "make": 0.785,
@@ -102,8 +102,8 @@
     0.0,
     0.0,
     0.006666666666666667,
-    0.013333333333333334,
-    0.495,
+    0.016666666666666666,
+    0.49,
     0.27
    ],
    "name": "Pittsburgh",
@@ -154,7 +154,7 @@
    "seed": [
     null,
     0.0,
-    0.28,
+    0.28500000000000003,
     0.485,
     0.0,
     0.006666666666666667,
@@ -217,7 +217,7 @@
    "name": "Minnesota",
    "cname": "NFC",
    "div": 0.44,
-   "cg": 0.165
+   "cg": 0.16999999999999998
   },
   "MIA": {
    "make": 0.0,
@@ -270,7 +270,7 @@
    ],
    "name": "Los Angeles R",
    "cname": "NFC",
-   "div": 0.034999999999999996,
+   "div": 0.045,
    "cg": 0.015
   },
   "LAC": {
@@ -461,7 +461,7 @@
     null,
     0.016666666666666666,
     0.315,
-    0.605,
+    0.595,
     0.013333333333333334,
     0.02,
     0.016666666666666666
@@ -496,7 +496,7 @@
    "seed": [
     null,
     0.0,
-    0.7050000000000001,
+    0.7,
     0.28,
     0.0,
     0.0,
@@ -505,7 +505,7 @@
    "name": "Carolina",
    "cname": "NFC",
    "div": 0.39,
-   "cg": 0.185
+   "cg": 0.18
   },
   "BUF": {
    "make": 1.0,
@@ -585,7 +585,7 @@
    "ticker": "KXNFLGAME-27JAN03DENNE-NE",
    "event": "KXNFLGAME-27JAN03DENNE",
    "team": "NE",
-   "p": 0.405,
+   "p": 0.415,
    "close": "2027-01-04T04:20:00Z",
    "title": "New England wins"
   },
@@ -593,7 +593,7 @@
    "ticker": "KXNFLGAME-27JAN03DENNE-DEN",
    "event": "KXNFLGAME-27JAN03DENNE",
    "team": "DEN",
-   "p": 0.595,
+   "p": 0.585,
    "close": "2027-01-04T04:20:00Z",
    "title": "Denver wins"
   },
@@ -769,7 +769,7 @@
    "ticker": "KXNFLGAME-27JAN03SEACAR-CAR",
    "event": "KXNFLGAME-27JAN03SEACAR",
    "team": "CAR",
-   "p": 0.365,
+   "p": 0.355,
    "close": "2027-01-03T21:00:00Z",
    "title": "Carolina wins"
   },
