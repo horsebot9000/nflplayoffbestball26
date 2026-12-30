@@ -196,7 +196,7 @@ footer{padding:12px;color:var(--mute);font-size:12px;text-align:center}
 </div>
 <dialog id="card" aria-label="Player card"><button class="alt" id="cardx" aria-label="Close">Close</button><div id="cardbody"></div></dialog>
 <div class="shade" id="shade"></div>
-<!-- version Dec 30f -->
+<!-- version Dec 30g -->
 
 <script src="core.js?v=3"></script>
 <script>
@@ -526,8 +526,11 @@ function renderPort(){
   const stk=d=>{const c={};d.teams.forEach(t=>c[t]=(c[t]||0)+1);return Object.keys(c).filter(t=>c[t]>=2).sort((a,b)=>(CONF[a]||'').localeCompare(CONF[b]||'')||a.localeCompare(b)).map(t=>[t,c[t]])};
   const cb={},pr={};for(const d of S.port){const x=stk(d).map(y=>y[0]);if(x.length){const k=x.join(' + ');cb[k]=(cb[k]||0)+1}for(let i=0;i<x.length;i++)for(let j=i+1;j<x.length;j++){const k=[x[i],x[j]].sort().join(' + ');pr[k]=(pr[k]||0)+1}}
   const tb=(o,h)=>{const ks=Object.keys(o).sort((a,b)=>o[b]-o[a]);return ks.length?`<table><tr><th>${h}</th><th>Drafts</th><th>Share</th></tr>${ks.map(k=>`<tr><td>${esc(k)}</td><td>${o[k]}</td><td>${pct(o[k]/n)}</td></tr>`).join('')}</table>`:''};
-  $('port').innerHTML=`<h3>Stack combos</h3>${tb(cb,'Stacks')||'<p class="note">No stacked teams yet.</p>'}${Object.keys(pr).length?`<h3>Team pairs</h3>${tb(pr,'Pair')}`:''}<h3>Teams</h3><table><tr><th>Team</th><th>Any</th><th>Stacked</th><th>SB</th></tr>${ts.map(t=>`<tr><td>${esc(t)}</td><td>${pct(ex[t]/n)}</td><td>${pct((st[t]||0)/n)}</td><td>${TD[t]?pct(TD[t].sb):'–'}</td></tr>`).join('')}</table>
-   <h3>Saved drafts (${n})</h3>${S.port.map((d,i)=>`<div class="seat"><b>${esc(d.at)}</b> seat ${d.seat} ${stk(d).map(([t,k])=>`<b>${esc(t)} ${k}</b>`).join(' + ')} <span class="sub">${esc(d.names.join(', '))}</span> <button class="alt" data-del="${i}" style="min-height:26px;padding:0 8px">Delete</button></div>`).join('')}`}
+  const teamsT=`<table><tr><th>Team</th><th>Any</th><th>Stacked</th><th>SB</th></tr>${ts.map(t=>`<tr><td>${esc(t)}</td><td>${pct(ex[t]/n)}</td><td>${pct((st[t]||0)/n)}</td><td>${TD[t]?pct(TD[t].sb):'–'}</td></tr>`).join('')}</table>`;
+  const drafts=S.port.map((d,i)=>`<div class="seat"><b>${esc(d.at)}</b> seat ${d.seat} ${stk(d).map(([t,k])=>`<b>${esc(t)} ${k}</b>`).join(' + ')} <span class="sub">${esc(d.names.join(', '))}</span> <button class="alt" data-del="${i}" style="min-height:26px;padding:0 8px">Delete</button></div>`).join('');
+  const tabs=[['drafts',`Saved drafts (${n})`,drafts],['combos','Stack combos',tb(cb,'Stacks')||'<p class="note">No stacked teams yet.</p>'],['pairs','Team pairs',tb(pr,'Pair')||'<p class="note">No drafts with two stacks yet.</p>'],['teams','Teams',teamsT]];
+  const cur=tabs.find(x=>x[0]===S.portTab)||tabs[0];
+  $('port').innerHTML=`<div class="chips ptabs">${tabs.map(x=>`<button data-ptab="${x[0]}" aria-pressed="${x===cur}">${x[1]}</button>`).join('')}</div><div style="margin-top:10px">${cur[2]}</div>`}
 function renderSetup(){
   $('seat').innerHTML=Array.from({length:S.T},(_,i)=>`<option value="${i+1}"${S.seat===i+1?' selected':''}>${i+1}</option>`).join('');
   $('nT').value=S.T;$('nR').value=S.R;
@@ -684,7 +687,7 @@ $('save').onclick=()=>{const c=ctx();if(!c.mine.length){$('savemsg').textContent
   const d={at:new Date().toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}),seat:S.seat,teams:c.mine.map(p=>p.team),names};
   if(i<0)S.port.push(d);else S.port[i]=d;
   save();$('savemsg').textContent=`${i<0?'Saved':'Updated'} (${names.length} of ${S.R} picks).`;renderPort();render()};
-$('port').onclick=e=>{const b=e.target.closest('[data-del]');if(!b||!confirm('Delete this saved draft?'))return;S.port.splice(+b.dataset.del,1);save();$('savemsg').textContent='';renderPort();render()};
+$('port').onclick=e=>{const tb=e.target.closest('[data-ptab]');if(tb){S.portTab=tb.dataset.ptab;save();renderPort();return}const b=e.target.closest('[data-del]');if(!b||!confirm('Delete this saved draft?'))return;S.port.splice(+b.dataset.del,1);save();$('savemsg').textContent='';renderPort();render()};
 $('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;const lines=(await f.text()).split(/\r?\n/);
   const split=l=>{const o=[];let q=false,x='';for(const ch of l){if(ch==='"')q=!q;else if(ch===','&&!q){o.push(x);x=''}else x+=ch}o.push(x);return o.map(s=>s.trim())};
   const h=split(lines[0]).map(s=>s.toLowerCase()),iN=h.indexOf('name'),iP=h.indexOf('position'),iA=h.indexOf('adp'),iT=h.indexOf('team');
