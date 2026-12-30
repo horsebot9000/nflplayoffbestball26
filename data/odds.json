@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-30T23:18:37+00:00",
+ "updated": "2026-12-30T23:21:30+00:00",
  "season": "27",
  "source": "Kalshi public market data (bid/ask mid)",
  "teams": {
@@ -315,7 +315,7 @@
    "conf": 0.195,
    "seed": [
     null,
-    0.45999999999999996,
+    0.46499999999999997,
     0.485,
     0.01,
     0.0,
@@ -405,7 +405,7 @@
    "conf": 0.10500000000000001,
    "seed": [
     null,
-    0.5,
+    0.495,
     0.115,
     0.22499999999999998,
     0.135,
@@ -505,7 +505,7 @@
    "name": "Carolina",
    "cname": "NFC",
    "div": 0.39,
-   "cg": 0.185
+   "cg": 0.18
   },
   "BUF": {
    "make": 1.0,
@@ -649,7 +649,7 @@
    "ticker": "KXNFLGAME-27JAN04HOUGB-HOU",
    "event": "KXNFLGAME-27JAN04HOUGB",
    "team": "HOU",
-   "p": 0.37,
+   "p": 0.375,
    "close": "2027-01-05T04:15:00Z",
    "title": "Houston wins"
   },
