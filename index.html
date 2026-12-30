@@ -142,9 +142,10 @@ const LS={i:8,d:-1},PS={i:12,d:-1};
 function ladder(){
   const w={};let tot=0;for(const p of adp){const x=Math.max(0,73-p[3]);w[p[2]]=(w[p[2]]||0)+x;tot+=x}
   const rows=Object.keys(R).filter(c=>R[c].make>0.001).map(c=>{const ds=(w[c]||0)/(tot||1);return {c,...R[c],ds,val:ds>0?R[c].sb/2/ds:0}});
-  // DK ADPs by position: every QB, RB and TE with an ADP, top 3 WRs
+  // DK ADPs by position. Nobody on IR/reserve or cut (they return once activated). QB: the team's first by ADP only.
+  // RB: the first by ADP, plus others going before pick 60. WR: top 3. TE: all.
   const by={};for(const p of adp)((by[p[2]]=by[p[2]]||{})[p[1]]=by[p[2]][p[1]]||[]).push(p);
-  const POS=['QB','RB','WR','TE'],at=(c,k)=>{const a=((by[c]||{})[k]||[]).slice().sort((x,y)=>x[3]-y[3]);return k==='WR'?a.slice(0,3):a};
+  const POS=['QB','RB','WR','TE'],at=(c,k)=>{const a=((by[c]||{})[k]||[]).filter(p=>{const x=p[4]&&PD.byId[p[4]];return !onIR(x)&&!isOut(x)}).sort((x,y)=>x[3]-y[3]);return k==='QB'?a.slice(0,1):k==='RB'?a.filter((p,i)=>!i||p[3]<60):k==='WR'?a.slice(0,3):a};
   const cell=(c,k)=>`<td class="l pa">${at(c,k).map(p=>`<div>${p[4]?`<button class="pn" data-id="${esc(p[4])}">${esc(shortName(p[0]))}</button>`:`<span>${esc(shortName(p[0]))}</span>`}<b>${p[3].toFixed(1)}</b></div>`).join('')||'–'}</td>`;
   const seedMode=r=>{let b=0;r.seed.forEach((v,i)=>{if(v>r.seed[b])b=i});return r.seed[b]>0?b+1:'-'};
   const cols=[{h:'Team',l:1,v:r=>r.c},{h:'Proj W',v:r=>r.wins||0},{h:'Seed',up:1,v:r=>{const s=seedMode(r);return s==='-'?null:s}},{h:'Make',v:r=>r.make},{h:'Bye',v:r=>r.bye},{h:'Wild Card',v:r=>r.wc},{h:'Divisional',v:r=>r.div},{h:'Conf game',v:r=>r.conf},{h:'Super Bowl',v:r=>r.sb},{h:'Win SB',v:r=>r.win},{h:'Draft share',v:r=>r.ds},{h:'Value',v:r=>r.ds>0?r.val:-1},...POS.map(k=>({h:k+' ADP',l:1,v:r=>{const a=at(r.c,k);return a.length?a[0][3]:null}}))];
