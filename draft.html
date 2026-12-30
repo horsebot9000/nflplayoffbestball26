@@ -197,7 +197,7 @@ footer{padding:12px;color:var(--mute);font-size:12px;text-align:center}
 </div>
 <dialog id="card" aria-label="Player card"><button class="alt" id="cardx" aria-label="Close">Close</button><div id="cardbody"></div></dialog>
 <div class="shade" id="shade"></div>
-<!-- version Dec 30l -->
+<!-- version Dec 30m -->
 
 <script src="core.js?v=3"></script>
 <script>
@@ -363,7 +363,8 @@ function renderClock(c){const el=$('clock'),t=$('clockt');el.className='clock'+(
 function why(r,c){const g=r.tags.filter(t=>t[0]==='g').slice(0,3),b=r.tags.filter(t=>t[0]==='b').slice(0,1),nn=r.tags.filter(t=>t[0]==='n').slice(0,1),td=TD[r.p.team];
   const parts=g.map(t=>`<span class="g">${esc(t[1])}</span>`).concat(b.map(t=>`<span class="b">${esc(t[1])}</span>`),nn.map(t=>esc(t[1])));
   if(td)parts.push(`SB ${pct(td.sb)}`);if(r.bp!==null&&r.bp<.5)parts.push(`<span class="b">${Math.round(r.bp*100)}% left at ${ord(c.target)}</span>`);return parts.join(' · ')}
-function renderRec(c){const el=$('rec');if(c.done){el.className='panel';el.innerHTML='<h2>Draft complete</h2>';return}
+let EX={n:0,m:{}};
+function renderRec(c){EX=expo();const el=$('rec');if(c.done){el.className='panel';el.innerHTML='<h2>Draft complete</h2>';return}
   const all=P.filter(p=>!c.taken.has(p.id)&&!p.out).map(p=>({p,...score(p,c),bp:backP(p,c)}));let top,head;
   if(c.onMe){top=all.sort((a,b)=>b.s-a.s).slice(0,8);head='Your pick'}
   else{let nx=c.cur;while(nx<c.N&&!isMine(nx))nx++;if(nx>=c.N){el.innerHTML='';return}
@@ -374,7 +375,7 @@ function renderRec(c){const el=$('rec');if(c.done){el.className='panel';el.inner
   const cmb=stackCombos(c,all);if(cmb.length)top=top.slice(0,6);
   el.className='panel'+(c.onMe?' me':'');
   el.innerHTML=`<h2>${head}</h2>`+(cmb.length?`<div class="cmb"><div class="ch">Stack combos</div>${cmb.map(x=>`<div class="cr"><b class="ct"${tst(x.t)}>${lg(x.t)}${esc(x.t)}</b><span><b${x.a.nid?` class="pn" data-card="${esc(x.a.nid)}"`:''}>${esc(sn(x.a.name))}</b> <span class="sub">${esc(x.a.pos)} ${x.A===c.cur?'now':ord(x.A)}</span> + <b${x.b.nid?` class="pn" data-card="${esc(x.b.nid)}"`:''}>${esc(sn(x.b.name))}</b> <span class="sub">${esc(x.b.pos)} ${ord(x.B)}</span> <span class="${x.j>=.7?'ok':'warn'}">${Math.round(x.j*100)}% both</span></span></div>`).join('')}</div>`:'')+top.map((r,i)=>{const p=r.p,nm=p.nid?`<button class="pn nm" data-card="${esc(p.nid)}">${esc(p.name)}</button>`:`<b class="nm">${esc(p.name)}</b>`;
-    return `<div class="rec"><span class="n1">${i+1}</span><span><span class="pos">${esc(p.pos)}</span>${nm} <span class="sub">${esc(p.team)} · ADP ${p.e.toFixed(1)}</span>${mv(p)}${wcv(p.team)}${playerTags(p.nid&&PD.byId[p.nid])}${c.onMe?'':` <span class="sub">${Math.round(r.av*100)}% there</span>`}</span>
+    return `<div class="rec"><span class="n1">${i+1}</span><span><span class="pos">${esc(p.pos)}</span>${nm} <span class="sub">${esc(p.team)} · ADP ${p.e.toFixed(1)}${EX.n>=5?` · you ${pct((EX.m[p.name]||0)/EX.n)}`:''}</span>${mv(p)}${wcv(p.team)}${playerTags(p.nid&&PD.byId[p.nid])}${c.onMe?'':` <span class="sub">${Math.round(r.av*100)}% there</span>`}</span>
     <span class="why">${why(r,c)}</span></div>`}).join('')}
 // Stack combos: same-team pairs you can realistically get with your next two picks (QB + pass catcher, QB + RB, or two pass catchers)
 const sn=n=>n.split(' ').slice(1).join(' ')||n;
@@ -520,6 +521,8 @@ function renderPod(c){
   $('pod').innerHTML=`${nt}<h3>Stacks</h3>${rows}${hot.length?`<p class="note">Most taken by others: ${hot.map(t=>`${esc(t)} ${c.opp[t]}`).join(', ')}</p>`:''}`}
 function renderLog(){return;
   $('log').innerHTML=SEQ.map((id,i)=>{if(!id)return '';const p=byId.get(id);return `<button data-i="${i}" class="${isMine(i)?'mine':''}${S.fix===i?' fix':''}">${ord(i)} · S${own(i)+1} · ${p?`${esc(p.name)} <span class="sub">${esc(p.pos)} ${esc(p.team)}</span>`:esc(id)}</button>`}).reverse().join('')||'<p class="note">No picks yet.</p>'}
+// your exposure: share of saved drafts with this player (by name)
+function expo(){const n=S.port.length,m={};for(const d of S.port)for(const nm of new Set(d.names||[]))m[nm]=(m[nm]||0)+1;return {n,m}}
 function renderPort(){
   const n=S.port.length;if(!n){$('port').innerHTML='<p class="note">No saved drafts.</p>';return}
   const ex={},st={};for(const d of S.port){const c={};d.teams.forEach(t=>c[t]=(c[t]||0)+1);for(const t in c){ex[t]=(ex[t]||0)+1;if(c[t]>=2)st[t]=(st[t]||0)+1}}
@@ -541,7 +544,10 @@ function renderPort(){
   const th=(k,l,ti)=>`<th data-psort="${k}" title="${ti}" style="cursor:pointer${sk===k?';color:#fff;text-decoration:underline':''}">${l}</th>`;
   const teamsT=`<table><tr><th>Team</th>${th('any','Any stack',"Drafts where the team is stacked (2+ players): main, secondary or smaller")}${th('main','Main stack',"Drafts where it's the biggest stack")}${th('sec','Secondary',"Drafts where it's a smaller stack (2+)")}${th('sb','SB','Chance to make the Super Bowl')}</tr>${tt.map(t=>`<tr><td>${esc(t)}</td><td>${pct(st[t]/n)}</td><td>${pc_(mainC[t])}</td><td>${pc_(secC[t])}</td><td>${TD[t]?pct(TD[t].sb):'–'}</td></tr>`).join('')}</table>`;
   const drafts=S.port.map((d,i)=>`<div class="seat"><b>${esc(d.at)}</b> seat ${d.seat} ${stk(d).map(([t,k])=>`<b>${esc(t)} ${k}</b>`).join(' + ')} <span class="sub">${esc(d.names.join(', '))}</span> <button class="alt" data-del="${i}" style="min-height:26px;padding:0 8px">Delete</button></div>`).join('');
-  const tabs=[['drafts',`Saved drafts (${n})`,drafts],['pairs','Team pairs',tb(pr,'Main pair')||'<p class="note">No drafts with two stacks yet.</p>'],['matrix','Matrix',matrix],['teams','Teams',teamsT]];
+  const ex2=expo().m,bn=new Map(P.map(p=>[p.name,p])),pls=Object.keys(ex2).sort((a,b)=>ex2[b]-ex2[a]||((bn.get(a)?.e||999)-(bn.get(b)?.e||999)));
+  const playersT=`<table><tr><th>Player</th><th>Pos</th><th>Team</th><th>Drafts</th><th>Exposure</th><th>ADP</th></tr>${pls.map(nm=>{const p=bn.get(nm);return `<tr><td>${p&&p.nid?`<button class="pn" data-card="${esc(p.nid)}">${esc(nm)}</button>`:esc(nm)}</td><td>${esc(p?.pos||'')}</td><td>${esc(p?.team||'')}</td><td>${ex2[nm]}</td><td>${pct(ex2[nm]/n)}</td><td>${p&&p.e<900?p.e.toFixed(1):'–'}</td></tr>`}).join('')}</table>`;
+  const tabs=[['drafts',`Saved drafts (${n})`,drafts],['pairs','Team pairs',tb(pr,'Main pair')||'<p class="note">No drafts with two stacks yet.</p>'],['matrix','Matrix',matrix],['teams','Teams',teamsT],['players','Players',playersT]];
+
   const cur=tabs.find(x=>x[0]===S.portTab)||tabs[0];
   $('port').innerHTML=`<div class="chips ptabs">${tabs.map(x=>`<button data-ptab="${x[0]}" aria-pressed="${x===cur}">${x[1]}</button>`).join('')}</div><div style="margin-top:10px">${cur[2]}</div>`}
 function renderSetup(){
