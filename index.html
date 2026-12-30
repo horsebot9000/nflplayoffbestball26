@@ -71,6 +71,7 @@ details>summary{cursor:pointer;list-style:none}details>summary::-webkit-details-
 .rounds{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:14px;text-align:center;font-size:11px;color:var(--mute)}.rounds span{background:rgba(255,255,255,.05);border-radius:4px;padding:7px 2px}.rounds b{display:block;font-family:"Roboto Condensed";font-size:19px;color:var(--acc2);line-height:1.1}.sub .conf{font-size:11px;font-weight:700;padding:1px 5px;border-radius:3px;background:rgba(255,255,255,.1);margin-left:2px}
 @media(max-width:1400px){#ladder th,#ladder td{padding-left:5px;padding-right:5px}}
 .scroll.fit{padding-left:0;padding-right:0}.pa{font-size:13px;line-height:1.4}.pa div{display:flex;justify-content:space-between;gap:8px}.pa button.pn{font-weight:400}.pa button.pn,.pa span{color:var(--mute)}
+.adpc{margin-top:16px}.adpch{display:flex;justify-content:space-between;align-items:baseline}.adpch b{color:var(--ink)}.adpc svg{display:block;width:100%;height:150px;touch-action:pan-y;margin-top:4px}.adpc text{fill:var(--mute);font-size:12px}button.sp{display:inline-block;vertical-align:middle}@media(max-width:600px){#pl td svg{width:54px}}
 </style></head><body>
 <header class="top"><div class="wrap hd">
 <h1>DraftKings Playoff Bestball Research Station</h1>
@@ -137,7 +138,7 @@ function sortable(tbl,cols,rows,state,render){
   rows.slice().sort((a,b)=>{const x=cols[state.i].v(a),y=cols[state.i].v(b);if(x===null||y===null)return (x===null)-(y===null);return (x>y?1:x<y?-1:0)*state.d}).map(render).join('')+'</tbody>';
   tbl.querySelector('thead').onclick=e=>{const th=e.target.closest('th');if(!th)return;const i=+th.dataset.i;state.d=state.i===i?-state.d:(cols[i].l?1:-1);state.i=i;sortable(tbl,cols,rows,state,render)}}
 const recStr=q=>SCHED&&q?`${q.w}-${q.l}${q.t?'-'+q.t:''}`:'';
-const LS={i:8,d:-1},PS={i:9,d:-1};
+const LS={i:8,d:-1},PS={i:12,d:-1};
 function ladder(){
   const w={};let tot=0;for(const p of adp){const x=Math.max(0,73-p[3]);w[p[2]]=(w[p[2]]||0)+x;tot+=x}
   const rows=Object.keys(R).filter(c=>R[c].make>0.001).map(c=>{const ds=(w[c]||0)/(tot||1);return {c,...R[c],ds,val:ds>0?R[c].sb/2/ds:0}});
@@ -153,12 +154,46 @@ function matchups(){
   const top=M.slice(0,12),mx=top[0]?top[0][1]:1;
   $('mu').innerHTML=top.map(([k,v])=>{const [a,n]=k.split('-');const ca=adp.filter(p=>p[2]===a).length,cn=adp.filter(p=>p[2]===n).length;
    return `<div class="bar"><span><b>${esc(a)}</b> v <b>${esc(n)}</b></span><span><i style="width:${(v/mx*100).toFixed(1)}%"></i><span class="sub">${ca} + ${cn} players in ADP pool</span></span><span>${pct(v,1)}</span></div>`}).join('')}
+// ADP change: compare with the saved DK export closest to 7 and 14 days before the current one (within 2 days, else blank)
+let HIST=null;
+async function loadHist(){try{HIST=await getData('adp_history.json');players()}catch(e){}}
+function pastAdp(days){if(!HIST||!FR.adp)return null;const now=new Date(FR.adp);let best=null,gap=2.5;
+  for(const d of Object.keys(HIST).sort()){const g=Math.abs((now-new Date(d))/864e5-days);if(g<gap){gap=g;best=d}}
+  return best&&{day:best,m:HIST[best]}}
+const chg=v=>v===null?'<span class="sub">–</span>':v===0?'<span class="sub">0.0</span>':`<span class="${v>0?'up':'dn'}">${v>0?'▲':'▼'} ${Math.abs(v).toFixed(1)}</span>`;
+// every ADP on record for a player, oldest first, ending with the ADP in use: [day, ADP or null]
+function adpLine(p){const k=p[1]+'|'+p[0],o=HIST?Object.keys(HIST).filter(d=>d<FR.adp).sort().map(d=>[d,HIST[d][k]??null]):[];
+  while(o.length&&o[0][1]===null)o.shift();o.push([FR.adp,p[3]]);return o}
+// up on the chart = going earlier; at least 4 picks tall so small moves look small; the line breaks where the player had no ADP
+function lineGeo(s,w,h,l,r,t,b){const v=s.filter(x=>x[1]!==null).map(x=>x[1]);let lo=Math.min(...v),hi=Math.max(...v);if(hi-lo<4){const m=(hi+lo)/2;lo=m-2;hi=m+2;if(lo<1){hi+=1-lo;lo=1}}
+  const t0=+new Date(s[0][0]),t1=+new Date(s[s.length-1][0]),X=d=>l+(new Date(d)-t0)/((t1-t0)||1)*(w-l-r),Y=a=>t+(a-lo)/(hi-lo)*(h-t-b);
+  let path='',pen=0;for(const [d,a] of s){if(a===null){pen=0;continue}path+=`${pen?'L':'M'}${X(d).toFixed(1)} ${Y(a).toFixed(1)}`;pen=1}
+  return {X,Y,lo,hi,path}}
+const trend=s=>s.length>1?Math.round((s[0][1]-s[s.length-1][1])*10)/10:null,trendCol=v=>v>0?'var(--acc2)':v<0?'var(--acc)':'var(--mute)';
+function spark(s,n){const v=trend(s);if(v===null)return '<span class="sub">–</span>';const g=lineGeo(s,72,24,3,5,4,4),e=s[s.length-1],c=trendCol(v);
+  return `<svg width="72" height="24" viewBox="0 0 72 24" role="img" aria-label="${esc(n)} ADP ${s[0][1].toFixed(1)} on ${dayStr(s[0][0])}, ${e[1].toFixed(1)} on ${dayStr(e[0])}" style="display:block"><path d="${g.path}" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${g.X(e[0])}" cy="${g.Y(e[1])}" r="3" fill="${c}"/></svg>`}
+function adpChart(p){const s=adpLine(p),v=trend(s);if(v===null)return null;const el=document.createElement('div');el.className='adpc';
+  const pts=s.filter(x=>x[1]!==null),last=pts[pts.length-1],say=x=>`${dayStr(x[0])}: <b>${x[1].toFixed(1)}</b>`;
+  el.innerHTML=`<div class="adpch"><h3 style="margin:0">ADP</h3><span class="sub" aria-live="polite"></span></div><svg height="150" role="img" aria-label="${esc(p[0])} ADP by update: ${pts.map(x=>dayStr(x[0])+' '+x[1].toFixed(1)).join(', ')}"></svg>`;
+  const svg=el.querySelector('svg'),out=el.querySelector('span');let g,w=0,sel=last;
+  const draw=()=>{w=svg.clientWidth||320;const H=150;g=lineGeo(s,w,H,34,12,12,26);const c=trendCol(v),ty=[g.lo,(g.lo+g.hi)/2,g.hi],a=s[0][0],z=s[s.length-1][0];
+    svg.setAttribute('viewBox',`0 0 ${w} ${H}`);
+    svg.innerHTML=ty.map(y=>`<line x1="34" x2="${w-12}" y1="${g.Y(y)}" y2="${g.Y(y)}" stroke="var(--rule)"/><text x="28" y="${g.Y(y)+4}" text-anchor="end">${y.toFixed(1)}</text>`).join('')+
+      `<text x="34" y="${H-6}">${dayStr(a)}</text><text x="${w-12}" y="${H-6}" text-anchor="end">${dayStr(z)}</text>`+
+      `<line x1="${g.X(sel[0])}" x2="${g.X(sel[0])}" y1="12" y2="${H-26}" stroke="var(--mute)" stroke-dasharray="3 3"/>`+
+      `<path d="${g.path}" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`+
+      pts.map(x=>`<circle cx="${g.X(x[0])}" cy="${g.Y(x[1])}" r="${x===sel?5:3}" fill="${c}" stroke="var(--panel)" stroke-width="${x===sel?2:1}"/>`).join('');
+    out.innerHTML=say(sel)};
+  const pick=e=>{const x=e.clientX-svg.getBoundingClientRect().left;const n=pts.reduce((m,q)=>Math.abs(g.X(q[0])-x)<Math.abs(g.X(m[0])-x)?q:m);if(n!==sel){sel=n;draw()}};
+  svg.addEventListener('pointermove',pick);svg.addEventListener('pointerdown',pick);svg.addEventListener('pointerleave',()=>{sel=last;draw()});
+  new ResizeObserver(()=>{if(svg.clientWidth!==w)draw()}).observe(svg);return {el,draw}}
 function players(){
+  const w1=pastAdp(7),w2=pastAdp(14),mv=(w,p)=>{const o=w&&w.m[p[1]+'|'+p[0]];return o==null?null:Math.round((o-p[3])*10)/10};
   const q=$('q').value.trim().toLowerCase(),fp=$('fp').value,ft=$('ft').value;
-  const rows=adp.filter(p=>(!q||p[0].toLowerCase().includes(q))&&(!fp||p[1]===fp)&&(!ft||p[2]===ft)).map(p=>{const r=(R&&R[p[2]])||{wc:0,div:0,sb:0,eg:0,bye:0};const x=p[4]&&PD.byId[p[4]],pg=x?x.pr.pg:0,cl=x?x.pr.cl:0,out=isOut(x);const r0=r.conf||0;return {n:p[0],pos:p[1],t:p[2],adp:p[3],rd:Math.ceil(p[3]/6),...r,id:p[4],pg,cl,up:out?0:cl*((r.wc||0)+(r.div||0)+r0+2*(r.sb||0)),sbv:out?0:cl*(r.sb||0)}});
-  const cols=[{h:'Player',l:1,v:r=>r.n},{h:'ADP',v:r=>r.adp},{h:'Round',v:r=>r.rd},{h:'Pos',l:1,v:r=>r.pos},{h:'Team',l:1,v:r=>r.t},{h:'Wild Card',v:r=>r.wc},{h:'Super Bowl',v:r=>r.sb},{h:'Proj/G',v:r=>r.pg},{h:'Ceil/G',v:r=>r.cl},{h:'Upside',v:r=>r.up},{h:'SB value',v:r=>r.sbv}];
-  sortable($('pl'),cols,rows,PS,r=>`<tr><td class="l">${r.id?`<button class="pn" data-id="${esc(r.id)}">${esc(r.n)}</button>`:`<b>${esc(r.n)}</b>`}${statusTag(r.id)}</td><td>${r.adp.toFixed(1)}</td><td>${r.rd}</td><td class="l"><span class="pos">${esc(r.pos)}</span></td><td class="l">${TEAMS[r.t]?`<button class="tn" data-t="${esc(r.t)}">${esc(r.t)}</button>`:esc(r.t)}</td><td style="${heat(r.wc)}">${R?pct(r.wc):''}</td><td style="${heat(r.sb)}">${R?pct(r.sb):''}</td><td>${PD.ready&&r.id?r.pg.toFixed(1):''}</td><td>${PD.ready&&r.id?r.cl.toFixed(1):''}</td><td class="dk">${R&&PD.ready&&r.id?r.up.toFixed(1):''}</td><td>${R&&PD.ready&&r.id?r.sbv.toFixed(1):''}</td></tr>`);
-  $('adpnote').textContent=`${adp.length} players with ADP. ${rows.length} shown. `+(PD.ready?`Stats through week ${PD.lastWeek}. Ceil/G = 85th percentile game. Upside = Ceil/G × playoff games, Super Bowl counted double. SB value = Ceil/G × reach SB.`:FR.plErr?`Player data didn't load, so teams come from the ADP file.`:'Loading player data…')}
+  const rows=adp.filter(p=>(!q||p[0].toLowerCase().includes(q))&&(!fp||p[1]===fp)&&(!ft||p[2]===ft)).map(p=>{const r=(R&&R[p[2]])||{wc:0,div:0,sb:0,eg:0,bye:0};const x=p[4]&&PD.byId[p[4]],pg=x?x.pr.pg:0,cl=x?x.pr.cl:0,out=isOut(x);const r0=r.conf||0;return {n:p[0],pos:p[1],t:p[2],adp:p[3],ln:adpLine(p),c1:mv(w1,p),c2:mv(w2,p),rd:Math.ceil(p[3]/6),...r,id:p[4],pg,cl,up:out?0:cl*((r.wc||0)+(r.div||0)+r0+2*(r.sb||0)),sbv:out?0:cl*(r.sb||0)}});
+  const cols=[{h:'Player',l:1,v:r=>r.n},{h:'ADP',v:r=>r.adp},{h:'Trend',v:r=>trend(r.ln)},{h:'1 wk',v:r=>r.c1},{h:'2 wk',v:r=>r.c2},{h:'Round',v:r=>r.rd},{h:'Pos',l:1,v:r=>r.pos},{h:'Team',l:1,v:r=>r.t},{h:'Wild Card',v:r=>r.wc},{h:'Super Bowl',v:r=>r.sb},{h:'Proj/G',v:r=>r.pg},{h:'Ceil/G',v:r=>r.cl},{h:'Upside',v:r=>r.up},{h:'SB value',v:r=>r.sbv}];
+  sortable($('pl'),cols,rows,PS,r=>`<tr><td class="l">${r.id?`<button class="pn" data-id="${esc(r.id)}">${esc(r.n)}</button>`:`<b>${esc(r.n)}</b>`}${statusTag(r.id)}</td><td>${r.adp.toFixed(1)}</td><td>${r.id?`<button class="pn sp" data-id="${esc(r.id)}">${spark(r.ln,r.n)}</button>`:spark(r.ln,r.n)}</td><td>${chg(r.c1)}</td><td>${chg(r.c2)}</td><td>${r.rd}</td><td class="l"><span class="pos">${esc(r.pos)}</span></td><td class="l">${TEAMS[r.t]?`<button class="tn" data-t="${esc(r.t)}">${esc(r.t)}</button>`:esc(r.t)}</td><td style="${heat(r.wc)}">${R?pct(r.wc):''}</td><td style="${heat(r.sb)}">${R?pct(r.sb):''}</td><td>${PD.ready&&r.id?r.pg.toFixed(1):''}</td><td>${PD.ready&&r.id?r.cl.toFixed(1):''}</td><td class="dk">${R&&PD.ready&&r.id?r.up.toFixed(1):''}</td><td>${R&&PD.ready&&r.id?r.sbv.toFixed(1):''}</td></tr>`);
+  $('adpnote').textContent=`${adp.length} players with ADP. ${rows.length} shown. `+(w1||w2?`Trend = every ADP update since ${dayStr(Object.keys(HIST).sort()[0])}, up = going earlier. ADP change since ${[w1,w2].filter(Boolean).map(w=>dayStr(w.day)).join(' and ')}: ▲ earlier, ▼ later, – no ADP that day. `:'')+(PD.ready?`Stats through week ${PD.lastWeek}. Ceil/G = 85th percentile game. Upside = Ceil/G × playoff games, Super Bowl counted double. SB value = Ceil/G × reach SB.`:FR.plErr?`Player data didn't load, so teams come from the ADP file.`:'Loading player data…')}
 function teamSelect(){const ts=[...new Set(adp.map(p=>p[2]))].sort();$('ft').innerHTML='<option value="">All teams</option>'+ts.map(t=>`<option>${esc(t)}</option>`).join('')}
 const canSim=()=>oddsOK()&&(SCHED||Object.values(teams).some(t=>t.seed));
 function noOdds(){R=null;M=[];SLOT=null;const m='<tbody><tr><td class="l">No current odds.</td></tr></tbody>';
@@ -170,7 +205,7 @@ async function loadLive(manual){
 function applyPlayers(){if(!PD.ready)return;for(const p of adp){const id=matchPlayer(p[0],p[1]);p[4]=id;if(id){const x=PD.byId[id];if(x.team)p[2]=x.team}}}
 async function loadPlayers(){if(await pullPlayers()){applyPlayers();teamSelect();if(R)renderAll();else players();if(SLOT)runSlots()}else if(!PD.ready)players()}
 function statusTag(id){return playerTags(id&&PD.byId[id])}
-function openCard(id){const x=PD.byId[id];if(!x)return;$('cardbody').innerHTML=cardHTML(id,R&&R[x.team],true);if(!$('card').open)$('card').showModal();$('card').scrollTop=0}
+function openCard(id){const x=PD.byId[id];if(!x)return;$('cardbody').innerHTML=cardHTML(id,R&&R[x.team],true);if(!$('card').open)$('card').showModal();const p=adp.find(a=>a[4]===id),ch=p&&adpChart(p),f=$('cardbody').querySelector('.facts.cf');if(ch&&f){f.after(ch.el);ch.draw()}$('card').scrollTop=0}
 // ---- Draft slot study: which team stacks each DK seat can build (6 seats, 12-round snake) ----
 const SEATS=6,ROUNDS=12,SN=300;
 function seatOf(p){const r=Math.floor((p-1)/SEATS),i=(p-1)%SEATS;return r%2?SEATS-1-i:i}
@@ -275,7 +310,7 @@ addEventListener('resize',sizeTop);{const h=({stacks:'slot',data:'adp'})[locatio
 async function loadSchedLocal(){if(!await pullSched())return false;const rec=recordsFromSched();for(const c in teams)Object.assign(teams[c],rec[c]);return true}
 async function loadData(){const [,n]=await Promise.all([loadPlayers(),loadSchedLocal(),checkAdp()]);if(n&&canSim())simulate();showFresh()}
 setInterval(()=>{if(R&&!oddsOK())noOdds();showFresh()},6e4);
-$('filemsg').textContent=`Using DK ADP from ${dayStr(ADP_DATE)}.`;teamSelect();players();loadPlayers().then(showFresh);checkAdp().then(showFresh);loadSchedLocal().then(()=>loadLive(true)).then(()=>keepFresh(loadLive,loadData));
+$('filemsg').textContent=`Using DK ADP from ${dayStr(ADP_DATE)}.`;teamSelect();players();loadHist();loadPlayers().then(showFresh);checkAdp().then(showFresh);loadSchedLocal().then(()=>loadLive(true)).then(()=>keepFresh(loadLive,loadData));
 }
 </script>
 <footer style="padding:8px max(2vw,12px)"><div class="wrap"><p class="note">Independent fan-made research tool. Not affiliated with or endorsed by DraftKings.</p></div></footer>

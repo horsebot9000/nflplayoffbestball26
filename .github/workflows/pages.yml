@@ -57,6 +57,10 @@ jobs:
           python3 scripts/build_players.py > players.tmp && mv players.tmp _site/players.json
           python3 -c "import json;d=json.load(open('_site/players.json'));print(d['season'],'through week',d['last_week'],len(d['players']),'players')"
 
+      - name: Add the current ADP list to the ADP history
+        continue-on-error: true
+        run: python3 scripts/adp_history.py
+
       - name: Save a fallback copy of the data files on main (with the time each was pulled)
         continue-on-error: true
         run: |
