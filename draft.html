@@ -195,7 +195,7 @@ footer{padding:12px;color:var(--mute);font-size:12px;text-align:center}
 </div>
 <dialog id="card" aria-label="Player card"><button class="alt" id="cardx" aria-label="Close">Close</button><div id="cardbody"></div></dialog>
 <div class="shade" id="shade"></div>
-<!-- version Dec 30d -->
+<!-- version Dec 30e -->
 
 <script src="core.js?v=3"></script>
 <script>
@@ -366,7 +366,7 @@ function renderRec(c){const el=$('rec');if(c.done){el.className='panel';el.inner
   if(c.onMe){top=all.sort((a,b)=>b.s-a.s).slice(0,8);head='Your pick'}
   else{let nx=c.cur;while(nx<c.N&&!isMine(nx))nx++;if(nx>=c.N){el.innerHTML='';return}
     const sd=p=>2+.2*p.e,av=p=>{const a=1-phi((c.cur+.5-p.e)/sd(p)),b=1-phi((nx+.5-p.e)/sd(p));return a<=1e-6?0:Math.min(1,b/a)};
-    top=all.map(r=>({...r,av:av(r.p)})).sort((a,b)=>b.s*b.av-a.s*a.av).slice(0,8);head=`Your next pick ${ord(nx)}`}
+    top=all.map(r=>({...r,av:av(r.p)})).filter(r=>r.av>=.33).sort((a,b)=>b.s-a.s).slice(0,8);head=`Your next pick ${ord(nx)}`}
   {let a=c.cur;while(a<c.N&&!isMine(a))a++;let b2=a+1;while(b2<c.N&&!isMine(b2))b2++;
    head=`${c.onMe?'Your pick':'Your next pick'} ${ord(a)} <span class="pnum">(${a+1})</span>${b2<c.N?` <span class="then">then ${ord(b2)} (${b2+1})</span>`:''}`}
   const cmb=stackCombos(c,all);if(cmb.length)top=top.slice(0,6);
@@ -384,7 +384,7 @@ function stackCombos(c,all){let A=c.cur;while(A<c.N&&!isMine(A))A++;let B=A+1;wh
     if(x.p.pos!=='QB'&&y.p.pos!=='QB'&&(!(i<j)||x.p.pos==='RB'||y.p.pos==='RB'))continue;if(x.p.e>A+12)continue;
     const pa=sv(x.p,A),pb=sv(y.p,B),td=TD[x.p.team]||{E:0},rel=Math.min(td.E/Ebar,1.5),qb=x.p.pos==='QB'||y.p.pos==='QB';
     const rb=x.p.pos==='RB'||y.p.pos==='RB',v=pa*x.s+pa*pb*(y.s+S.stackW*rel*(rb?1.1:qb?1.5:1));out.push({t:x.p.team,a:x.p,b:y.p,A,B,j:pa*pb,v})}
-  const seen=new Set(),best=[];for(const o of out.filter(o=>o.j>=.4).sort((a,b)=>b.v-a.v)){const k=[o.a.id,o.b.id].sort().join();if(seen.has(k))continue;seen.add(k);best.push(o);if(best.length>=3)break}
+  const seen=new Set(),best=[];for(const o of out.filter(o=>o.j>=.33).sort((a,b)=>b.v-a.v)){const k=[o.a.id,o.b.id].sort().join();if(seen.has(k))continue;seen.add(k);best.push(o);if(best.length>=3)break}
   const top=all.slice().sort((a,b)=>b.s-a.s)[0];return best.length&&top&&best[0].v>=top.s*1.1?best:best.filter(o=>o.v>=(top?top.s:0)*1.1)}
 function renderLean(){const el=$('mode');if(document.activeElement!==el)el.value=Math.round((S.mode??.5)*100);const L=LEAN;
   const nm=a=>a<=.2?'advance':a<=.4?'lean advance':a<.6?'balanced':a<.8?'lean upside':'upside';
