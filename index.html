@@ -69,8 +69,10 @@ details>summary{cursor:pointer;list-style:none}details>summary::-webkit-details-
 .fit.f2{max-height:calc(100dvh - var(--hh,150px) - 140px)}.grid2 .fit{max-height:calc(100dvh - var(--hh,150px) - 120px)}footer p{margin:0}
 @media(max-width:800px){.grid3{grid-template-columns:1fr}.fitin{max-height:none}.fit,.fit.f2{max-height:72dvh}.top{position:static}.hd{padding:8px 12px}.top h1{font-size:18px}.tab{padding-top:8px}}
 .rounds{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:14px;text-align:center;font-size:11px;color:var(--mute)}.rounds span{background:rgba(255,255,255,.05);border-radius:4px;padding:7px 2px}.rounds b{display:block;font-family:"Roboto Condensed";font-size:19px;color:var(--acc2);line-height:1.1}.sub .conf{font-size:11px;font-weight:700;padding:1px 5px;border-radius:3px;background:rgba(255,255,255,.1);margin-left:2px}
-@media(max-width:1400px){#ladder th,#ladder td{padding-left:5px;padding-right:5px}}
-.scroll.fit{padding-left:0;padding-right:0}.pa{font-size:13px;line-height:1.4}.pa div{display:flex;justify-content:space-between;gap:8px}.pa button.pn{font-weight:400}.pa button.pn,.pa span{color:var(--mute)}
+section[data-tab=teams] .wrap{max-width:1600px}
+@media(max-width:1620px){#ladder th,#ladder td{padding-left:5px;padding-right:5px}#ladder th{white-space:normal;line-height:1.2;vertical-align:bottom}#ladder th[data-i="11"]~th{white-space:nowrap}}
+@media(max-width:1400px){#ladder th,#ladder td{padding-left:4px;padding-right:4px}#ladder th{letter-spacing:0;font-size:11px}#ladder td{font-size:13px}#ladder td.pa{font-size:12px}.pa div{gap:3px}}
+.scroll.fit{padding-left:0;padding-right:0}.pa{font-size:13px;line-height:1.4}.pa div{display:flex;gap:5px}.pa b{margin-left:auto;padding-left:3px}.pa i{font-style:normal;color:var(--mute);min-width:5.1em}.pa button.pn{font-weight:400}.pa button.pn,.pa span{color:var(--mute)}
 .adpc{margin-top:16px}.adpch{display:flex;justify-content:space-between;align-items:baseline}.adpch b{color:var(--ink)}.adpc svg{display:block;width:100%;height:150px;touch-action:pan-y;margin-top:4px}.adpc text{fill:var(--mute);font-size:12px}button.sp{display:inline-block;vertical-align:middle}@media(max-width:600px){#pl td svg{width:54px}}
 </style></head><body>
 <header class="top"><div class="wrap hd">
@@ -146,7 +148,9 @@ function ladder(){
   // RB: the first by ADP, plus others going before pick 60. WR: top 3. TE: all.
   const by={};for(const p of adp)((by[p[2]]=by[p[2]]||{})[p[1]]=by[p[2]][p[1]]||[]).push(p);
   const POS=['QB','RB','WR','TE'],at=(c,k)=>{const a=((by[c]||{})[k]||[]).filter(p=>{const x=p[4]&&PD.byId[p[4]];return !onIR(x)&&!isOut(x)}).sort((x,y)=>x[3]-y[3]);return k==='QB'?a.slice(0,1):k==='RB'?a.filter((p,i)=>!i||p[3]<60):k==='WR'?a.slice(0,3):a};
-  const cell=(c,k)=>`<td class="l pa">${at(c,k).map(p=>`<div>${p[4]?`<button class="pn" data-id="${esc(p[4])}">${esc(shortName(p[0]))}</button>`:`<span>${esc(shortName(p[0]))}</span>`}<b>${p[3].toFixed(1)}</b></div>`).join('')||'–'}</td>`;
+  // Expected round (6 picks each). Within a pick of the turn (6/7, 12/13, 18/19...) shows both rounds.
+  const rd=a=>{const t=Math.round((a-.5)/6);return t>0&&t<12&&Math.abs(a-t*6-.5)<=1?`${t}/${t+1}`:Math.ceil(a/6)};
+  const cell=(c,k)=>`<td class="l pa">${at(c,k).map(p=>`<div>${p[4]?`<button class="pn" data-id="${esc(p[4])}">${esc(shortName(p[0]))}</button>`:`<span>${esc(shortName(p[0]))}</span>`}<b>${p[3].toFixed(1)}</b><i>(Rd ${rd(p[3])})</i></div>`).join('')||'–'}</td>`;
   const seedMode=r=>{let b=0;r.seed.forEach((v,i)=>{if(v>r.seed[b])b=i});return r.seed[b]>0?b+1:'-'};
   const cols=[{h:'Team',l:1,v:r=>r.c},{h:'Proj W',v:r=>r.wins||0},{h:'Seed',up:1,v:r=>{const s=seedMode(r);return s==='-'?null:s}},{h:'Make',v:r=>r.make},{h:'Bye',v:r=>r.bye},{h:'Wild Card',v:r=>r.wc},{h:'Divisional',v:r=>r.div},{h:'Conf game',v:r=>r.conf},{h:'Super Bowl',v:r=>r.sb},{h:'Win SB',v:r=>r.win},{h:'Draft share',v:r=>r.ds},{h:'Value',v:r=>r.ds>0?r.val:-1},...POS.map(k=>({h:k+' ADP',l:1,v:r=>{const a=at(r.c,k);return a.length?a[0][3]:null}}))];
   sortable($('ladder'),cols,rows,LS,r=>`<tr><td><button class="tn" data-t="${esc(r.c)}">${esc(r.c)}</button> <span class="sub">${recStr(teams[r.c])}</span></td><td>${(r.wins||0).toFixed(1)}</td><td>${seedMode(r)}</td><td>${pct(r.make)}</td><td>${pct(r.bye)}</td>`+
