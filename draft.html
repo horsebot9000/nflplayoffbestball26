@@ -146,6 +146,7 @@ footer{padding:12px;color:var(--mute);font-size:12px;text-align:center}
 .blh .ok{color:var(--acc2)}.blh span{font-weight:400;float:right}
 .ndt td,.ndt th{text-align:center}.ndt td:first-child{text-align:left}.ndt td.lo{color:#f5c542}.ndt td.ok{color:var(--acc2)}.ndt tr.bf td:first-child{font-weight:700}
 @media(min-width:1000px){.top #live{flex:0 1 auto;min-width:0;font-size:11px;line-height:1.25}.top #fresh{flex:1 1 200px!important;min-width:180px;order:1;font-size:12px!important;line-height:1.25;padding:3px 10px!important;max-height:34px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.top .nav,.top>a{order:2}.top #fresh[style*="none"]{display:none!important}}
+[data-card]{cursor:pointer}.tp[data-card]:hover,.dg .c[data-card]:hover{filter:brightness(1.2)}
 </style></head><body>
 <header class="top">
 <h1>Draft Companion</h1>
@@ -192,7 +193,7 @@ footer{padding:12px;color:var(--mute);font-size:12px;text-align:center}
 </div>
 <dialog id="card" aria-label="Player card"><button class="alt" id="cardx" aria-label="Close">Close</button><div id="cardbody"></div></dialog>
 <div class="shade" id="shade"></div>
-<!-- version Dec 26c -->
+<!-- version Dec 30a -->
 
 <script src="core.js?v=3"></script>
 <script>
@@ -363,7 +364,7 @@ function renderRec(c){const el=$('rec');if(c.done){el.className='panel';el.inner
    head=`${c.onMe?'Your pick':'Your next pick'} ${ord(a)} <span class="pnum">(${a+1})</span>${b2<c.N?` <span class="then">then ${ord(b2)} (${b2+1})</span>`:''}`}
   const cmb=stackCombos(c,all);if(cmb.length)top=top.slice(0,6);
   el.className='panel'+(c.onMe?' me':'');
-  el.innerHTML=`<h2>${head}</h2>`+(cmb.length?`<div class="cmb"><div class="ch">Stack combos</div>${cmb.map(x=>`<div class="cr"><b class="ct"${tst(x.t)}>${lg(x.t)}${esc(x.t)}</b><span><b>${esc(sn(x.a.name))}</b> <span class="sub">${esc(x.a.pos)} ${x.A===c.cur?'now':ord(x.A)}</span> + <b>${esc(sn(x.b.name))}</b> <span class="sub">${esc(x.b.pos)} ${ord(x.B)}</span> <span class="${x.j>=.7?'ok':'warn'}">${Math.round(x.j*100)}% both</span></span></div>`).join('')}</div>`:'')+top.map((r,i)=>{const p=r.p,nm=p.nid?`<button class="pn nm" data-card="${esc(p.nid)}">${esc(p.name)}</button>`:`<b class="nm">${esc(p.name)}</b>`;
+  el.innerHTML=`<h2>${head}</h2>`+(cmb.length?`<div class="cmb"><div class="ch">Stack combos</div>${cmb.map(x=>`<div class="cr"><b class="ct"${tst(x.t)}>${lg(x.t)}${esc(x.t)}</b><span><b${x.a.nid?` class="pn" data-card="${esc(x.a.nid)}"`:''}>${esc(sn(x.a.name))}</b> <span class="sub">${esc(x.a.pos)} ${x.A===c.cur?'now':ord(x.A)}</span> + <b${x.b.nid?` class="pn" data-card="${esc(x.b.nid)}"`:''}>${esc(sn(x.b.name))}</b> <span class="sub">${esc(x.b.pos)} ${ord(x.B)}</span> <span class="${x.j>=.7?'ok':'warn'}">${Math.round(x.j*100)}% both</span></span></div>`).join('')}</div>`:'')+top.map((r,i)=>{const p=r.p,nm=p.nid?`<button class="pn nm" data-card="${esc(p.nid)}">${esc(p.name)}</button>`:`<b class="nm">${esc(p.name)}</b>`;
     return `<div class="rec"><span class="n1">${i+1}</span><span><span class="pos">${esc(p.pos)}</span>${nm} <span class="sub">${esc(p.team)} · ADP ${p.e.toFixed(1)}</span>${mv(p)}${wcv(p.team)}${playerTags(p.nid&&PD.byId[p.nid])}${c.onMe?'':` <span class="sub">${Math.round(r.av*100)}% there</span>`}</span>
     <span class="why">${why(r,c)}</span></div>`}).join('')}
 // Stack combos: same-team pairs you can realistically get with your next two picks (QB + pass catcher, QB + RB, or two pass catchers)
@@ -397,7 +398,7 @@ function renderTrk(c){const m=c.mine,K=['QB','RB','WR','TE'],RN=['WC','Div','Con
   const ex=K.map(k=>RN.map((_,i)=>m.reduce((a,p)=>a+(p.pos===k&&!p.out?(TD[p.team]?.r||[0,0,0,0])[i]:0),0)));
   const cls=(ki,i)=>{const k=K[ki];if(i===0&&c.wcl&&m.length>=3){const h=c.wcl.hole[k];return h>=.25?'r':h>=.1?'y':'g'}const f=ex[ki][i]/start[k];return f<.6?'r':f<1?'y':'g'};
   const tight=left>0&&mt>=left,urgent=k=>miss[k]>0&&(tight||left-mt<=1);
-  const pl=p=>{const td=TD[p.team]||{},bye=td.bye>=.5,nm=p.name.split(' ').slice(1).join(' ')||p.name;return `<span class="tp ${CONF[p.team]==='AFC'?'afc':'nfc'}${p.out?' out':''}"${tst(p.team)} title="${esc(p.name)}">${lg(p.team)}${esc(nm)} <i>${esc(p.team)}</i>${bye?'<em>bye</em>':''}${p.out?'<em>out</em>':''}</span>`};
+  const pl=p=>{const td=TD[p.team]||{},bye=td.bye>=.5,nm=p.name.split(' ').slice(1).join(' ')||p.name;return `<span class="tp ${CONF[p.team]==='AFC'?'afc':'nfc'}${p.out?' out':''}"${tst(p.team)} title="${esc(p.name)}"${p.nid?` data-card="${esc(p.nid)}"`:''}>${lg(p.team)}${esc(nm)} <i>${esc(p.team)}</i>${bye?'<em>bye</em>':''}${p.out?'<em>out</em>':''}</span>`};
   const rows=K.map((k,ki)=>{const ps=m.filter(p=>p.pos===k).sort((a,b)=>a.e-b.e),h=ps.length,[lo,hi]=S.tgt[k];
     const need=h>=hi?'<span class="nd full">full</span>':miss[k]?`<span class="nd ${urgent(k)?'r':'y'}">need ${miss[k]}</span>`:(c.wcl&&m.length>=3&&c.wcl.hole[k]>=.25?'<span class="nd y">need WC</span>':'<span class="nd g">ok</span>');
     const cf=x=>ps.filter(p=>CONF[p.team]===x).map(pl).join('');
@@ -556,7 +557,7 @@ function renderGrid(c){const T=S.T,Rn=S.R,bt=new Set(c.btw);const hn=s=>['QB','R
   let h=`<span></span>`+Array.from({length:T},(_,s)=>`<span class="h${s===S.seat-1?' me':''}${bt.has(s)?' bt':''}"${bt.has(s)?' title="Picks before your next turn"':''}>${s===S.seat-1?'You':'S'+(s+1)}<span class="hn">${hn(s)}</span></span>`).join('');
   for(let r=0;r<Rn;r++){h+=`<span class="rd">${r+1}</span>`;for(let s=0;s<T;s++){const i=r*T+(r%2?T-1-s:s),id=SEQ[i],p=id&&byId.get(id);
     const cls=['c',p?p.pos+' f':'',s===S.seat-1?'mine':'',i===c.cur?'now':'',S.fix===i?'fix':''].filter(Boolean).join(' ');
-    h+=p?`<button class="${cls} tcl"${gsty(p.team)} data-i="${i}" title="${esc(ord(i)+' '+p.name)}"><b>${esc(shortName(p.name))}</b><span>${lg(p.team)}${esc(p.pos)} ${esc(p.team)}</span></button>`:`<span class="${cls}"><span>${ord(i)}</span></span>`}}
+    h+=p?`<button class="${cls} tcl"${gsty(p.team)} data-i="${i}"${p.nid?` data-card="${esc(p.nid)}"`:''} title="${esc(ord(i)+' '+p.name)}"><b>${esc(shortName(p.name))}</b><span>${lg(p.team)}${esc(p.pos)} ${esc(p.team)}</span></button>`:`<span class="${cls}"><span>${ord(i)}</span></span>`}}
   const g=$('grid');g.style.gridTemplateColumns=`1.6em repeat(${T},minmax(0,1fr))`;g.innerHTML=h;
   const now=g.querySelector('.now');if(now&&c.cur>0){const box=g.closest('.gridcol'),b=box.getBoundingClientRect(),n=now.getBoundingClientRect();if(n.bottom>b.bottom-10||n.top<b.top+30)box.scrollTop+=n.top-b.top-90}}
 // real team colors for the draft grid: cell = primary, stripe = secondary, text = secondary when it reads well on the primary, else white or black
@@ -583,6 +584,7 @@ function openCard(id){const x=PD.byId[id];if(!x)return;$('cardbody').innerHTML=c
 $('cardx').onclick=()=>$('card').close();$('card').addEventListener('click',e=>{if(e.target===$('card'))$('card').close()});
 $('q').addEventListener('input',()=>{show=25;renderBoard(ctx())});
 $('mode').oninput=e=>{S.mode=+e.target.value/100;save();render()};
+document.addEventListener('click',e=>{const n=e.target.closest('[data-card]');if(n&&!n.closest('#bl,#rec,#board,#stk,#mine')&&!e.target.closest('dialog'))openCard(n.dataset.card)});
 $('bl').onclick=e=>{const n=e.target.closest('.pn');if(n)openCard(n.dataset.card)};
 $('rec').onclick=e=>{const n=e.target.closest('.pn');if(n)openCard(n.dataset.card)};
 // ---- paste sync: copy the draft board or pick list by hand, paste anywhere here ----
