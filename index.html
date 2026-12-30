@@ -69,6 +69,8 @@ details>summary{cursor:pointer;list-style:none}details>summary::-webkit-details-
 .fit.f2{max-height:calc(100dvh - var(--hh,150px) - 140px)}.grid2 .fit{max-height:calc(100dvh - var(--hh,150px) - 120px)}footer p{margin:0}
 @media(max-width:800px){.grid3{grid-template-columns:1fr}.fitin{max-height:none}.fit,.fit.f2{max-height:72dvh}.top{position:static}.hd{padding:8px 12px}.top h1{font-size:18px}.tab{padding-top:8px}}
 .rounds{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:14px;text-align:center;font-size:11px;color:var(--mute)}.rounds span{background:rgba(255,255,255,.05);border-radius:4px;padding:7px 2px}.rounds b{display:block;font-family:"Roboto Condensed";font-size:19px;color:var(--acc2);line-height:1.1}.sub .conf{font-size:11px;font-weight:700;padding:1px 5px;border-radius:3px;background:rgba(255,255,255,.1);margin-left:2px}
+@media(max-width:1400px){#ladder th,#ladder td{padding-left:5px;padding-right:5px}}
+.scroll.fit{padding-left:0;padding-right:0}.pa{font-size:13px;line-height:1.4}.pa div{display:flex;justify-content:space-between;gap:8px}.pa button.pn{font-weight:400}.pa button.pn,.pa span{color:var(--mute)}
 </style></head><body>
 <header class="top"><div class="wrap hd">
 <h1>DraftKings Playoff Bestball Research Station</h1>
@@ -132,17 +134,21 @@ details>summary{cursor:pointer;list-style:none}details>summary::-webkit-details-
 let teams=structuredClone(TEAMS),adp=ADP.slice(),R=null,M=[];
 function sortable(tbl,cols,rows,state,render){
   tbl.innerHTML='<thead><tr>'+cols.map((c,i)=>`<th data-i="${i}" class="${c.l?'l':''}"${state.i===i?` aria-sort="${state.d<0?'descending':'ascending'}"`:''}>${c.h}</th>`).join('')+'</tr></thead><tbody>'+
-  rows.slice().sort((a,b)=>{const x=cols[state.i].v(a),y=cols[state.i].v(b);return (x>y?1:x<y?-1:0)*state.d}).map(render).join('')+'</tbody>';
+  rows.slice().sort((a,b)=>{const x=cols[state.i].v(a),y=cols[state.i].v(b);if(x===null||y===null)return (x===null)-(y===null);return (x>y?1:x<y?-1:0)*state.d}).map(render).join('')+'</tbody>';
   tbl.querySelector('thead').onclick=e=>{const th=e.target.closest('th');if(!th)return;const i=+th.dataset.i;state.d=state.i===i?-state.d:(cols[i].l?1:-1);state.i=i;sortable(tbl,cols,rows,state,render)}}
 const recStr=q=>SCHED&&q?`${q.w}-${q.l}${q.t?'-'+q.t:''}`:'';
 const LS={i:8,d:-1},PS={i:9,d:-1};
 function ladder(){
   const w={};let tot=0;for(const p of adp){const x=Math.max(0,73-p[3]);w[p[2]]=(w[p[2]]||0)+x;tot+=x}
   const rows=Object.keys(R).filter(c=>R[c].make>0.001).map(c=>{const ds=(w[c]||0)/(tot||1);return {c,...R[c],ds,val:ds>0?R[c].sb/2/ds:0}});
+  // DK ADPs by position: every QB, RB and TE with an ADP, top 3 WRs
+  const by={};for(const p of adp)((by[p[2]]=by[p[2]]||{})[p[1]]=by[p[2]][p[1]]||[]).push(p);
+  const POS=['QB','RB','WR','TE'],at=(c,k)=>{const a=((by[c]||{})[k]||[]).slice().sort((x,y)=>x[3]-y[3]);return k==='WR'?a.slice(0,3):a};
+  const cell=(c,k)=>`<td class="l pa">${at(c,k).map(p=>`<div>${p[4]?`<button class="pn" data-id="${esc(p[4])}">${esc(shortName(p[0]))}</button>`:`<span>${esc(shortName(p[0]))}</span>`}<b>${p[3].toFixed(1)}</b></div>`).join('')||'–'}</td>`;
   const seedMode=r=>{let b=0;r.seed.forEach((v,i)=>{if(v>r.seed[b])b=i});return r.seed[b]>0?b+1:'-'};
-  const cols=[{h:'Team',l:1,v:r=>r.c},{h:'Proj W',v:r=>r.wins||0},{h:'Seed',v:r=>seedMode(r)},{h:'Make',v:r=>r.make},{h:'Bye',v:r=>r.bye},{h:'Wild Card',v:r=>r.wc},{h:'Divisional',v:r=>r.div},{h:'Conf game',v:r=>r.conf},{h:'Super Bowl',v:r=>r.sb},{h:'Win SB',v:r=>r.win},{h:'Draft share',v:r=>r.ds},{h:'Value',v:r=>r.ds>0?r.val:-1}];
+  const cols=[{h:'Team',l:1,v:r=>r.c},{h:'Proj W',v:r=>r.wins||0},{h:'Seed',v:r=>seedMode(r)},{h:'Make',v:r=>r.make},{h:'Bye',v:r=>r.bye},{h:'Wild Card',v:r=>r.wc},{h:'Divisional',v:r=>r.div},{h:'Conf game',v:r=>r.conf},{h:'Super Bowl',v:r=>r.sb},{h:'Win SB',v:r=>r.win},{h:'Draft share',v:r=>r.ds},{h:'Value',v:r=>r.ds>0?r.val:-1},...POS.map(k=>({h:k+' ADP',l:1,v:r=>{const a=at(r.c,k);return a.length?a[0][3]:null}}))];
   sortable($('ladder'),cols,rows,LS,r=>`<tr><td><button class="tn" data-t="${esc(r.c)}">${esc(r.c)}</button> <span class="sub">${recStr(teams[r.c])}</span></td><td>${(r.wins||0).toFixed(1)}</td><td>${seedMode(r)}</td><td>${pct(r.make)}</td><td>${pct(r.bye)}</td>`+
-   ['wc','div','conf','sb'].map(k=>`<td style="${heat(r[k])}">${pct(r[k])}</td>`).join('')+`<td>${pct(r.win,1)}</td><td>${pct(r.ds,1)}</td><td class="${r.ds===0?'':r.val>=1.25?'up':r.val<=0.8?'dn':''}">${r.ds===0?'–':r.val.toFixed(2)}</td></tr>`)}
+   ['wc','div','conf','sb'].map(k=>`<td style="${heat(r[k])}">${pct(r[k])}</td>`).join('')+`<td>${pct(r.win,1)}</td><td>${pct(r.ds,1)}</td><td class="${r.ds===0?'':r.val>=1.25?'up':r.val<=0.8?'dn':''}">${r.ds===0?'–':r.val.toFixed(2)}</td>${POS.map(k=>cell(r.c,k)).join('')}</tr>`)}
 function matchups(){
   const top=M.slice(0,12),mx=top[0]?top[0][1]:1;
   $('mu').innerHTML=top.map(([k,v])=>{const [a,n]=k.split('-');const ca=adp.filter(p=>p[2]===a).length,cn=adp.filter(p=>p[2]===n).length;
