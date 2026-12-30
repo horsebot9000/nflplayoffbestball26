@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-30T15:32:57+00:00",
+ "updated": "2026-12-30T15:56:44+00:00",
  "season": "27",
  "source": "Kalshi public market data (bid/ask mid)",
  "teams": {
@@ -94,7 +94,7 @@
    "cg": 0.27
   },
   "PIT": {
-   "make": 0.785,
+   "make": 0.775,
    "sb": 0.0033333333333333335,
    "conf": 0.015,
    "seed": [
@@ -103,7 +103,7 @@
     0.0,
     0.006666666666666667,
     0.016666666666666666,
-    0.48,
+    0.475,
     0.28500000000000003
    ],
    "name": "Pittsburgh",
@@ -193,8 +193,8 @@
     0.0,
     0.0,
     0.02,
-    0.37,
-    0.435
+    0.38,
+    0.43
    ],
    "name": "New England",
    "cname": "AFC",
@@ -217,7 +217,7 @@
    "name": "Minnesota",
    "cname": "NFC",
    "div": 0.445,
-   "cg": 0.165
+   "cg": 0.16999999999999998
   },
   "MIA": {
    "make": 0.0,
@@ -315,7 +315,7 @@
    "conf": 0.195,
    "seed": [
     null,
-    0.445,
+    0.45499999999999996,
     0.495,
     0.05500000000000001,
     0.0,
@@ -325,7 +325,7 @@
    "name": "Jacksonville",
    "cname": "AFC",
    "div": 0.73,
-   "cg": 0.43
+   "cg": 0.425
   },
   "IND": {
    "make": 0.0,
@@ -405,7 +405,7 @@
    "conf": 0.10500000000000001,
    "seed": [
     null,
-    0.52,
+    0.5,
     0.11499999999999999,
     0.225,
     0.14,
@@ -469,7 +469,7 @@
    "name": "Cincinnati",
    "cname": "AFC",
    "div": 0.575,
-   "cg": 0.265
+   "cg": 0.27
   },
   "CHI": {
    "make": 1.0,
@@ -477,7 +477,7 @@
    "conf": 0.175,
    "seed": [
     null,
-    0.605,
+    0.6,
     0.0,
     0.0,
     0.26,
@@ -649,7 +649,7 @@
    "ticker": "KXNFLGAME-27JAN04HOUGB-HOU",
    "event": "KXNFLGAME-27JAN04HOUGB",
    "team": "HOU",
-   "p": 0.375,
+   "p": 0.37,
    "close": "2027-01-05T04:15:00Z",
    "title": "Houston wins"
   },
@@ -745,7 +745,7 @@
    "ticker": "KXNFLGAME-27JAN03INDCLE-IND",
    "event": "KXNFLGAME-27JAN03INDCLE",
    "team": "IND",
-   "p": 0.315,
+   "p": 0.32,
    "close": "2027-01-03T21:00:00Z",
    "title": "Indianapolis wins"
   },
@@ -817,7 +817,7 @@
    "ticker": "KXNFLGAME-27JAN03NYGDAL-DAL",
    "event": "KXNFLGAME-27JAN03NYGDAL",
    "team": "DAL",
-   "p": 0.625,
+   "p": 0.615,
    "close": "2027-01-03T21:00:00Z",
    "title": "Dallas wins"
   },
@@ -842,7 +842,7 @@
   {
    "ticker": "KXNFLSEEDOU-27-WAS6",
    "event": "KXNFLSEEDOU-27",
-   "p": 0.21,
+   "p": 0.20500000000000002,
    "title": "Washington: #6 seed or better",
    "sub": "Washington: #6 seed or better",
    "strike": 6.5
@@ -874,7 +874,7 @@
   {
    "ticker": "KXNFLSEEDOU-27-NYG6",
    "event": "KXNFLSEEDOU-27",
-   "p": 0.8,
+   "p": 0.81,
    "title": "New York G: #6 seed or better",
    "sub": "New York G: #6 seed or better",
    "strike": 6.5
@@ -922,7 +922,7 @@
   {
    "ticker": "KXNFLSEEDOU-27-CLE6",
    "event": "KXNFLSEEDOU-27",
-   "p": 0.155,
+   "p": 0.15,
    "title": "Cleveland: #6 seed or better",
    "sub": "Cleveland: #6 seed or better",
    "strike": 6.5
