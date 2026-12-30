@@ -145,11 +145,13 @@ footer{padding:12px;color:var(--mute);font-size:12px;text-align:center}
 .reccol{display:grid;gap:10px;align-content:start}.modeb{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#ddd}.modeb input{width:120px;accent-color:#fff}.modeb .lean{font-weight:400;font-size:11px;color:var(--mute);line-height:1.2;max-width:150px}.modeb .lean em{font-style:normal;color:#fff;font-weight:700}
 .blh .ok{color:var(--acc2)}.blh span{font-weight:400;float:right}
 .ndt td,.ndt th{text-align:center}.ndt td:first-child{text-align:left}.ndt td.lo{color:#f5c542}.ndt td.ok{color:var(--acc2)}.ndt tr.bf td:first-child{font-weight:700}
-@media(min-width:1000px){.top #live{flex:0 1 auto;min-width:0;font-size:11px;line-height:1.25}.top #fresh{flex:1 1 200px!important;min-width:180px;order:1;font-size:12px!important;line-height:1.25;padding:3px 10px!important;max-height:34px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.top .nav,.top>a{order:2}.top #fresh[style*="none"]{display:none!important}}
+@media(min-width:1000px){.top #live{flex:0 1 auto;min-width:0;max-width:190px;font-size:11px;line-height:1.25}.top #fresh{flex:1 1 160px!important;min-width:150px;order:1;font-size:12px!important;line-height:1.25;padding:3px 10px!important;max-height:34px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.top .nav,.top>a{order:2}.top #fresh[style*="none"]{display:none!important}}
 [data-card]{cursor:pointer}.tp[data-card]:hover,.dg .c[data-card]:hover{filter:brightness(1.2)}
+.mesel{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:#ddd}.mesel select{min-height:32px;max-width:170px;font-size:14px;font-weight:700;background:#111;color:#fff;border:2px solid #fff;border-radius:6px;padding:2px 6px}
+.mesel input{min-height:32px;width:150px;font-size:13px;background:#111;color:#fff;border:2px solid #fff;border-radius:6px;padding:2px 6px}
 </style></head><body>
 <header class="top">
-<h1>Draft Companion</h1>
+<h1>Draft Companion</h1><label class="mesel">I am<select id="me" aria-label="Which drafter you are"></select><input id="mename" placeholder="DK username, Enter" aria-label="Your DraftKings username" hidden></label>
 <span class="live" id="live">Loading odds…</span>
 <nav class="nav" id="nav"><button data-pop="board">Players</button><button data-pop="mine">Team Details</button><button data-pop="stk">Stack Targets</button><button data-pop="pod">Pod</button><button data-pop="brk">Bracket</button><button data-pop="port">Portfolio</button><button data-pop="setup">Setup</button><button class="reset" id="reset">Reset draft</button></nav>
 <a href="./">Research</a>
@@ -193,7 +195,7 @@ footer{padding:12px;color:var(--mute);font-size:12px;text-align:center}
 </div>
 <dialog id="card" aria-label="Player card"><button class="alt" id="cardx" aria-label="Close">Close</button><div id="cardbody"></div></dialog>
 <div class="shade" id="shade"></div>
-<!-- version Dec 30a -->
+<!-- version Dec 30c -->
 
 <script src="core.js?v=3"></script>
 <script>
@@ -569,7 +571,7 @@ const LGA={JAC:'jax',WAS:'wsh'},lg=t=>t&&TCOL0[t]?`<img class="lg" src="https://
 const TCOL0={ARI:1,ATL:1,BAL:1,BUF:1,CAR:1,CHI:1,CIN:1,CLE:1,DAL:1,DEN:1,DET:1,GB:1,HOU:1,IND:1,JAC:1,KC:1,LV:1,LAC:1,LAR:1,MIA:1,MIN:1,NE:1,NO:1,NYG:1,NYJ:1,PHI:1,PIT:1,SF:1,SEA:1,TB:1,TEN:1,WAS:1};
 const TCOL={ARI:'#B0243F',ATL:'#D0283C',BAL:'#6A4FC0',BUF:'#1F5FD6',CAR:'#0085CA',CHI:'#E0581E',CIN:'#FB4F14',CLE:'#B8561F',DAL:'#2F6FD6',DEN:'#F57E2A',DET:'#0076B6',GB:'#3C8C40',HOU:'#C8102E',IND:'#1E5FBF',JAC:'#00838F',KC:'#E31837',LV:'#A5ACAF',LAC:'#0080C6',LAR:'#3768D8',MIA:'#008E97',MIN:'#7A45C2',NE:'#C60C30',NO:'#D3BC8D',NYG:'#2D5BD1',NYJ:'#18A05A',PHI:'#138A8F',PIT:'#FFB612',SF:'#C9243F',SEA:'#69BE28',TB:'#D50A0A',TEN:'#4B92DB',WAS:'#B33A3A'},tcol=t=>TCOL[t]||'#666',tst=t=>` style="border-left-color:${tcol(t)}"`;
 function shortName(n){const w=n.split(' ').filter(x=>!/^(Jr\.?|Sr\.?|II|III|IV|V)$/.test(x));return w.length>1?w[0][0]+'. '+w.slice(1).join(' '):n}
-function render(){derive();setRepl();const c=ctx();renderTrk(c);renderSnap(c);renderGrid(c);renderStack(c);renderClock(c);renderRec(c);renderBest(c);renderSum(c);renderOdds(c);renderProj(c);renderLean();renderBrk(c);renderBoard(c);renderMine(c);renderPod(c);}
+function render(){renderMe();derive();setRepl();const c=ctx();renderTrk(c);renderSnap(c);renderGrid(c);renderStack(c);renderClock(c);renderRec(c);renderBest(c);renderSum(c);renderOdds(c);renderProj(c);renderLean();renderBrk(c);renderBoard(c);renderMine(c);renderPod(c);}
 
 // ---- actions ----
 // mine=true: your pick. Otherwise it just goes on the gone list; order between you and others never matters.
@@ -622,8 +624,11 @@ function parseBoard(text){const t=text.replace(/\r/g,'').replace(/[←-⇿•●
     for(const c of cells){const pos=c.p?c.p.pos:c.pos;if(cnt[own(c.n-1)]&&pos in cnt[own(c.n-1)])cnt[own(c.n-1)][pos]++}
     const hit=cnt.map((x,i)=>[x.QB,x.RB,x.WR,x.TE].join(',')===want?i+1:0).filter(Boolean);if(hit.length===1)mySeat=hit[0];else if(hit.length>1&&S.dkName&&!heads.includes(S.dkName)&&hit.includes(S.seat))mySeat=S.seat}
   return {cells,heads,mySeat}}
-function pasteSync(text,quiet){const max=S.T*S.R,{cells,heads,mySeat}=parseBoard(text);
-  if(mySeat){S.seat=mySeat;$('seat').value=S.seat;if(heads.length===S.T)S.dkName=heads[mySeat-1]}
+function pasteSync(text,quiet){const max=S.T*S.R,pb=parseBoard(text),{cells,heads}=pb;let mySeat=pb.mySeat;
+  if(heads.length===S.T)S.heads=heads;
+  if(S.seatPin&&S.dkName&&heads.includes(S.dkName))mySeat=heads.indexOf(S.dkName)+1;else if(S.seatPin&&!heads.length)mySeat=S.seat;
+  const pinMiss=S.seatPin&&S.dkName&&heads.length===S.T&&!heads.includes(S.dkName);
+  if(mySeat){S.seat=mySeat;$('seat').value=S.seat;if(heads.length===S.T&&!S.seatPin)S.dkName=heads[mySeat-1]}
   const t=new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit',second:'2-digit'});
   // a Draft Board with no picks yet (e.g. before the draft starts): the board is the truth, so clear everything
   if(!cells.length&&heads.length===S.T){S.lastPaste=text.slice(0,20000);S.mine=[];S.gone=[];S.hist=[];S.pn={};S.fix=null;$('pastemsg').textContent=`Synced ${t} · 0 picks`;save();render();return}
@@ -633,7 +638,7 @@ function pasteSync(text,quiet){const max=S.T*S.R,{cells,heads,mySeat}=parseBoard
     // the board is the truth: anything logged by hand that isn't on it is dropped
     const before=S.mine.length+S.gone.length;S.mine=mine;S.gone=gone;S.hist=ns.map(n=>[own(n-1)===S.seat-1?'m':'g',byN.get(n)]);
     const miss=cells.filter(c=>!c.p).map(c=>c.name);
-    $('pastemsg').textContent=`Synced ${t} · ${ns.length} picks${miss.length?' · not found: '+miss.join(', '):''}`;
+    $('pastemsg').textContent=`Synced ${t} · ${ns.length} picks${miss.length?' · not found: '+miss.join(', '):''}${pinMiss?` · ${S.dkName} isn't on this board, pick your name above`:''}`;
     save();render();return}
   // anything copied from DraftKings that isn't the Draft Board (e.g. the Players tab) is ignored rather than guessed at
   const found=findNames(text);
@@ -649,7 +654,13 @@ function undo(){if(S.fix!=null){S.fix=null}else{const h=S.hist.pop();if(h){const
 $('more').onclick=()=>{show+=25;renderBoard(ctx())};
 $('posf').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.pos=b.dataset.pos;save();renderBoard(ctx())};
 $('sortf').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.sort=b.dataset.sort;save();renderBoard(ctx())};
-$('seat').onchange=()=>{S.seat=+$('seat').value;save();if(S.lastPaste)pasteSync(S.lastPaste,true);else render()};
+// who you are: pick your username from the board (or a seat before any paste), or type it once; it's kept in this browser
+function renderMe(){const h=S.heads&&S.heads.length===S.T?S.heads:null,pin=S.seatPin&&S.dkName&&!(h&&h.includes(S.dkName));
+  $('me').innerHTML=(pin?`<option value="u" selected>${esc(S.dkName)}</option>`:'')+Array.from({length:S.T},(_,i)=>`<option value="${i+1}"${!pin&&S.seat===i+1?' selected':''}>${h?esc(h[i]):'Seat '+(i+1)}</option>`).join('')+'<option value="t">Type username…</option>'}
+$('mename').onkeydown=e=>{if(e.key==='Escape'){$('mename').hidden=true;renderMe();return}if(e.key!=='Enter')return;const v=$('mename').value.trim();if(!v)return;
+  S.dkName=v;S.seatPin=true;$('mename').hidden=true;const h=S.heads&&S.heads.length===S.T?S.heads:null;if(h&&h.includes(v))S.seat=h.indexOf(v)+1;save();if(S.lastPaste)pasteSync(S.lastPaste,true);else render()};
+$('me').onchange=()=>{const v=$('me').value;if(v==='t'){$('mename').hidden=false;$('mename').value=S.dkName||'';$('mename').focus();return}if(v==='u')return;S.seat=+v;S.seatPin=true;if(S.heads&&S.heads.length===S.T)S.dkName=S.heads[S.seat-1];$('seat').value=S.seat;save();if(S.lastPaste)pasteSync(S.lastPaste,true);else render()};
+$('seat').onchange=()=>{S.seat=+$('seat').value;S.seatPin=true;if(S.heads&&S.heads.length===S.T)S.dkName=S.heads[S.seat-1];save();if(S.lastPaste)pasteSync(S.lastPaste,true);else render()};
 $('nT').onchange=()=>{S.T=Math.max(2,Math.min(12,+$('nT').value||6));S.seat=Math.min(S.seat,S.T);save();renderSetup();render()};
 $('nR').onchange=()=>{S.R=Math.max(1,Math.min(20,+$('nR').value||12));save();render()};
 $('tune').onchange=e=>{const k=e.target.dataset.k;if(!k)return;const v=parseFloat(e.target.value);if(!isNaN(v))S[k]=v;if(k==='ceilW')setPlayers();save();render()};
