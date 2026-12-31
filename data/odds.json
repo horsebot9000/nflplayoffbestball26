@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-31T22:26:10+00:00",
+ "updated": "2026-12-31T22:27:40+00:00",
  "season": "27",
  "source": "Kalshi public market data (bid/ask mid)",
  "teams": {
@@ -617,7 +617,7 @@
    "ticker": "KXNFLGAME-27JAN02KCLAC-LAC",
    "event": "KXNFLGAME-27JAN02KCLAC",
    "team": "LAC",
-   "p": 0.225,
+   "p": 0.22,
    "close": "2027-01-03T04:00:00Z",
    "title": "Los Angeles C wins"
   },
