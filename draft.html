@@ -156,6 +156,8 @@ footer{padding:12px;color:var(--mute);font-size:12px;text-align:center}
 .rt td.why{text-align:left;padding:0 3px 2px;color:var(--mute);font-size:11px;max-width:0;overflow:hidden;text-overflow:ellipsis}.rt .why .g{color:var(--acc2)}.rt .why .b{color:var(--acc)}.rt td.lo{color:#f5c542}.rt td.hi{color:var(--acc2)}.rt td img.lg{width:13px;height:13px}
 .limb{min-height:0;padding:1px 6px;font-size:10px;font-weight:700;background:none;border:1px solid #555;color:var(--mute);border-radius:4px;text-transform:uppercase}.tt input.lim{width:30px;min-height:0;padding:1px 3px;font-size:13px;text-align:center;background:#111;color:#fff;border:1px solid #777;border-radius:3px}
 .glog th{white-space:normal;vertical-align:bottom}@media(max-width:600px){.glog th,.glog td{padding-left:4px;padding-right:4px}}
+.nav2{display:flex;gap:6px}.nav2 button,.nav2 a{display:inline-flex;align-items:center;min-height:34px;padding:4px 12px;border:0;border-radius:4px;background:var(--acc2);color:#000;font-size:14px;font-weight:700;text-decoration:none;white-space:nowrap}.nav2 a:hover{filter:brightness(1.08)}
+@media(min-width:1000px){.top .nav2{order:3}.top:has(#fresh:not([hidden])) #live{display:none}.top{gap:6px 10px}.nav button{padding:4px 8px}}
 /* mock drafts */
 body.mock .top{border-bottom-color:var(--acc)}body.mock .clock{border-color:var(--acc)}body.mock .clock.me{border-color:var(--acc2)}body.mock #pastebtn,body.mock #reset{display:none}
 #mkbar{display:flex;align-items:center;gap:6px}#mkbar[hidden]{display:none}#mkbar .mkp{background:var(--acc);color:#111;font-weight:700;font-size:12px;padding:2px 8px;border-radius:3px}#mkbar button{min-height:32px;padding:2px 12px;font-size:13px}
@@ -172,8 +174,8 @@ body.mock .top{border-bottom-color:var(--acc)}body.mock .clock{border-color:var(
 <header class="top">
 <h1>Draft Companion</h1><label class="mesel">I am<select id="me" aria-label="Which drafter you are"></select><input id="mename" placeholder="DK username, Enter" aria-label="Your DraftKings username" hidden></label>
 <span class="live" id="live">Loading odds…</span>
-<nav class="nav" id="nav"><button data-pop="board">Players</button><button data-pop="mine">Team Details</button><button data-pop="stk">Stack Targets</button><button data-pop="pod">Pod</button><button data-pop="brk">Bracket</button><button data-pop="port">Portfolio</button><button data-pop="mock">Mock Draft</button><button data-pop="setup">Setup</button><button class="reset" id="reset">Reset draft</button></nav>
-<a href="./">Research</a>
+<nav class="nav" id="nav"><button data-pop="board">Players</button><button data-pop="mine">Team Details</button><button data-pop="stk">Stack Targets</button><button data-pop="pod">Pod</button><button data-pop="brk">Bracket</button><button data-pop="port">Portfolio</button><button data-pop="setup">Setup</button><button class="reset" id="reset">Reset draft</button></nav>
+<div class="nav2"><button id="mockbtn">Mock Draft</button><a href="./">Research Station</a></div>
 </header>
 
 <div class="main">
@@ -223,7 +225,7 @@ body.mock .top{border-bottom-color:var(--acc)}body.mock .clock{border-color:var(
 </div>
 <dialog id="card" aria-label="Player card"><button class="alt" id="cardx" aria-label="Close">Close</button><div id="cardbody"></div></dialog>
 <div class="shade" id="shade"></div>
-<!-- version Dec 31g -->
+<!-- version Dec 31h -->
 
 <script src="core.js?v=4"></script>
 <script src="mock.js?v=1"></script>
@@ -769,7 +771,7 @@ $('tune').onchange=e=>{const k=e.target.dataset.k;if(!k)return;const v=parseFloa
 function openPop(k){closePop();const d=document.querySelector(`details.pop[data-k="${k}"]`);if(!d)return;if(k==='mock')renderMock();d.open=true;d.classList.add('show');$('shade').classList.add('show');
   if(!d.querySelector('.px')){const b=document.createElement('button');b.className='px alt';b.textContent='Close';b.onclick=closePop;d.insertBefore(b,d.firstChild.nextSibling)}render()}
 function closePop(){document.querySelectorAll('details.pop.show').forEach(d=>d.classList.remove('show'));$('shade').classList.remove('show')}
-$('nav').onclick=e=>{const b=e.target.closest('[data-pop]');if(b)openPop(b.dataset.pop)};$('shade').onclick=closePop;
+$('nav').onclick=e=>{const b=e.target.closest('[data-pop]');if(b)openPop(b.dataset.pop)};$('mockbtn').onclick=()=>openPop('mock');$('shade').onclick=closePop;
 document.querySelectorAll('details.pop>summary').forEach(x=>x.addEventListener('click',e=>e.preventDefault()));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closePop()});
 $('reset').onclick=()=>$('newd').click();
