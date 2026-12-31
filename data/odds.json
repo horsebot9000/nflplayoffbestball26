@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-31T05:39:20+00:00",
+ "updated": "2026-12-31T05:44:01+00:00",
  "season": "27",
  "source": "Kalshi public market data (bid/ask mid)",
  "teams": {
@@ -86,7 +86,7 @@
     0.0,
     0.13,
     0.255,
-    0.5449999999999999
+    0.55
    ],
    "name": "Seattle",
    "cname": "NFC",
