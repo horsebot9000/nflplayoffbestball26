@@ -236,7 +236,7 @@ input,select,textarea,.mesel select,.mesel input{font-size:16px!important}
 </div>
 <dialog id="card" aria-label="Player card"><button class="alt" id="cardx" aria-label="Close">Close</button><div id="cardbody"></div></dialog>
 <div class="shade" id="shade"></div>
-<!-- version Dec 31k -->
+<!-- version Dec 31l -->
 
 <script src="core.js?v=4"></script>
 <script src="mock.js?v=2"></script>
@@ -402,6 +402,13 @@ function score(p,c){
     else if(cnt<t[0]&&miss>=c.left-1){s+=miss>=c.left?25:8;if(c.left<=4||Object.keys(S.tgt).some(k=>(c.pc[k]||0)>=S.tgt[k][1]))tags.push(['g',`need ${p.pos}`])}
     else if(cnt>=t[0]&&miss>=c.left){s*=.1;tags.push(['b','fill needs first'])}}
   if(c.onMe&&c.canWait&&c.canWait[p.pos]&&!p.bk&&(c.pc[p.pos]||0)<(S.tgt[p.pos]||[9])[0]){const sv=backP(p,c);if(sv!=null&&sv>=.75){s*=.85;tags.push(['n',`${p.pos} can wait`])}}
+  // Round 1 has to be survivable at every slider setting. One likely-bye team can be stacked, not two.
+  if(td.bye>=.5&&s>0){const o=Object.keys(c.my).filter(t=>t!==p.team&&(TD[t]?.bye||0)>=.5).reduce((a,t)=>Math.max(a,c.my[t]),0);
+    if(o>=2){s*=n>=o?1:n?.1:.45;if(n<o)tags.push(['b','2nd bye team'])}else if(o===1&&n>=1&&n>=S.stackCap-1)s*=.8}
+  // Never use up a position's last spots on bye players while it still lacks Wild Card starters (QB 1, RB 1, WR 2, TE 1; 6 players in all).
+  if(R&&(td.wc||0)<.5&&s>0&&t){const act=c.mine.filter(m=>!m.out&&!m.bk&&(TD[m.team]?.wc||0)>=.5),lack=(p.pos==='WR'?2:1)-act.filter(m=>m.pos===p.pos).length;
+    if(lack>0&&Math.min(t[1]-(c.pc[p.pos]||0),c.left)<=lack){s*=.05;tags.unshift(['b',`no Wild Card ${p.pos}`])}
+    else if(c.left<=6-act.length){s*=.1;tags.unshift(['b','short on Wild Card players'])}}
   if(p.bk){s*=.08;tags.length=0;tags.push(['b','backup QB'])}
   else if(p.pos==='QB'&&(c.pc.QB||0)>=2){s*=.12;tags.unshift(['b',`QB #${c.pc.QB+1}`])}
   return {s,tags}}
