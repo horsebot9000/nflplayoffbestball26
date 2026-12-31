@@ -85,6 +85,7 @@ section[data-tab=teams] .wrap{max-width:1600px}
 @media(min-width:1000px){.bkt{grid-template-columns:repeat(7,minmax(0,1fr));gap:12px 14px}.bkt .rd{grid-row:2;justify-content:center}.bkt .rd h4{margin-bottom:2px}
  .bkt .hd2.a{grid-column:1/4}.bkt .hd2.n{grid-column:5/8;text-align:right}.bkt .a.wc{grid-column:1}.bkt .a.dv{grid-column:2}.bkt .a.cg{grid-column:3}.bkt .sbw{grid-column:4}.bkt .n.cg{grid-column:5}.bkt .n.dv{grid-column:6}.bkt .n.wc{grid-column:7}
  .bkt .dv{gap:48px}.bkt .dv h4{margin-bottom:-38px}}
+.glog th{white-space:normal;vertical-align:bottom}@media(max-width:600px){.glog th,.glog td{padding-left:4px;padding-right:4px}}
 </style></head><body>
 <header class="top"><div class="wrap hd">
 <h1>DraftKings Playoff Bestball Research Station</h1>
@@ -147,7 +148,7 @@ section[data-tab=teams] .wrap{max-width:1600px}
 </div></section>
 
 <dialog id="card" aria-label="Player card"><button class="alt" id="cardx" aria-label="Close">Close</button><div id="cardbody"></div></dialog>
-<script src="core.js?v=3"></script>
+<script src="core.js?v=4"></script>
 <script>
 {
 let teams=structuredClone(TEAMS),adp=ADP.slice(),R=null,M=[],BR=null;

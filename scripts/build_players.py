@@ -5,6 +5,7 @@ Sources (public, no key): https://github.com/nflverse/nflverse-data/releases
   weekly_rosters/roster_weekly_<season>.csv   current team + status (latest week per player)
   stats_player/stats_player_week_<season>.csv game logs (regular season + playoffs)
   injuries/injuries_<season>.csv              weekly injury report: game status + practice status
+  ffverse/ffopportunity ep_weekly_<season>.csv expected yards, catches, TDs, INTs and 2-pt conversions per game
 Injury notes and current status also come from ESPN's public NFL injuries feed when it answers.
 Writes { updated, season, last_week, players: { gsis_id: {...} } } for QB/RB/WR/TE.
 Usage: python3 scripts/build_players.py [season] > players.json   (stdlib only)
@@ -14,12 +15,17 @@ from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 
 BASE = "https://github.com/nflverse/nflverse-data/releases/download"
+EP_BASE = "https://github.com/ffverse/ffopportunity/releases/download"
+# DK points for each expected stat (keep in step with SCORING in core.js). Yardage bonuses and fumbles have no expected value here.
+EP_PTS = {"pass_yards_gained_exp": .04, "pass_touchdown_exp": 4, "pass_interception_exp": -1, "pass_two_point_conv_exp": 2,
+          "rush_yards_gained_exp": .1, "rush_touchdown_exp": 6, "rush_two_point_conv_exp": 2,
+          "receptions_exp": 1, "rec_yards_gained_exp": .1, "rec_touchdown_exp": 6, "rec_two_point_conv_exp": 2}
 POS = {"QB", "RB", "WR", "TE", "FB"}
 ALIAS = {"JAX": "JAC", "LA": "LAR", "WSH": "WAS", "LVR": "LV"}   # page's team codes
 
 
-def rows(path):
-    req = urllib.request.Request(f"{BASE}/{path}", headers={"User-Agent": "playoff-bestball/1.0"})
+def rows(path, base=BASE):
+    req = urllib.request.Request(f"{base}/{path}", headers={"User-Agent": "playoff-bestball/1.0"})
     with urllib.request.urlopen(req, timeout=120) as r:
         return list(csv.DictReader(io.TextIOWrapper(r, encoding="utf-8")))
 
@@ -144,6 +150,36 @@ def add_injuries(out, season):
     return updated
 
 
+def add_expected(out, season):
+    """Append expected DK points to every game log, last column. 0 = the game is in the data but he had no chances;
+    None = no expected data for that game yet. If the feed is down, finished games keep the previous build's values."""
+    exp, games = {}, set()
+    try:
+        for r in rows(f"latest-data/ep_weekly_{season}.csv", EP_BASE):
+            w = int(f(r["week"]))
+            games.add((team(r["posteam"]), w))
+            k = (r["player_id"], w)
+            exp[k] = exp.get(k, 0) + sum(f(r[c]) * v for c, v in EP_PTS.items())
+        if not exp:
+            raise ValueError("no rows")
+        print(f"expected points: through week {max(w for _, w in games)}, {len(exp)} player games", file=sys.stderr)
+    except Exception as e:
+        print(f"expected points failed: {e}", file=sys.stderr)
+        exp, games = {}, set()
+        try:
+            with open("data/players.json") as fh:
+                prev = json.load(fh)
+            if prev["season"] == season:
+                exp = {(pid, l[0]): l[17] for pid, x in prev["players"].items() for l in x["logs"] if len(l) > 17 and l[17] is not None}
+        except Exception as e2:
+            print(f"No earlier expected points to carry over: {e2}", file=sys.stderr)
+    for pid, p in out.items():
+        for l in p["logs"]:
+            v = exp.get((pid, l[0]))
+            # l[2] is the opponent: both teams of a finished game are in the data
+            l.append((round(v, 1) or 0) if v is not None else 0 if (l[2], l[0]) in games else None)
+
+
 def main():
     season = sys.argv[1] if len(sys.argv) > 1 else str(datetime.now().year if datetime.now().month >= 8 else datetime.now().year - 1)
     out = {}
@@ -161,7 +197,7 @@ def main():
                     "last_team": team(r["team"]), "status": "CUT" if cut else st, "wk": wk[1],
                     "hs": r["headshot_url"], "logs": []}
     last_week = 0
-    # log columns: wk, type, opp, cmp, att, pyd, ptd, int, car, ryd, rtd, tgt, rec, rcyd, rctd, fl, two (2-pt conversions)
+    # log columns: wk, type, opp, cmp, att, pyd, ptd, int, car, ryd, rtd, tgt, rec, rcyd, rctd, fl, two (2-pt conversions), xfp (expected DK points)
     for s in rows(f"stats_player/stats_player_week_{season}.csv"):
         pid = s["player_id"]
         if s["position"] not in POS and pid not in out:
@@ -185,6 +221,7 @@ def main():
     for v in out.values():     # dropped from his team's roster without a cut listed
         if v["wk"] and v["wk"] < newest[v["last_team"]] and v["status"] != "CUT":
             v["off"] = v["wk"] + 1
+    add_expected(out, season)
     inj_updated = add_injuries(out, season)
     json.dump({"updated": datetime.now(timezone.utc).isoformat(timespec="seconds"), "inj_updated": inj_updated, "season": season,
                "last_week": last_week, "source": "nflverse (nflfastR) weekly rosters + player stats",
