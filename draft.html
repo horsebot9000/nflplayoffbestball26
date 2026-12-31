@@ -151,9 +151,10 @@ footer{padding:12px;color:var(--mute);font-size:12px;text-align:center}
 .mesel input{min-height:32px;width:150px;font-size:13px;background:#111;color:#fff;border:2px solid #fff;border-radius:6px;padding:2px 6px}
 .dg .c{position:relative}.dg .c .pk{position:absolute;top:1px;right:3px;font-style:normal;font-size:9px;font-weight:700;opacity:.75;color:inherit}.dg .c .pk0{font-style:normal;font-size:10px;opacity:.7}
 .pmx td,.pmx th{text-align:center;padding:3px 6px;font-size:12px}.pmx td.dg0{color:var(--mute)}
-.rt{width:100%;border-collapse:collapse;font-size:13px}.rt th{font-size:10px;color:var(--mute);text-align:right;padding:2px 4px;font-weight:700;text-transform:uppercase}.rt th:nth-child(2){text-align:left}
-.rt td{padding:3px 4px 0;text-align:right;white-space:nowrap}.rt tr.r1{border-top:1px solid var(--rule)}.rt td.pl{text-align:left;max-width:0;width:100%;overflow:hidden;text-overflow:ellipsis}.rt .nm{font-size:15px}.rt td.n1{color:var(--mute);font-size:15px;text-align:left;width:1.2em}
-.rt td.why{text-align:left;padding:0 4px 3px;color:var(--mute);font-size:12px;max-width:0;overflow:hidden;text-overflow:ellipsis}.rt .why .g{color:var(--acc2)}.rt .why .b{color:var(--acc)}.rt td.lo{color:#f5c542}.rt td.hi{color:var(--acc2)}.rt td img.lg{width:13px;height:13px}
+.rt{width:100%;border-collapse:collapse;font-size:12px}.rt td.rd,.rt th.rd{color:#bbb;padding-left:2px;padding-right:2px}.rt td.rd.hi1{color:#fff;font-weight:700}.rt th{white-space:nowrap}.rt th{font-size:10px;color:var(--mute);text-align:right;padding:2px 4px;font-weight:700;text-transform:uppercase}.rt th:nth-child(2){text-align:left}
+.rt td{padding:2px 3px 0;text-align:right;white-space:nowrap}.rt tr.r1{border-top:1px solid var(--rule)}.rt td.pl{text-align:left;max-width:0;width:100%;overflow:hidden;text-overflow:ellipsis}.rt .nm{font-size:14px}.rt td.n1{color:var(--mute);font-size:15px;text-align:left;width:1.2em}
+.rt td.why{text-align:left;padding:0 3px 2px;color:var(--mute);font-size:11px;max-width:0;overflow:hidden;text-overflow:ellipsis}.rt .why .g{color:var(--acc2)}.rt .why .b{color:var(--acc)}.rt td.lo{color:#f5c542}.rt td.hi{color:var(--acc2)}.rt td img.lg{width:13px;height:13px}
+.limb{min-height:0;padding:1px 6px;font-size:10px;font-weight:700;background:none;border:1px solid #555;color:var(--mute);border-radius:4px;text-transform:uppercase}.tt input.lim{width:30px;min-height:0;padding:1px 3px;font-size:13px;text-align:center;background:#111;color:#fff;border:1px solid #777;border-radius:3px}
 </style></head><body>
 <header class="top">
 <h1>Draft Companion</h1><label class="mesel">I am<select id="me" aria-label="Which drafter you are"></select><input id="mename" placeholder="DK username, Enter" aria-label="Your DraftKings username" hidden></label>
@@ -189,7 +190,7 @@ footer{padding:12px;color:var(--mute);font-size:12px;text-align:center}
     <input type="file" id="file" accept=".csv,text/csv" aria-label="DraftKings rankings CSV">
     <div class="ctl" style="margin-top:8px"><button class="alt" id="adpreset">Use built-in ADP</button></div>
     <p class="note" id="adpmsg"></p>
-    <h3>Weights</h3>
+    <h3>Pick priorities</h3>
     <div class="grid3" id="tune"></div>
   </details>
   <details class="panel pop" data-k="port"><summary><h2>Portfolio</h2></summary>
@@ -200,7 +201,7 @@ footer{padding:12px;color:var(--mute);font-size:12px;text-align:center}
 </div>
 <dialog id="card" aria-label="Player card"><button class="alt" id="cardx" aria-label="Close">Close</button><div id="cardbody"></div></dialog>
 <div class="shade" id="shade"></div>
-<!-- version Dec 31a -->
+<!-- version Dec 31b -->
 
 <script src="core.js?v=3"></script>
 <script>
@@ -208,7 +209,9 @@ footer{padding:12px;color:var(--mute);font-size:12px;text-align:center}
 const KEY='draftCompanion.v1';
 const DEF={seat:1,T:6,R:12,mine:[],gone:[],hist:[],port:[],w:[1,1,1.2,1.6],alpha:.35,ceilW:.35,stackW:28,wcW:20,stackCap:5,confW:8,sbW:16,clashW:14,fallW:30,byeMax:3,expCap:35,expW:12,
   tgt:{QB:[2,2],RB:[3,3],WR:[5,5],TE:[2,2]},tgtV:3,mode:.5,pos:'ALL',sort:'adp',v:2,adp:null,adpName:''};
-const TUNE=[['fallW','ADP faller bonus'],['stackW','Stack bonus'],['stackCap','Max per team'],['confW','Other conf stack'],['sbW','SB slot fill'],['byeMax','Max bye players'],['wcW','WC coverage weight'],['clashW','WC clash penalty'],['alpha','Team odds weight'],['ceilW','Ceiling weight'],['expCap','Portfolio stack cap %'],['expW','Portfolio penalty']];
+const TUNE=[['stackW','Stacking teammates'],['fallW','Players falling past ADP'],['alpha','Team playoff odds'],['sbW','Filling a Super Bowl lineup'],['wcW','Wild Card round coverage'],['confW','Stack from the other conference'],['clashW','Your teams playing each other in WC'],['ceilW','Player ceiling'],['expW','Spreading out across your drafts']];
+const TLIM=[['stackCap','Most players from one team'],['byeMax','Most bye-week players'],['expCap','Avoid teams stacked in more than this % of your drafts']];
+const TLV=[['Off',0],['Low',.5],['Normal',1],['High',1.5],['Max',2]];
 const RN=['WC','Div','Conf','SB'];
 let S,P=[],byId=new Map(),TD={},Ebar=1,R=null,M=[],BR=null,DV={},WO={},teams=structuredClone(TEAMS),show=25,simBusy=false;
 
@@ -368,7 +371,7 @@ function why(r,c,noSB){const g=r.tags.filter(t=>t[0]==='g').slice(0,3),b=r.tags.
   if(td&&!noSB)parts.push(`SB ${pct(td.sb)}`);if(r.bp!==null&&r.bp<.5&&!noSB)parts.push(`<span class="b">${Math.round(r.bp*100)}% left at ${ord(c.target)}</span>`);return parts.join(' · ')}
 let EX={n:0,m:{}};
 function renderRec(c){EX=expo();const el=$('rec');if(c.done){el.className='panel';el.innerHTML='<h2>Draft complete</h2>';return}
-  const all=P.filter(p=>!c.taken.has(p.id)&&!p.out).map(p=>({p,...score(p,c),bp:backP(p,c)}));let top,head;
+  const all=P.filter(p=>!c.taken.has(p.id)&&!p.out&&!(S.tgt[p.pos]&&(c.pc[p.pos]||0)>=S.tgt[p.pos][1])).map(p=>({p,...score(p,c),bp:backP(p,c)}));let top,head;
   if(c.onMe){top=all.sort((a,b)=>b.s-a.s).slice(0,8);head='Your pick'}
   else{let nx=c.cur;while(nx<c.N&&!isMine(nx))nx++;if(nx>=c.N){el.innerHTML='';return}
     const sd=p=>2+.2*p.e,av=p=>{const a=1-phi((c.cur+.5-p.e)/sd(p)),b=1-phi((nx+.5-p.e)/sd(p));return a<=1e-6?0:Math.min(1,b/a)};
@@ -377,9 +380,10 @@ function renderRec(c){EX=expo();const el=$('rec');if(c.done){el.className='panel
    head=`${c.onMe?'Your pick':'Your next pick'} ${ord(a)} <span class="pnum">(${a+1})</span>${b2<c.N?` <span class="then">then ${ord(b2)} (${b2+1})</span>`:''}`}
   const cmb=stackCombos(c,all);if(cmb.length)top=top.slice(0,6);
   el.className='panel'+(c.onMe?' me':'');
-  el.innerHTML=`<h2>${head}</h2>`+(cmb.length?`<div class="cmb"><div class="ch">Stack combos</div>${cmb.map(x=>`<div class="cr"><b class="ct"${tst(x.t)}>${lg(x.t)}${esc(x.t)}</b><span><b${x.a.nid?` class="pn" data-card="${esc(x.a.nid)}"`:''}>${esc(sn(x.a.name))}</b> <span class="sub">${esc(x.a.pos)} ${x.A===c.cur?'now':ord(x.A)}</span> + <b${x.b.nid?` class="pn" data-card="${esc(x.b.nid)}"`:''}>${esc(sn(x.b.name))}</b> <span class="sub">${esc(x.b.pos)} ${ord(x.B)}</span> <span class="${x.j>=.7?'ok':'warn'}">${Math.round(x.j*100)}% both</span></span></div>`).join('')}</div>`:'')+(()=>{const own=EX.n>=5,wt=c.target>=0,nc=6+(wt?1:0)+(own?1:0);
-    return `<table class="rt"><tr><th></th><th>Player</th><th>Pos</th><th>Team</th><th>ADP</th>${wt?`<th title="Chance he's still there at ${c.onMe?'your next pick':'your pick'}">Next Pick</th>`:''}${own?'<th title="Share of your saved drafts with him">Your Own</th>':''}<th title="Chance his team makes the Super Bowl">SB</th></tr>${top.map((r,i)=>{const p=r.p,td=TD[p.team],nm=p.nid?`<button class="pn nm" data-card="${esc(p.nid)}">${esc(p.name)}</button>`:`<b class="nm">${esc(p.name)}</b>`;
-      return `<tr class="r1"><td class="n1">${i+1}</td><td class="pl">${nm}${mv(p)}${wcv(p.team)}${playerTags(p.nid&&PD.byId[p.nid])}</td><td><span class="pos">${esc(p.pos)}</span></td><td>${lg(p.team)}${esc(p.team)}</td><td>${p.e.toFixed(1)}</td>${wt?(()=>{const v=c.onMe?r.bp:r.av;return v==null?'<td>–</td>':`<td class="${v<.5?'lo':v>=.75?'hi':''}">${Math.round(v*100)}%</td>`})():''}${own?`<td>${pct((EX.m[p.name]||0)/EX.n)}</td>`:''}<td>${td?pct(td.sb):'–'}</td></tr><tr class="r2"><td></td><td colspan="${nc-1}" class="why">${why(r,c,true)}</td></tr>`}).join('')}</table>`})()}
+  el.innerHTML=`<h2>${head}</h2>`+(cmb.length?`<div class="cmb"><div class="ch">Stack combos</div>${cmb.map(x=>`<div class="cr"><b class="ct"${tst(x.t)}>${lg(x.t)}${esc(x.t)}</b><span><b${x.a.nid?` class="pn" data-card="${esc(x.a.nid)}"`:''}>${esc(sn(x.a.name))}</b> <span class="sub">${esc(x.a.pos)} ${x.A===c.cur?'now':ord(x.A)}</span> + <b${x.b.nid?` class="pn" data-card="${esc(x.b.nid)}"`:''}>${esc(sn(x.b.name))}</b> <span class="sub">${esc(x.b.pos)} ${ord(x.B)}</span> <span class="${x.j>=.7?'ok':'warn'}">${Math.round(x.j*100)}% both</span></span></div>`).join('')}</div>`:'')+(()=>{const own=EX.n>=5,wt=c.target>=0,nc=8+(wt?1:0)+(own?1:0);
+    return `<table class="rt"><tr><th></th><th>Player</th><th>Pos</th><th>ADP</th>${wt?`<th title="Chance he's still there at ${c.onMe?'your next pick':'your pick'}">Next Pick</th>`:''}${own?'<th title="Share of your saved drafts with him">Your Own</th>':''}<th class="rd" title="Projected points in the Wild Card round (0 if his team doesn't play)">WC</th><th class="rd">Div</th><th class="rd">Conf</th><th class="rd">SB</th></tr>${top.map((r,i)=>{const p=r.p,td=TD[p.team],rr=td?td.r:[0,0,0,0],nm=p.nid?`<button class="pn nm" data-card="${esc(p.nid)}">${esc(p.name)}</button>`:`<b class="nm">${esc(p.name)}</b>`;
+      const pr=rr.map(x=>p.out?0:(p.pg||0)*x),mxp=Math.max(...pr);
+      return `<tr class="r1"><td class="n1">${i+1}</td><td class="pl">${nm} <span class="sub">${lg(p.team)}${esc(p.team)}</span>${mv(p)}${playerTags(p.nid&&PD.byId[p.nid])}</td><td><span class="pos">${esc(p.pos)}</span></td><td>${p.e.toFixed(1)}</td>${wt?(()=>{const v=c.onMe?r.bp:r.av;return v==null?'<td>–</td>':`<td class="${v<.5?'lo':v>=.75?'hi':''}">${Math.round(v*100)}%</td>`})():''}${own?`<td>${pct((EX.m[p.name]||0)/EX.n)}</td>`:''}${pr.map(v=>`<td class="rd${v>0&&v===mxp?' hi1':''}">${R?v.toFixed(1):'–'}</td>`).join('')}</tr><tr class="r2"><td></td><td colspan="${nc-1}" class="why">${wcv(p.team)} ${why(r,c,true)}${td?` · SB ${pct(td.sb)}`:''}</td></tr>`}).join('')}</table>`})()}
 // Stack combos: same-team pairs you can realistically get with your next two picks (QB + pass catcher, QB + RB, or two pass catchers)
 const sn=n=>n.split(' ').slice(1).join(' ')||n;
 function stackCombos(c,all){let A=c.cur;while(A<c.N&&!isMine(A))A++;let B=A+1;while(B<c.N&&!isMine(B))B++;if(A>=c.N||B>=c.N)return [];
@@ -415,7 +419,7 @@ function renderTrk(c){const m=c.mine,K=['QB','RB','WR','TE'],RN=['WC','Div','Con
   const rows=K.map((k,ki)=>{const ps=m.filter(p=>p.pos===k).sort((a,b)=>a.e-b.e),h=ps.length,[lo,hi]=S.tgt[k];
     const need=h>=hi?'<span class="nd full">full</span>':miss[k]?`<span class="nd ${urgent(k)?'r':'y'}">need ${miss[k]}</span>`:(c.wcl&&m.length>=3&&c.wcl.hole[k]>=.25?'<span class="nd y">need WC</span>':'<span class="nd g">ok</span>');
     const cf=x=>ps.filter(p=>CONF[p.team]===x).map(pl).join('');
-    return `<tr><th>${k}</th><td class="pl cfa">${cf('AFC')}</td><td class="pl cfn">${cf('NFC')}</td><td class="hv"><b>${h}</b> of ${hi>lo?lo+'-'+hi:lo}</td><td>${need}</td>${RN.map((_,i)=>`<td class="x ${R?cls(ki,i):''}">${R?ex[ki][i].toFixed(1):'–'}</td>`).join('')}</tr>`}).join('');
+    return `<tr><th>${k}</th><td class="pl cfa">${cf('AFC')}</td><td class="pl cfn">${cf('NFC')}</td><td class="hv">${S.limOpen?`<input class="lim" data-lk="${k}" data-li="0" value="${lo}" aria-label="${k} min">–<input class="lim" data-lk="${k}" data-li="1" value="${hi}" aria-label="${k} max">`:`<b>${h}</b> of ${hi>lo?lo+'–'+hi:lo}`}</td><td>${need}</td>${RN.map((_,i)=>`<td class="x ${R?cls(ki,i):''}">${R?ex[ki][i].toFixed(1):'–'}</td>`).join('')}</tr>`}).join('');
   const tot=RN.map((_,i)=>ex.reduce((a,r)=>a+r[i],0));
   const banner=c.done?'Draft complete':left?`<b>${left}</b> pick${left>1?'s':''} left${mt?` · must fill <b class="${tight?'r':''}">${K.filter(k=>miss[k]).map(k=>`${k}${miss[k]>1?' ×'+miss[k]:''}`).join(', ')}</b>`:''}${left-mt>0?` · <b>${left-mt}</b> free`:''}`:'';
   // checks: (1) your top AFC stack + top NFC stack can fill a Super Bowl lineup, (2) 6+ players who play Wild Card weekend
@@ -424,7 +428,7 @@ function renderTrk(c){const m=c.mine,K=['QB','RB','WR','TE'],RN=['WC','Div','Con
   const sbN={QB:1,RB:1,WR:2,TE:1},ck=(ok,t)=>`<span class="ck ${ok?'y1':'n1'}">${t} ${ok?'✓':'✗'}</span>`;
   const wcN=m.filter(p=>!p.out&&(TD[p.team]?.wc||0)>=.5).length;
   const checks=m.length?`<div class="cks"><span class="lbl" title="Can your main AFC and NFC stacks fill a Super Bowl lineup (QB, RB, 2 WR, TE, FLEX) on their own?">SB${pair.length?' '+pair.join('+'):''}</span>${pair.length?Object.keys(sbN).map(k=>ck(pc2(k)>=sbN[k],`${k} ${Math.min(pc2(k),sbN[k])}/${sbN[k]}`)).join('')+(()=>{const fx=Math.min(1,Math.max(0,pc2('RB')-1)+Math.max(0,pc2('WR')-2)+Math.max(0,pc2('TE')-1));return ck(fx>=1,`FLEX ${fx}/1`)})():'<span class="sub">no stack yet</span>'}<span class="lbl" style="margin-left:8px" title="Players who play Wild Card weekend">WC</span>${ck(wcN>=6,wcN+' of 6')}</div>`:'';
-  $('trk').innerHTML=`<div class="tb"><h2>Your Team</h2><span class="ban">${banner}</span>${checks}</div><table class="tt"><tr><th></th><th class="l afh">AFC</th><th class="l nfh">NFC</th><th>Goal</th><th>Need</th>${RN.map(r=>`<th>${r}</th>`).join('')}</tr>${rows}<tr class="tot"><th></th><td class="l sub" colspan="2">Projected players playing each round</td><td><b>${m.length}</b></td><td></td>${tot.map(v=>`<td>${R?v.toFixed(1):'–'}</td>`).join('')}</tr></table>`}
+  $('trk').innerHTML=`<div class="tb"><h2>Your Team</h2><span class="ban">${banner}${(()=>{const ms=K.reduce((a,k)=>a+S.tgt[k][0],0);return ms>S.R?` <b class="r">· mins add up to ${ms}, more than ${S.R} picks</b>`:''})()}</span>${checks}</div><table class="tt"><tr><th></th><th class="l afh">AFC</th><th class="l nfh">NFC</th><th><button class="limb" id="limb" title="Set the min and max for each position">${S.limOpen?'Done':'Goal ✎'}</button></th><th>Need</th>${RN.map(r=>`<th>${r}</th>`).join('')}</tr>${rows}<tr class="tot"><th></th><td class="l sub" colspan="2">Projected players playing each round</td><td><b>${m.length}</b></td><td></td>${tot.map(v=>`<td>${R?v.toFixed(1):'–'}</td>`).join('')}</tr></table>`}
 function renderSnap(c){const m=c.mine;if(!m.length){$('snap').innerHTML='<div class="sline">No picks yet</div>';return}
   const st=Object.keys(c.my).filter(t=>c.my[t]>=2).sort((a,b)=>c.my[b]-c.my[a]);
   const stk=st.length?st.map(t=>`<b>${esc(t)} ${c.my[t]}</b>${c.qbT.has(t)?' <span class="ok">QB</span>':''} <span class="sub">${CONF[t]||''}</span>`).join(' · '):'<span class="sub">none yet</span>';
@@ -556,7 +560,8 @@ function renderPort(){
 function renderSetup(){
   $('seat').innerHTML=Array.from({length:S.T},(_,i)=>`<option value="${i+1}"${S.seat===i+1?' selected':''}>${i+1}</option>`).join('');
   $('nT').value=S.T;$('nR').value=S.R;
-  $('tune').innerHTML=TUNE.map(([k,l])=>`<label>${l}<input type="number" step="any" data-k="${k}" value="${S[k]}"></label>`).join('');
+  const lv=k=>{const r=DEF[k]?S[k]/DEF[k]:1;return TLV.reduce((b,x)=>Math.abs(x[1]-r)<Math.abs(b[1]-r)?x:b)[1]};
+  $('tune').innerHTML=TUNE.map(([k,l])=>`<label>${l}<select data-k="${k}" data-lv="1">${TLV.map(([n,v])=>`<option value="${v}"${lv(k)===v?' selected':''}>${n}</option>`).join('')}</select></label>`).join('')+TLIM.map(([k,l])=>`<label>${l}<input type="number" step="1" min="0" data-k="${k}" value="${S[k]}"></label>`).join('')+`<div style="align-self:end"><button class="alt" id="tunereset">Back to normal</button></div>`;
   $('adpmsg').textContent=(S.adp?`Using ${S.adpName||'uploaded file'}: ${S.adp.length} players, ${dayStr(S.adpAt)}.`:`Using built-in ADP from ${dayStr(ADP_DATE)}: ${ADP.length} players.`)+(S.adp&&S.adpPrev?` ▲▼ compared with ${S.adpPrevName}.`:'')}
 // ---- next stack scan: which teams you can still stack from your upcoming picks ----
 // Each team's available players get a random "taken at" pick from ADP (same spread as the back % column);
@@ -694,7 +699,10 @@ $('me').onchange=()=>{const v=$('me').value;if(v==='t'){$('mename').hidden=false
 $('seat').onchange=()=>{S.seat=+$('seat').value;S.seatPin=true;if(S.heads&&S.heads.length===S.T)S.dkName=S.heads[S.seat-1];save();if(S.lastPaste)pasteSync(S.lastPaste,true);else render()};
 $('nT').onchange=()=>{S.T=Math.max(2,Math.min(12,+$('nT').value||6));S.seat=Math.min(S.seat,S.T);save();renderSetup();render()};
 $('nR').onchange=()=>{S.R=Math.max(1,Math.min(20,+$('nR').value||12));save();render()};
-$('tune').onchange=e=>{const k=e.target.dataset.k;if(!k)return;const v=parseFloat(e.target.value);if(!isNaN(v))S[k]=v;if(k==='ceilW')setPlayers();save();render()};
+$('trk').addEventListener('click',e=>{if(e.target.id==='limb'){S.limOpen=!S.limOpen;save();render()}});
+$('trk').addEventListener('change',e=>{const x=e.target.closest('input.lim');if(!x)return;const k=x.dataset.lk,i=+x.dataset.li,v=Math.max(0,Math.min(S.R,parseInt(x.value)||0));const t=S.tgt[k].slice();t[i]=v;if(i===0&&t[1]<v)t[1]=v;if(i===1&&t[0]>v)t[0]=v;S.tgt[k]=t;save();render()});
+$('tune').onclick=e=>{if(e.target.id!=='tunereset')return;for(const [k] of TUNE.concat(TLIM))S[k]=DEF[k];setPlayers();save();renderSetup();render()};
+$('tune').onchange=e=>{const k=e.target.dataset.k;if(!k)return;const v=parseFloat(e.target.value);if(!isNaN(v))S[k]=e.target.dataset.lv?DEF[k]*v:v;if(k==='ceilW')setPlayers();save();render()};
 function openPop(k){closePop();const d=document.querySelector(`details.pop[data-k="${k}"]`);if(!d)return;d.open=true;d.classList.add('show');$('shade').classList.add('show');
   if(!d.querySelector('.px')){const b=document.createElement('button');b.className='px alt';b.textContent='Close';b.onclick=closePop;d.insertBefore(b,d.firstChild.nextSibling)}render()}
 function closePop(){document.querySelectorAll('details.pop.show').forEach(d=>d.classList.remove('show'));$('shade').classList.remove('show')}
