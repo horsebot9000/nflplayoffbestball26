@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-31T05:47:57+00:00",
+ "updated": "2026-12-31T06:02:50+00:00",
  "season": "27",
  "source": "Kalshi public market data (bid/ask mid)",
  "teams": {
@@ -162,7 +162,7 @@
    ],
    "name": "New York G",
    "cname": "NFC",
-   "div": 0.36,
+   "div": 0.355,
    "cg": 0.08
   },
   "NO": {
@@ -922,7 +922,7 @@
   {
    "ticker": "KXNFLSEEDOU-27-CLE6",
    "event": "KXNFLSEEDOU-27",
-   "p": 0.14500000000000002,
+   "p": 0.15,
    "title": "Cleveland: #6 seed or better",
    "sub": "Cleveland: #6 seed or better",
    "strike": 6.5
