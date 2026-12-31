@@ -156,18 +156,28 @@ footer{padding:12px;color:var(--mute);font-size:12px;text-align:center}
 .rt td.why{text-align:left;padding:0 3px 2px;color:var(--mute);font-size:11px;max-width:0;overflow:hidden;text-overflow:ellipsis}.rt .why .g{color:var(--acc2)}.rt .why .b{color:var(--acc)}.rt td.lo{color:#f5c542}.rt td.hi{color:var(--acc2)}.rt td img.lg{width:13px;height:13px}
 .limb{min-height:0;padding:1px 6px;font-size:10px;font-weight:700;background:none;border:1px solid #555;color:var(--mute);border-radius:4px;text-transform:uppercase}.tt input.lim{width:30px;min-height:0;padding:1px 3px;font-size:13px;text-align:center;background:#111;color:#fff;border:1px solid #777;border-radius:3px}
 .glog th{white-space:normal;vertical-align:bottom}@media(max-width:600px){.glog th,.glog td{padding-left:4px;padding-right:4px}}
+/* mock drafts */
+body.mock .top{border-bottom-color:var(--acc)}body.mock .clock{border-color:var(--acc)}body.mock .clock.me{border-color:var(--acc2)}body.mock #pastebtn,body.mock #reset{display:none}
+#mkbar{display:flex;align-items:center;gap:6px}#mkbar[hidden]{display:none}#mkbar .mkp{background:var(--acc);color:#111;font-weight:700;font-size:12px;padding:2px 8px;border-radius:3px}#mkbar button{min-height:32px;padding:2px 12px;font-size:13px}
+#mkt{font-family:Calibri,Carlito,sans-serif;font-weight:700;font-size:22px;min-width:1.6em}#mkt.low{color:#ff5a4f}
+.dg .h .ht{display:block;font-style:normal;font-size:10px;color:var(--acc);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rt td.db{padding:2px 0 2px 4px;vertical-align:middle}.rt td.db button{min-height:32px;padding:2px 9px;font-size:16px}.blr:has(.bd) .sub{font-size:10.5px}.blr button.bd{min-height:22px;padding:0 7px;font-size:13px;flex:none}
+.mks{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px}.mks label,.mko label{display:grid;gap:2px;font-size:12px;color:var(--mute)}.mko{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin-top:10px}
+.mksl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px;font-weight:700;margin:10px 0}.mksl input{flex:1 1 130px;min-width:130px;max-width:340px;min-height:0;padding:0;accent-color:var(--acc2)}
+.mkd{font-size:12px;color:var(--mute);margin-top:12px;columns:2 300px}.mkd div{break-inside:avoid;margin-bottom:2px}.mkd b{color:var(--ink)}
+#mkadp td:first-child{white-space:normal}
 </style></head><body>
 <header class="top">
 <h1>Draft Companion</h1><label class="mesel">I am<select id="me" aria-label="Which drafter you are"></select><input id="mename" placeholder="DK username, Enter" aria-label="Your DraftKings username" hidden></label>
 <span class="live" id="live">Loading odds…</span>
-<nav class="nav" id="nav"><button data-pop="board">Players</button><button data-pop="mine">Team Details</button><button data-pop="stk">Stack Targets</button><button data-pop="pod">Pod</button><button data-pop="brk">Bracket</button><button data-pop="port">Portfolio</button><button data-pop="setup">Setup</button><button class="reset" id="reset">Reset draft</button></nav>
+<nav class="nav" id="nav"><button data-pop="board">Players</button><button data-pop="mine">Team Details</button><button data-pop="stk">Stack Targets</button><button data-pop="pod">Pod</button><button data-pop="brk">Bracket</button><button data-pop="port">Portfolio</button><button data-pop="mock">Mock Draft</button><button data-pop="setup">Setup</button><button class="reset" id="reset">Reset draft</button></nav>
 <a href="./">Research</a>
 </header>
 
 <div class="main">
 <aside class="gridcol"><div class="panel gridp"><div class="dg" id="grid"></div></div><div class="panel odds" id="odds"></div><div class="panel odds" id="proj"></div></aside>
 <div class="col">
-  <div class="clock" id="clock"><button id="pastebtn" title="DraftKings Draft Board tab, Ctrl+A, Ctrl+C, then click here">Paste picks</button><div id="clockt"></div><span class="sp"></span><div class="modeb"><span>Advance</span><input type="range" id="mode" min="0" max="100" step="5" aria-label="Advance rate to upside"><span>Upside</span><span class="lean" id="lean"></span></div><span class="sp"></span><span id="pastemsg" class="pmsg"></span></div>
+  <div class="clock" id="clock"><button id="pastebtn" title="DraftKings Draft Board tab, Ctrl+A, Ctrl+C, then click here">Paste picks</button><div id="mkbar" hidden><span class="mkp">MOCK</span><span id="mkt"></span><button class="alt" id="mkpause">Pause</button><button class="alt" id="mknew">New</button><button class="alt" id="mkexit">Exit</button></div><div id="clockt"></div><span class="sp"></span><div class="modeb"><span>Advance</span><input type="range" id="mode" min="0" max="100" step="5" aria-label="Advance rate to upside"><span>Upside</span><span class="lean" id="lean"></span></div><span class="sp"></span><span id="pastemsg" class="pmsg"></span></div>
   <div class="panel trk" id="trk"></div>
   <div class="duo"><div class="stackcol"><div class="panel bl" id="bl"></div><div class="panel snap" id="snap"></div></div><div class="panel" id="rec"></div></div>
   <div class="panel sum" id="sum"></div>
@@ -194,6 +204,14 @@ footer{padding:12px;color:var(--mute);font-size:12px;text-align:center}
     <h3>Pick priorities</h3>
     <div class="grid3" id="tune"></div>
   </details>
+  <details class="panel pop" data-k="mock"><summary><h2>Mock Draft</h2></summary>
+    <div class="mksl"><span>Clueless</span><input type="range" id="mksharp" min="0" max="100" step="5" aria-label="Field sharpness"><span>Sharp</span><span class="sub" id="mksharpv"></span></div>
+    <div class="mks" id="mkseats"></div>
+    <div class="mko" id="mkopts"></div>
+    <div class="ctl" style="margin-top:12px"><button id="mkgo">Start mock</button><button class="alt" id="mkres" hidden>Resume last mock</button><button class="alt" id="mkrun" title="Runs 300 drafts with bots in all seats">Check ADP, 300 bot drafts</button><span class="note" id="mkmsg" role="status" style="margin:0"></span></div>
+    <div class="mkd" id="mkdesc"></div>
+    <div id="mkadp" class="scroll" style="margin-top:10px"></div>
+  </details>
   <details class="panel pop" data-k="port"><summary><h2>Portfolio</h2></summary>
     <div class="ctl" style="margin-top:10px"><button id="save">Save this draft</button><span class="note" id="savemsg" style="margin:0"></span></div>
     <div id="port" style="margin-top:10px"></div>
@@ -202,9 +220,10 @@ footer{padding:12px;color:var(--mute);font-size:12px;text-align:center}
 </div>
 <dialog id="card" aria-label="Player card"><button class="alt" id="cardx" aria-label="Close">Close</button><div id="cardbody"></div></dialog>
 <div class="shade" id="shade"></div>
-<!-- version Dec 31d -->
+<!-- version Dec 31e -->
 
 <script src="core.js?v=4"></script>
+<script src="mock.js?v=1"></script>
 <script>
 {
 const KEY='draftCompanion.v1';
@@ -220,7 +239,12 @@ const pc0=x=>x<.005?'0%':pct(x);
 const mv=p=>p.d!=null&&Math.abs(p.d)>=1.5?` <span class="mv ${p.d>0?'up':'dn'}" title="ADP moved ${Math.abs(p.d).toFixed(1)} picks ${p.d>0?'earlier':'later'} since your last ADP file">${p.d>0?'▲':'▼'}${Math.round(Math.abs(p.d))}</span>`:'';
 // Wild Card opponent: most likely opponent once the team plays that round (or bye)
 const wcv=t=>{const d=TD[t];if(!d||!R||d.make<.05)return '';if(d.bye>=.5)return `<span class="wco" title="${pc0(d.bye)} chance of the #1 seed bye">R1 bye</span>`;if(!d.opp||d.oppP<.3)return '';return `<span class="wco${d.oppP>=.9?' set':''}" title="${pc0(d.oppP)} chance this is the Wild Card opponent, if ${esc(t)} plays that round">R1 v ${esc(d.opp)}${d.oppP<.9?' '+pc0(d.oppP):''}</span>`};
-const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
+const save=()=>{localStorage.setItem(KEY,JSON.stringify(MK?realState():S));if(MK)localStorage.setItem(MKEY,JSON.stringify({seed:MK.seed,types:MK.types,me:MK.me,d:pickKeys(S)}))};
+// A mock swaps in its own draft and leaves the real one alone; everything else (goals, priorities, portfolio, ADP) is shared.
+let MK=null;const MKEY='draftCompanion.mock',DKEYS=['seat','T','R','mine','gone','hist','pn','heads','lastPaste','xp','fix','dkName','seatPin'];
+const pickKeys=o=>{const x={};for(const k of DKEYS)if(o[k]!==undefined)x[k]=o[k];return x};
+const swapKeys=(o,d)=>{const x={...o};for(const k of DKEYS)delete x[k];return Object.assign(x,d)};
+const realState=()=>swapKeys(S,MK.real);
 const own=i=>{const T=S.T,rd=Math.floor(i/T),k=i%T;return rd%2?T-1-k:k};
 const isMine=i=>own(i)===S.seat-1;
 const ord=i=>`${Math.floor(i/S.T)+1}.${String(i%S.T+1).padStart(2,'0')}`;
@@ -378,8 +402,10 @@ const upVal=p=>upside(p)-(replUp[p.pos]||0);
 
 // ---- rendering ----
 function renderClock(c){const el=$('clock'),t=$('clockt');el.className='clock'+(c.onMe?' me':'');
-  if(c.done){t.innerHTML='<b>Draft complete</b>';return}
+  if(c.done){t.innerHTML=`<b>${MK?'Mock':'Draft'} complete</b>`;return}
+  if(MK&&!MK.me){t.innerHTML=`<span>Pick ${ord(c.cur)}</span><b>Seat ${own(c.cur)+1}</b>`;el.className='clock';return}
   t.innerHTML=`<span>Pick ${ord(c.cur)}</span><b>${c.onMe?'You are up':'Seat '+(own(c.cur)+1)}</b>${c.onMe?'':`<span class="sub">you in ${c.target-c.cur}</span>`}`}
+const dbtn=(p,c,t)=>`<button data-mk="${esc(p.id)}"${c.onMe?'':' disabled'} aria-label="Draft ${esc(p.name)}">${t||'Draft'}</button>`;   // mock drafts only
 // one line of reasons from the score tags: good ones first, then the biggest warning
 function why(r,c,noSB){const g=r.tags.filter(t=>t[0]==='g').slice(0,3),b=r.tags.filter(t=>t[0]==='b').slice(0,1),nn=r.tags.filter(t=>t[0]==='n').slice(0,1),td=TD[r.p.team];
   const parts=g.map(t=>`<span class="g">${esc(t[1])}</span>`).concat(b.map(t=>`<span class="b">${esc(t[1])}</span>`),nn.map(t=>esc(t[1])));
@@ -395,10 +421,10 @@ function renderRec(c){EX=expo();const el=$('rec');if(c.done){el.className='panel
    head=`${c.onMe?'Your pick':'Your next pick'} ${ord(a)} <span class="pnum">(${a+1})</span>${b2<c.N?` <span class="then">then ${ord(b2)} (${b2+1})</span>`:''}`}
   const cmb=stackCombos(c,all);if(cmb.length)top=top.slice(0,6);
   el.className='panel'+(c.onMe?' me':'');
-  el.innerHTML=`<h2>${head}</h2>`+(cmb.length?`<div class="cmb"><div class="ch">Stack combos</div>${cmb.map(x=>`<div class="cr"><b class="ct"${tst(x.t)}>${lg(x.t)}${esc(x.t)}</b><span><b${x.a.nid?` class="pn" data-card="${esc(x.a.nid)}"`:''}>${esc(sn(x.a.name))}</b> <span class="sub">${esc(x.a.pos)} ${x.A===c.cur?'now':ord(x.A)}</span> + <b${x.b.nid?` class="pn" data-card="${esc(x.b.nid)}"`:''}>${esc(sn(x.b.name))}</b> <span class="sub">${esc(x.b.pos)} ${ord(x.B)}</span> <span class="${x.j>=.7?'ok':'warn'}">${Math.round(x.j*100)}% both</span></span></div>`).join('')}</div>`:'')+(()=>{const own=EX.n>=5,wt=c.target>=0,nc=8+(wt?1:0)+(own?1:0);
-    return `<table class="rt"><tr><th></th><th>Player</th><th>Pos</th><th>ADP</th>${wt?`<th title="Chance he's still there at ${c.onMe?'your next pick':'your pick'}">Next Pick</th>`:''}${own?'<th title="Share of your saved drafts with him">Your Own</th>':''}<th class="rd" title="Projected points in the Wild Card round (0 if his team doesn't play)">WC</th><th class="rd">Div</th><th class="rd">Conf</th><th class="rd">SB</th></tr>${top.map((r,i)=>{const p=r.p,td=TD[p.team],rr=td?td.r:[0,0,0,0],nm=p.nid?`<button class="pn nm" data-card="${esc(p.nid)}">${esc(p.name)}</button>`:`<b class="nm">${esc(p.name)}</b>`;
+  el.innerHTML=`<h2>${head}</h2>`+(cmb.length?`<div class="cmb"><div class="ch">Stack combos</div>${cmb.map(x=>`<div class="cr"><b class="ct"${tst(x.t)}>${lg(x.t)}${esc(x.t)}</b><span><b${x.a.nid?` class="pn" data-card="${esc(x.a.nid)}"`:''}>${esc(sn(x.a.name))}</b> <span class="sub">${esc(x.a.pos)} ${x.A===c.cur?'now':ord(x.A)}</span> + <b${x.b.nid?` class="pn" data-card="${esc(x.b.nid)}"`:''}>${esc(sn(x.b.name))}</b> <span class="sub">${esc(x.b.pos)} ${ord(x.B)}</span> <span class="${x.j>=.7?'ok':'warn'}">${Math.round(x.j*100)}% both</span></span></div>`).join('')}</div>`:'')+(()=>{const own=EX.n>=5,wt=c.target>=0,nc=8+(wt?1:0)+(own?1:0),mk=MK&&MK.me;
+    return `<table class="rt"><tr><th></th><th>Player</th><th>Pos</th><th>ADP</th>${wt?`<th title="Chance he's still there at ${c.onMe?'your next pick':'your pick'}">Next Pick</th>`:''}${own?'<th title="Share of your saved drafts with him">Your Own</th>':''}<th class="rd" title="Projected points in the Wild Card round (0 if his team doesn't play)">WC</th><th class="rd">Div</th><th class="rd">Conf</th><th class="rd">SB</th>${mk?'<th></th>':''}</tr>${top.map((r,i)=>{const p=r.p,td=TD[p.team],rr=td?td.r:[0,0,0,0],nm=p.nid?`<button class="pn nm" data-card="${esc(p.nid)}">${esc(p.name)}</button>`:`<b class="nm">${esc(p.name)}</b>`;
       const pr=rr.map(x=>p.out?0:(p.pg||0)*x),mxp=Math.max(...pr);
-      return `<tr class="r1"><td class="n1">${i+1}</td><td class="pl">${nm} <span class="sub">${lg(p.team)}${esc(p.team)}</span>${mv(p)}${playerTags(p.nid&&PD.byId[p.nid])}</td><td><span class="pos">${esc(p.pos)}</span></td><td>${p.e.toFixed(1)}</td>${wt?(()=>{const v=c.onMe?r.bp:r.av;return v==null?'<td>–</td>':`<td class="${v<.5?'lo':v>=.75?'hi':''}">${Math.round(v*100)}%</td>`})():''}${own?`<td>${pct((EX.m[p.name]||0)/EX.n)}</td>`:''}${pr.map(v=>`<td class="rd${v>0&&v===mxp?' hi1':''}">${R?v.toFixed(1):'–'}</td>`).join('')}</tr><tr class="r2"><td></td><td colspan="${nc-1}" class="why">${wcv(p.team)} ${why(r,c,true)}${td?` · SB ${pct(td.sb)}`:''}</td></tr>`}).join('')}</table>`})()}
+      return `<tr class="r1"><td class="n1">${i+1}</td><td class="pl">${nm} <span class="sub">${lg(p.team)}${esc(p.team)}</span>${mv(p)}${playerTags(p.nid&&PD.byId[p.nid])}</td><td><span class="pos">${esc(p.pos)}</span></td><td>${p.e.toFixed(1)}</td>${wt?(()=>{const v=c.onMe?r.bp:r.av;return v==null?'<td>–</td>':`<td class="${v<.5?'lo':v>=.75?'hi':''}">${Math.round(v*100)}%</td>`})():''}${own?`<td>${pct((EX.m[p.name]||0)/EX.n)}</td>`:''}${pr.map(v=>`<td class="rd${v>0&&v===mxp?' hi1':''}">${R?v.toFixed(1):'–'}</td>`).join('')}${mk?`<td class="db" rowspan="2">${dbtn(p,c,'+')}</td>`:''}</tr><tr class="r2"><td></td><td colspan="${nc-1}" class="why">${wcv(p.team)} ${why(r,c,true)}${td?` · SB ${pct(td.sb)}`:''}</td></tr>`}).join('')}</table>`})()}
 // Stack combos: same-team pairs you can realistically get with your next two picks (QB + pass catcher, QB + RB, or two pass catchers)
 const sn=n=>n.split(' ').slice(1).join(' ')||n;
 function stackCombos(c,all){let A=c.cur;while(A<c.N&&!isMine(A))A++;let B=A+1;while(B<c.N&&!isMine(B))B++;if(A>=c.N||B>=c.N)return [];
@@ -415,11 +441,11 @@ function renderLean(){const el=$('mode');if(document.activeElement!==el)el.value
   const nm=a=>a<=.2?'advance':a<=.4?'lean advance':a<.6?'balanced':a<.8?'lean upside':'upside';
   $('lean').innerHTML=L.me!=null&&L.sh?`WC ${L.me.toFixed(0)} vs field ${L.avg.toFixed(0)} · ${L.sh<0?'behind':'ahead'}<br>using <em>${nm(L.a)}</em>`:L.me!=null?`WC ${L.me.toFixed(0)} vs field ${L.avg.toFixed(0)}`:''}
 function renderBest(c){const el=$('bl');if(c.done){el.innerHTML='';return}
-  const tm=new Set(Object.keys(c.my)),at=c.target>=0?ord(c.target):'';
+  const tm=new Set(Object.keys(c.my)),at=c.target>=0?ord(c.target):'',mk=MK&&MK.me&&c.onMe;
   const col=pos=>{const rows=P.filter(p=>p.pos===pos&&!c.taken.has(p.id)&&!p.out&&!p.bk).sort((a,b)=>a.e-b.e).slice(0,6);
     const nb=c.btw.length?`<span class="${c.needB[pos]?'':'ok'}" title="Picks before ${at} by drafters still short of the core build at ${pos}">${c.needB[pos]}/${c.btw.length} need</span>`:'';
     return `<div class="blc"><div class="blh">${pos} ${nb}</div>${rows.map(p=>{const b=backP(p,c),cl=b===null?'':b<.35?'lo':b>.75?'hi':'';const nm=p.nid?`<button class="pn" data-card="${esc(p.nid)}">${esc(shortName(p.name))}</button>`:`<b>${esc(shortName(p.name))}</b>`;
-      return `<div class="blr${tm.has(p.team)?' own':''}"><span class="bn">${nm}<span class="sub">${lg(p.team)}${esc(p.team)} · ${p.e.toFixed(0)}</span></span>${b===null?'':`<span class="bp ${cl}">${Math.round(b*100)}%</span>`}</div>`}).join('')||'<div class="sub">none</div>'}</div>`};
+      return `<div class="blr${tm.has(p.team)?' own':''}"><span class="bn">${nm}<span class="sub">${mk?`${esc(p.team)} ${p.e.toFixed(0)}${b!==null?` · ${Math.round(b*100)}%`:''}`:`${lg(p.team)}${esc(p.team)} · ${p.e.toFixed(0)}`}</span></span>${b===null||mk?'':`<span class="bp ${cl}">${Math.round(b*100)}%</span>`}${mk?`<button class="bd" data-mk="${esc(p.id)}" aria-label="Draft ${esc(p.name)}">+</button>`:''}</div>`}).join('')||'<div class="sub">none</div>'}</div>`};
   el.innerHTML=`<h2>Best left${at?` <span class="sub">% still there at ${at}</span>`:''}</h2><div class="blg">${['QB','RB','WR','TE'].map(col).join('')}</div>`}
 function confCls(c){if(!c.heavy)return '';const sh=Math.max(c.cc.AFC,c.cc.NFC)/c.ccN;return sh>=.85&&c.ccN>=6||sh===1&&c.ccN>=5?'bad':'warn'}
 // After a paste your own picks land in the taken list. For each of your spots already passed with no pick of yours,
@@ -497,7 +523,7 @@ function renderBoard(c){
     const bp=r.bp===null?'':`<span class="back ${r.bp<.35?'lo':r.bp>.75?'hi':''}" title="Chance he is still there at your next pick">left at ${ord(c.target)}: ${Math.round(r.bp*100)}%</span>`;
     const nm=p.nid?`<button class="pn" data-card="${esc(p.nid)}">${esc(p.name)}</button>`:`<b>${esc(p.name)}</b>`;
     return `<div class="row"><span class="rk">${i+1}</span><span><span class="pos">${esc(p.pos)}</span>${nm} <span class="sub">${esc(p.team)}</span>${wcv(p.team)}${playerTags(p.nid&&PD.byId[p.nid])}</span>
-    <span class="r"><b>${Math.round(r.s/mx*100)}</b> <span class="sub">ADP ${p.e.toFixed(1)}</span>${mv(p)}</span>
+    <span class="r"><b>${Math.round(r.s/mx*100)}</b> <span class="sub">ADP ${p.e.toFixed(1)}</span>${mv(p)}</span>${MK&&MK.me?`<span class="bb">${dbtn(p,c)}</span>`:''}
     <span class="tg"><span class="sub">SB ${td?pct(td.sb):'–'} · Upside ${r.up?(r.uv>=0?'+':'')+r.uv.toFixed(1):'–'}</span> ${bp} ${r.tags.map(t=>`<span class="tag ${t[0]}">${esc(t[1])}</span>`).join('')}</span></div>`}).join('')||'<p class="note">No players match.</p>';
   $('more').hidden=rows.length<=show;
   $('posf').innerHTML=['ALL','QB','RB','WR','TE'].map(x=>`<button data-pos="${x}" aria-pressed="${S.pos===x}">${x==='ALL'?'All':x}</button>`).join('');
@@ -573,6 +599,7 @@ function renderPort(){
   const cur=tabs.find(x=>x[0]===S.portTab)||tabs[0];
   $('port').innerHTML=`<div class="chips ptabs">${tabs.map(x=>`<button data-ptab="${x[0]}" aria-pressed="${x===cur}">${x[1]}</button>`).join('')}</div><div style="margin-top:10px">${cur[2]}</div>`}
 function renderSetup(){
+  for(const k of ['seat','nT','nR'])$(k).disabled=!!MK;$('newd').textContent=MK?'New mock':'New draft';
   $('seat').innerHTML=Array.from({length:S.T},(_,i)=>`<option value="${i+1}"${S.seat===i+1?' selected':''}>${i+1}</option>`).join('');
   $('nT').value=S.T;$('nR').value=S.R;
   const lv=k=>{const r=DEF[k]?S[k]/DEF[k]:1;return TLV.reduce((b,x)=>Math.abs(x[1]-r)<Math.abs(b[1]-r)?x:b)[1]};
@@ -606,8 +633,9 @@ function renderStack(c){const r=c.done?null:stackScan(c);
    `<p class="note">Get = players from this team you'd likely land at those picks. Percent next to a name = how often he ends up yours in the scan.</p>`}
 $('stk').onclick=e=>{const n=e.target.closest('.pn');if(n)openCard(n.dataset.card)};
 $('mine').onclick=e=>{const n=e.target.closest('.pn');if(n)openCard(n.dataset.card)};
+const mkTag=(s,c)=>{if(!MK||(MK.me&&s===S.seat-1)||(S.mkOpt.hide&&!c.done))return '';const b=MK.bots[s];return `<em class="ht" title="${esc(b.t.d+(b.quirk?' · '+MOCK.QN[b.quirk]+(b.fav?' '+b.fav:''):''))}">${esc(b.t.n)}</em>`};
 function renderGrid(c){const T=S.T,Rn=S.R,bt=new Set(c.btw);const hn=s=>['QB','RB','WR','TE'].map(k=>`<i class="${c.spc[s][k]>=S.tgt[k][0]?'d':''}">${k[0]}${c.spc[s][k]}</i>`).join('');
-  let h=`<span></span>`+Array.from({length:T},(_,s)=>`<span class="h${s===S.seat-1?' me':''}${bt.has(s)?' bt':''}"${bt.has(s)?' title="Picks before your next turn"':''}>${s===S.seat-1?'You':'S'+(s+1)}<span class="hn">${hn(s)}</span></span>`).join('');
+  let h=`<span></span>`+Array.from({length:T},(_,s)=>`<span class="h${s===S.seat-1?' me':''}${bt.has(s)?' bt':''}"${bt.has(s)?' title="Picks before your next turn"':''}>${s===S.seat-1&&!(MK&&!MK.me)?'You':'S'+(s+1)}${mkTag(s,c)}<span class="hn">${hn(s)}</span></span>`).join('');
   for(let r=0;r<Rn;r++){h+=`<span class="rd">${r+1}</span>`;for(let s=0;s<T;s++){const i=r*T+(r%2?T-1-s:s),id=SEQ[i],p=id&&byId.get(id);
     const cls=['c',p?p.pos+' f':'',s===S.seat-1?'mine':'',i===c.cur?'now':'',S.fix===i?'fix':''].filter(Boolean).join(' ');
     h+=p?`<button class="${cls} tcl"${gsty(p.team)} data-i="${i}"${p.nid?` data-card="${esc(p.nid)}"`:''} title="${esc(ord(i)+' (pick '+(i+1)+') '+p.name)}"><b>${esc(shortName(p.name))}</b><span>${lg(p.team)}${esc(p.pos)} ${esc(p.team)}</span><em class="pk">${i+1}</em></button>`:`<span class="${cls}"><span>${ord(i)} <em class="pk0">${i+1}</em></span></span>`}}
@@ -675,7 +703,9 @@ function parseBoard(text){const t=text.replace(/\r/g,'').replace(/[←-⇿•●
     for(const c of cells){const pos=c.p?c.p.pos:c.pos;if(cnt[own(c.n-1)]&&pos in cnt[own(c.n-1)])cnt[own(c.n-1)][pos]++}
     const hit=cnt.map((x,i)=>[x.QB,x.RB,x.WR,x.TE].join(',')===want?i+1:0).filter(Boolean);if(hit.length===1)mySeat=hit[0];else if(hit.length>1&&S.dkName&&!heads.includes(S.dkName)&&hit.includes(S.seat))mySeat=S.seat}
   return {cells,heads,mySeat}}
-function pasteSync(text,quiet){const max=S.T*S.R,pb=parseBoard(text),{cells,heads}=pb;let mySeat=pb.mySeat;
+function pasteSync(text,quiet){
+  if(MK){const x=parseBoard(text);if(!x.cells.length&&x.heads.length!==S.T){$('pastemsg').textContent='Mock draft running. Paste a DraftKings board to leave it.';return}mockExit()}   // a real board always wins
+  const max=S.T*S.R,pb=parseBoard(text),{cells,heads}=pb;let mySeat=pb.mySeat;
   if(heads.length===S.T)S.heads=heads;
   if(S.seatPin&&S.dkName&&heads.includes(S.dkName))mySeat=heads.indexOf(S.dkName)+1;else if(S.seatPin&&!heads.length)mySeat=S.seat;
   const pinMiss=S.seatPin&&S.dkName&&heads.length===S.T&&!heads.includes(S.dkName);
@@ -706,7 +736,7 @@ $('more').onclick=()=>{show+=25;renderBoard(ctx())};
 $('posf').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.pos=b.dataset.pos;save();renderBoard(ctx())};
 $('sortf').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.sort=b.dataset.sort;save();renderBoard(ctx())};
 // who you are: pick your username from the board (or a seat before any paste), or type it once; it's kept in this browser
-function renderMe(){const h=S.heads&&S.heads.length===S.T?S.heads:null,pin=S.seatPin&&S.dkName&&!(h&&h.includes(S.dkName));
+function renderMe(){$('me').disabled=!!MK;const h=S.heads&&S.heads.length===S.T?S.heads:null,pin=S.seatPin&&S.dkName&&!(h&&h.includes(S.dkName));
   $('me').innerHTML=(pin?`<option value="u" selected>${esc(S.dkName)}</option>`:'')+Array.from({length:S.T},(_,i)=>`<option value="${i+1}"${!pin&&S.seat===i+1?' selected':''}>${h?esc(h[i]):'Seat '+(i+1)}</option>`).join('')+'<option value="t">Type username…</option>'}
 $('mename').onkeydown=e=>{if(e.key==='Escape'){$('mename').hidden=true;renderMe();return}if(e.key!=='Enter')return;const v=$('mename').value.trim();if(!v)return;
   S.dkName=v;S.seatPin=true;$('mename').hidden=true;const h=S.heads&&S.heads.length===S.T?S.heads:null;if(h&&h.includes(v))S.seat=h.indexOf(v)+1;save();if(S.lastPaste)pasteSync(S.lastPaste,true);else render()};
@@ -718,16 +748,16 @@ $('trk').addEventListener('click',e=>{if(e.target.id==='limb'){S.limOpen=!S.limO
 $('trk').addEventListener('change',e=>{const x=e.target.closest('input.lim');if(!x)return;const k=x.dataset.lk,i=+x.dataset.li,v=Math.max(0,Math.min(S.R,parseInt(x.value)||0));const t=S.tgt[k].slice();t[i]=v;if(i===0&&t[1]<v)t[1]=v;if(i===1&&t[0]>v)t[0]=v;S.tgt[k]=t;save();render()});
 $('tune').onclick=e=>{if(e.target.id!=='tunereset')return;for(const [k] of TUNE.concat(TLIM))S[k]=DEF[k];setPlayers();save();renderSetup();render()};
 $('tune').onchange=e=>{const k=e.target.dataset.k;if(!k)return;const v=parseFloat(e.target.value);if(!isNaN(v))S[k]=e.target.dataset.lv?DEF[k]*v:v;if(k==='ceilW')setPlayers();save();render()};
-function openPop(k){closePop();const d=document.querySelector(`details.pop[data-k="${k}"]`);if(!d)return;d.open=true;d.classList.add('show');$('shade').classList.add('show');
+function openPop(k){closePop();const d=document.querySelector(`details.pop[data-k="${k}"]`);if(!d)return;if(k==='mock')renderMock();d.open=true;d.classList.add('show');$('shade').classList.add('show');
   if(!d.querySelector('.px')){const b=document.createElement('button');b.className='px alt';b.textContent='Close';b.onclick=closePop;d.insertBefore(b,d.firstChild.nextSibling)}render()}
 function closePop(){document.querySelectorAll('details.pop.show').forEach(d=>d.classList.remove('show'));$('shade').classList.remove('show')}
 $('nav').onclick=e=>{const b=e.target.closest('[data-pop]');if(b)openPop(b.dataset.pop)};$('shade').onclick=closePop;
 document.querySelectorAll('details.pop>summary').forEach(x=>x.addEventListener('click',e=>e.preventDefault()));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closePop()});
 $('reset').onclick=()=>$('newd').click();
-$('newd').onclick=()=>{if((S.mine.length||S.gone.length)&&!confirm('Clear this draft? Save it to your portfolio first if you want to keep it.'))return;S.mine=[];S.gone=[];S.hist=[];S.fix=null;S.lastPaste='';S.pn={};S.heads=null;S.xp={};$('pastemsg').textContent='';$('savemsg').textContent='';closePop();save();setPlayers();render()};
+$('newd').onclick=()=>{if(MK){openPop('mock');return}if((S.mine.length||S.gone.length)&&!confirm('Clear this draft? Save it to your portfolio first if you want to keep it.'))return;S.mine=[];S.gone=[];S.hist=[];S.fix=null;S.lastPaste='';S.pn={};S.heads=null;S.xp={};$('pastemsg').textContent='';$('savemsg').textContent='';closePop();save();setPlayers();render()};
 // saving the same draft again (same seat, every saved player still on the roster) updates it instead of adding a second copy
-$('save').onclick=()=>{const c=ctx();if(!c.mine.length){$('savemsg').textContent='No picks yet.';return}
+$('save').onclick=()=>{if(MK){$('savemsg').textContent="Mock drafts aren't saved here.";return}const c=ctx();if(!c.mine.length){$('savemsg').textContent='No picks yet.';return}
   const names=c.mine.map(p=>p.name),i=S.port.findIndex(d=>d.seat===S.seat&&d.names.every(n=>names.includes(n)));
   const d={at:new Date().toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}),seat:S.seat,teams:c.mine.map(p=>p.team),names};
   if(i<0)S.port.push(d);else S.port[i]=d;
@@ -759,11 +789,69 @@ async function loadData(){const [,n]=await Promise.all([loadPlayers(),loadSched(
 function dropOldAdp(){if(!S.adp||(S.adpAt||'')>=ADP_DATE)return;S.xp=S.xp||{};
   for(const id of S.mine.concat(S.gone)){if(ADP.some(a=>a[1]+'|'+a[0]===id)||S.xp[id])continue;const o=S.adp.find(a=>a[1]+'|'+a[0]===id);if(o)S.xp[id]=[o[0],o[1],o[2]]}
   S.adp=null;S.adpName='';S.adpAt='';S.adpPrev=null;save()}
+// ---- mock draft: bots (mock.js) fill the other seats, you draft with the Draft buttons ----
+const MKDEF={sharp:MOCK.DEF_SHARP,seats:[],me:'rand',pace:'fast',clock:'30',trend:'1',hide:false};
+const mkSeats=()=>Array.from({length:S.T},(_,i)=>MOCK.TYPES[S.mkOpt.seats[i]]?S.mkOpt.seats[i]:'rand');
+function mkSharpText(){const v=S.mkOpt.sharp,n=mkSeats().filter((t,i)=>t==='rand'&&S.mkOpt.me!==String(i+1)).length-(S.mkOpt.me==='rand'?1:0),w=Math.pow(1-v/100,1.3)*Math.max(0,n),a=Math.floor(w+1e-9),b=Math.min(Math.max(0,n),Math.ceil(w-1e-9));
+  $('mksharpv').textContent=n>0?`${a===b?a:a+' or '+b} clueless/auto in ${n} random seat${n>1?'s':''}`:'Every seat is assigned'}
+function renderMock(){const o=S.mkOpt,op=(l,v)=>l.map(([k,n])=>`<option value="${k}"${k===v?' selected':''}>${n}</option>`).join('');
+  $('mksharp').value=o.sharp;mkSharpText();
+  $('mkseats').innerHTML=mkSeats().map((t,i)=>o.me===String(i+1)?`<label>Seat ${i+1}<select disabled><option>You</option></select></label>`:`<label>Seat ${i+1}<select data-ms="${i}">${op([['rand','Random'],...Object.entries(MOCK.TYPES).map(([k,x])=>[k,x.n])],t)}</select></label>`).join('');
+  $('mkopts').innerHTML=[['me','Your seat',[['rand','Random'],...Array.from({length:S.T},(_,i)=>[String(i+1),'Seat '+(i+1)]),['none','None, all bots']]],['pace','Bot speed',[['instant','Instant'],['fast','Fast'],['live','Like a real draft']]],['clock','Your clock',[['30','30 seconds'],['0','Off']]],['trend','Follow ADP trends',[['0','Off'],['1','Normal'],['2','Strong']]],['hide','Drafter types',[['','Show'],['1','Hide until the end']]]]
+    .map(([k,l,x])=>`<label>${l}<select data-mo="${k}">${op(x,k==='hide'?(o.hide?'1':''):o[k])}</select></label>`).join('');
+  $('mkdesc').innerHTML=Object.values(MOCK.TYPES).map(t=>`<div><b>${t.n}:</b> ${t.d}</div>`).join('');
+  let old=null;try{old=JSON.parse(localStorage.getItem(MKEY))}catch(e){}$('mkres').hidden=!!MK||!old||old.d.mine.length+old.d.gone.length>=old.d.T*old.d.R}
+let mkHist=null,mkFit={},mkBusy=false;
+async function mkEnv(){ // bots tuned so a default field lands on today's ADP plus trend; reused until ADP, trend setting or odds change
+  if(!mkHist)try{mkHist=await getData('adp_history.json')}catch(e){}
+  const pl=P.filter(p=>p.e<200),key=[S.mkOpt.trend,S.T,S.R,!!mkHist,FR.oddsAt&&R?+FR.oddsAt:0,PD.ready,pl.map(p=>p.id+p.e).join()].join('|');if(mkFit.key===key)return mkFit.env;
+  const env=MOCK.makeEnv({players:pl,td:R?structuredClone(TD):null,hist:mkHist,trend:+S.mkOpt.trend,T:S.T,R:S.R});
+  await MOCK.fit(env,9,60,()=>new Promise(r=>setTimeout(r)));mkFit={key,env};return env}
+async function mkWork(f){if(mkBusy)return;mkBusy=true;$('mkgo').disabled=$('mkrun').disabled=$('mkres').disabled=true;try{await f()}finally{mkBusy=false;$('mkgo').disabled=$('mkrun').disabled=$('mkres').disabled=false}}
+const mockStart=old=>mkWork(async()=>{mkStop();$('mkmsg').textContent='Setting up drafters…';const env=await mkEnv(),o=S.mkOpt;$('mkmsg').textContent='';
+  if(old&&old.d.mine.concat(old.d.gone).some(id=>!byId.has(id))){$('mkmsg').textContent='That mock used an older player list. Start a new one.';if(MK)mkNext();return}
+  let seed,types,me,d;
+  if(old){({seed,types,me,d}=old)}
+  else{seed=Math.floor(Math.random()*2**31);const r=MOCK.rng(seed),set=mkSeats();me=o.me!=='none';let seat=+o.me||1;
+    if(o.me==='rand'){const f=set.map((t,i)=>t==='rand'?i+1:0).filter(Boolean),c=f.length?f:set.map((_,i)=>i+1);seat=c[Math.floor(r()*c.length)]}   // your random seat never replaces a drafter you assigned
+    if(me)set[seat-1]='you';types=MOCK.field(set,o.sharp,r);d={seat,T:S.T,R:S.R,mine:[],gone:[],hist:[],pn:{},heads:null,lastPaste:'',xp:{},fix:null,seatPin:false}}
+  const real=MK?MK.real:structuredClone(pickKeys(S));
+  MK={real,seed,types,me,env,paused:!!old,bots:types.map((t,s)=>MOCK.bot(t==='you'?'auto':t,seed*31+s*7919+1,env))};S=swapKeys(S,d);
+  document.body.classList.add('mock');$('mkbar').hidden=false;$('pastemsg').textContent='';closePop();setPlayers();save();renderSetup();render();mkNext()});
+function mkStop(){if(MK){clearTimeout(MK.tm);clearInterval(MK.iv);MK.tm=MK.iv=null}}
+function mockExit(){if(!MK)return;mkStop();save();S=realState();MK=null;document.body.classList.remove('mock');$('mkbar').hidden=true;$('pastemsg').textContent='';setPlayers();save();renderSetup();renderMock();render()}
+const mkN=()=>S.mine.length+S.gone.length;
+function mkTake(id){const n=mkN(),mine=isMine(n);(mine?S.mine:S.gone).push(id);S.pn[id]=n+1;S.hist.push([mine?'m':'g',id])}
+function mkBot(n){const s=own(n),ros=[];for(const id in S.pn)if(own(S.pn[id]-1)===s)ros.push(byId.get(id));return MOCK.choose(MK.bots[s],ros,new Set(S.mine.concat(S.gone)),n+1,MK.env)}
+function mkClock(){const e=$('mkt'),l=MK&&MK.left!=null?Math.max(0,Math.ceil(MK.left/1000)):null;e.textContent=l==null?'':l;e.className=l!=null&&l<=10?'low':''}
+// run bot picks up to your turn, then start your clock
+function mkNext(){mkStop();const N=S.T*S.R,n=mkN(),my=n<N&&MK.me&&isMine(n);if(!my)MK.left=null;mkClock();
+  $('mkpause').hidden=n>=N;$('mkpause').textContent=MK.paused?'Resume':'Pause';if(n>=N||MK.paused)return;
+  if(my){if(S.mkOpt.clock==='0')return;if(MK.left==null)MK.left=30000;let last=Date.now();mkClock();
+    MK.iv=setInterval(()=>{const t=Date.now();MK.left-=t-last;last=t;mkClock();if(MK.left<=0){const p=mkBot(n);$('pastemsg').textContent=`Time ran out. Autodrafted ${p.name}.`;mkGo(p.id)}},250);return}
+  if(S.mkOpt.pace==='instant'){MK.tm=setTimeout(()=>{for(let i=n;i<N&&!(MK.me&&isMine(i));i++)mkTake(mkBot(i).id);save();render();mkNext()},30);return}
+  const wait=S.mkOpt.pace==='live'?(MK.types[own(n)]==='auto'?1500:2500+Math.random()*Math.random()*20000):700;
+  MK.tm=setTimeout(()=>mkGo(mkBot(n).id),wait)}
+function mkGo(id){mkStop();MK.left=null;mkTake(id);save();render();mkNext()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-mk]');if(!b||!MK||!MK.me)return;const n=mkN(),id=b.dataset.mk;if(n>=S.T*S.R||!isMine(n)||S.pn[id]||!byId.has(id))return;
+  if(MK.paused)MK.paused=false;$('pastemsg').textContent='';closePop();mkGo(id)});
+$('mkpause').onclick=()=>{MK.paused=!MK.paused;mkNext()};
+$('mknew').onclick=()=>openPop('mock');$('mkexit').onclick=mockExit;$('mkgo').onclick=()=>mockStart();
+$('mkres').onclick=()=>mockStart(JSON.parse(localStorage.getItem(MKEY)));
+$('mksharp').oninput=e=>{S.mkOpt.sharp=+e.target.value;mkSharpText();save()};
+$('mkseats').onchange=e=>{const i=e.target.dataset.ms;if(i==null)return;const a=mkSeats();a[i]=e.target.value;S.mkOpt.seats=a;save();mkSharpText()};
+$('mkopts').onchange=e=>{const k=e.target.dataset.mo;if(!k)return;S.mkOpt[k]=k==='hide'?!!e.target.value:e.target.value;save();if(k==='me')renderMock();if(MK&&(k==='pace'||k==='clock')){if(k==='clock')MK.left=null;mkNext()}if(MK&&k==='hide')render()};
+$('mkrun').onclick=()=>mkWork(async()=>{const ms=$('mkmsg');ms.textContent='Setting up drafters…';const env=await mkEnv(),set=mkSeats();let a;const sd=Math.floor(Math.random()*2**31);
+  for(let k=0;k<10;k++){a=MOCK.batch(set,S.mkOpt.sharp,30,sd+k*7e6,env,a);ms.textContent=`${a.n} drafts`;await new Promise(r=>setTimeout(r))}
+  const rows=env.players.filter(p=>a.m[p.id]).map(p=>({p,g:a.m[p.id][1]/a.m[p.id][0],f:a.m[p.id][0]/a.n})).filter(r=>r.f>=.1).sort((x,y)=>x.p.e-y.p.e);
+  const sg=v=>Math.abs(v)<.05?'0.0':(v>0?'+':'')+v.toFixed(1);
+  $('mkadp').innerHTML=`<table><tr><th>Player</th><th>Pos</th><th>ADP</th><th title="Where his recent ADP trend points">Trending to</th><th>Mock ADP</th><th title="Mock ADP minus ADP. Minus = going earlier">Change</th><th>Drafted</th></tr>${rows.map(({p,g,f})=>`<tr><td>${esc(p.name)} <span class="sub">${esc(p.team)}</span></td><td>${esc(p.pos)}</td><td>${p.e.toFixed(1)}</td><td>${env.to[p.id].toFixed(1)}</td><td><b>${g.toFixed(1)}</b></td><td>${sg(g-p.e)}</td><td>${Math.round(f*100)}%</td></tr>`).join('')}</table>`});
 async function boot(){
   try{S=Object.assign(structuredClone(DEF),JSON.parse(localStorage.getItem(KEY))||{})}catch(e){S=structuredClone(DEF)}
   if(!Array.isArray(S.port))S.port=[];if(S.tgtV!==3){S.tgt=structuredClone(DEF.tgt);S.tgtV=3}
   if(!S.v){S.v=2;if(S.sort==='auto')S.sort='adp'}
   if(S.picks){S.mine=[];S.gone=[];S.picks.forEach((id,i)=>(isMine(i)?S.mine:S.gone).push(id));S.hist=S.picks.map((id,i)=>[isMine(i)?'m':'g',id]);delete S.picks}S.fix=null;S.open=S.open||{};for(const d of document.querySelectorAll('details[data-k]')){const k=d.dataset.k;if(k in S.open)d.open=S.open[k];d.addEventListener('toggle',()=>{S.open[k]=d.open;save()})}
+  S.mkOpt={...MKDEF,...S.mkOpt};renderMock();
   dropOldAdp();FR.adp=S.adp?S.adpAt:ADP_DATE;setPlayers();renderSetup();render();renderPort();
   setInterval(()=>{if(R&&!oddsOK())noOdds();showFresh()},6e4);checkAdp().then(showFresh);
   const pl=loadPlayers().then(showFresh);await loadSched();await loadLive();keepFresh(loadLive,loadData);await pl}

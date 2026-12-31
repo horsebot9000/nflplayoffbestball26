@@ -34,7 +34,7 @@ jobs:
       - name: Copy the pages
         run: |
           mkdir -p _site
-          cp index.html draft.html core.js _site/ && cp -r data _site/
+          cp index.html draft.html core.js mock.js _site/ && cp -r data _site/
 
       - name: Pull Kalshi odds
         id: odds
