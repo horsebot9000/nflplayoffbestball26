@@ -236,7 +236,7 @@ input,select,textarea,.mesel select,.mesel input{font-size:16px!important}
 </div>
 <dialog id="card" aria-label="Player card"><button class="alt" id="cardx" aria-label="Close">Close</button><div id="cardbody"></div></dialog>
 <div class="shade" id="shade"></div>
-<!-- version Dec 31j -->
+<!-- version Dec 31k -->
 
 <script src="core.js?v=4"></script>
 <script src="mock.js?v=2"></script>
@@ -294,14 +294,20 @@ function setPlayers(){
 const WADV=[2.2,1,.6,.4],WUP=[.3,.7,1.3,2.6];let LEAN={a:.5};
 function leanCalc(){const base=S.mode??.5;LEAN={a:base,base};if(!R)return;const m=S.mine.length;if(m<3)return;
   const v=projSeats(m),me=v[S.seat-1][0],o=v.filter((x,s)=>s!==S.seat-1).map(x=>x[0]),avg=o.reduce((a,b)=>a+b,0)/(o.length||1);if(avg<=0)return;
-  const d=(me-avg)/avg,sh=Math.max(-.5,Math.min(.5,(Math.abs(d)<.05?0:d-Math.sign(d)*.05)*2.5));LEAN={a:Math.max(0,Math.min(1,base+sh)),base,me,avg,d,sh}}
+  const d=(me-avg)/avg,sh=Math.max(-.5,Math.min(.5,(Math.abs(d)<.05?0:d-Math.sign(d)*.05)*2.5))*4*base*(1-base);LEAN={a:base>.5?Math.max((base+.5)/2,Math.min(1,base+sh)):base<.5?Math.min((base+.5)/2,Math.max(0,base+sh)):base+sh,base,me,avg,d,sh}}
 function derive(){buildSeq();
   for(const c in CONF){const r=R&&R[c]?R[c]:{wc:0,div:0,conf:0,sb:0,bye:0,eg:0,make:0};TD[c]=Object.assign(TD[c]||{},{r:[r.wc,r.div,r.conf,r.sb]})}
   leanCalc();const a=LEAN.a,WW=WADV.map((x,i)=>x*(1-a)+WUP[i]*a);
   for(const c in CONF){const r=R&&R[c]?R[c]:{wc:0,div:0,conf:0,sb:0,bye:0,eg:0,make:0};const rr=[r.wc,r.div,r.conf,r.sb];const W=WW.reduce((a,b)=>a+b,0)||1;
     const op=r.wcOpp||{},top=Object.keys(op).sort((a,b)=>op[b]-op[a])[0],tp=top&&r.wc>0?op[top]/r.wc:0;
     TD[c]={r:rr,E:rr.reduce((a,x,i)=>a+x*WW[i],0)/W,bye:r.bye,sb:r.sb,make:r.make,eg:r.eg,wc:r.wc,wcOpp:op,wcWin:r.wcWin||0,opp:top||null,oppP:tp}}
-  const es=Object.values(TD).map(t=>t.E).sort((a,b)=>b-a).slice(0,14);Ebar=es.reduce((a,b)=>a+b,0)/14||1}
+  const es=Object.values(TD).map(t=>t.E).sort((a,b)=>b-a).slice(0,14);Ebar=es.reduce((a,b)=>a+b,0)/14||1;
+  const sb=Object.values(TD).map(t=>t.sb).sort((a,b)=>b-a).slice(0,14),sbar=sb.reduce((a,b)=>a+b,0)/14;for(const t in TD)TD[t].q=sbar>0?Math.max(.15,Math.min(1.4,Math.pow(TD[t].sb/sbar,SQ))):1}
+// Stacks pay off in the Super Bowl, so every stack bonus is scaled by the team's chance to get there (q: 1 = average playoff team).
+const SQ=.6;
+// Stack bonus for the 2nd, 3rd, 4th and 5th player from a team, at full advance, middle and full upside.
+const STK=[[0,.9,.8,.35,0],[0,1,1.2,1.2,1],[0,1.1,1.5,2,2.3]];
+const stkN=(n,a)=>{const v=i=>STK[i][n]??STK[i][4];return a<=.5?v(0)+(v(1)-v(0))*a*2:v(1)+(v(2)-v(1))*(a-.5)*2};
 
 let SEQ=[];
 function buildSeq(){const N=S.T*S.R;SEQ=new Array(N).fill(null);const pn=S.pn||{},placed=new Set();
@@ -342,26 +348,27 @@ function wcLineup(mine){if(mine.length<3||!R)return null;const N=1500,hole={QB:0
   for(const k in hole)hole[k]/=n;return {full:full/n,hole}}
 
 function score(p,c){
+  const n0b=c.byeMine,up=Math.max(0,LEAN.a-.5)*2,q=TD[p.team]?.q??1;   // up: 0 through the middle of the slider, 1 at full upside
   const tags=[];const td=TD[p.team]||{E:0,r:[0,0,0,0],bye:0,sb:0};const rel=Math.min(td.E/Ebar,1.5);
   const V=100*Math.exp(-(p.e-1)/30);const mult=Math.max(.15,Math.min(1.6,Math.pow(Math.max(td.E,1e-4)/Ebar,S.alpha)));
   const vs=Math.max(.2,Math.sqrt(V/100)),la=LEAN.a,cfx=Math.pow(p.cfA||1,1-la)*Math.pow(p.cf||1,la);let s=V*mult*cfx;
   if(p.out){s*=.05;tags.push(['b','out for season'])}
-  if(R&&CONF[p.team]){if(td.make<.005)tags.push(['b',`${p.team} eliminated`]);else if(td.make<.5)tags.push(['b',`${p.team} ${pc0(td.make)} to make playoffs`]);else if(mult<.6)tags.push(['b','long shot team'])}if(la<.5){s*=Math.pow(.5+.5*(td.wc||0),2*(.5-la));if(la<=.3&&(td.wc||0)>=.9&&(p.cfA||1)>=1)tags.push(['g','advance piece'])}else{s*=1+(la-.5)*2*.4*Math.min(1,(td.bye||0)+(td.sb||0)*1.5);if(la>=.7&&(td.bye||0)>=.5)tags.push(['g','bye upside'])}
+  if(R&&CONF[p.team]){if(td.make<.005)tags.push(['b',`${p.team} eliminated`]);else if(td.make<.5)tags.push(['b',`${p.team} ${pc0(td.make)} to make playoffs`]);else if(mult<.6)tags.push(['b','long shot team'])}if(la<.5){s*=Math.pow(.5+.5*(td.wc||0),2*(.5-la));if(la<=.3&&(td.wc||0)>=.9&&(p.cfA||1)>=1)tags.push(['g','advance piece'])}else{s*=1+(la-.5)*2*.4*Math.min(1,(n0b>=2&&!((c.my[p.team]||0)>=2)?0:td.bye||0)+(td.sb||0)*1.5);if(la>=.7&&(td.bye||0)>=.5)tags.push(['g','bye upside'])}
   if(la>=.5&&p.cf>=1.1)tags.push(['g','high ceiling']);else if(la<.5&&(p.cfA||1)>=1.1)tags.push(['g','steady scorer']);
   const n=c.my[p.team]||0;
-  // stack bonus with diminishing returns: the 2nd-4th player from a team is worth the most, the 5th little, a 6th+ is penalized
-  if(n>0){const cap=S.stackCap,b=n>=cap?-S.stackW*.6*(n-cap+1):S.stackW*rel*vs*([0,1,1.15,.9,.3][n]??.3);s+=b;tags.push([b>0?'g':'b',`${n} ${p.team} owned`])}
+  // stack bonus: toward upside the 4th and 5th player from a team are worth the most, toward advance the 2nd and 3rd; past the cap is penalized
+  if(n>0){const cap=S.stackCap,b=n>=cap?-S.stackW*.6*(n-cap+1):S.stackW*rel*q*vs*stkN(n,la);s+=b;tags.push([b>0?'g':'b',`${n} ${p.team} owned`])}
   // a 2nd QB or TE from a team you already have one from can't start alongside him: no stack credit
-  if((p.pos==='QB'||p.pos==='TE')&&c.mine.some(m=>m.pos===p.pos&&m.team===p.team)){const k=tags.findIndex(t=>t[1].endsWith(' owned'));if(k>=0&&n<S.stackCap){s-=S.stackW*rel*vs*([0,1,1.15,.9,.3][n]??.3);tags.splice(k,1)}s*=.4;tags.push(['b',`2nd ${p.team} ${p.pos}`])}
-  if(n>=3){}else if((p.pos==='QB'&&c.pcT.has(p.team))||((p.pos==='WR'||p.pos==='TE')&&c.qbT.has(p.team))){s+=S.stackW*.5*rel*vs;tags.push(['g','QB pair'])}
-  else if(n<3&&((p.pos==='QB'&&!p.bk&&c.rbT.has(p.team))||(p.pos==='RB'&&c.qbT.has(p.team)))){s+=S.stackW*.35*rel*vs;tags.push(['g','QB + RB'])}
-  if(CONF[p.team]&&n<2){const me=CONF[p.team],ot=me==='AFC'?'NFC':'AFC';if(c.stackConf[ot]>0&&c.stackConf[me]===0&&rel>=.8){s+=S.confW*vs;tags.push(['g',`${me} stack needed`])}}
-  if(CONF[p.team]&&n<2){const big=Object.keys(c.my).find(t=>c.my[t]>=4&&CONF[t]&&CONF[t]!==CONF[p.team]);if(big&&c.stackConf[CONF[p.team]]===0&&rel>=.6){s+=S.confW*1.5*vs;tags.push(['g',`${CONF[p.team]} stack next`])}}
+  if((p.pos==='QB'||p.pos==='TE')&&c.mine.some(m=>m.pos===p.pos&&m.team===p.team)){const k=tags.findIndex(t=>t[1].endsWith(' owned'));if(k>=0&&n<S.stackCap){s-=S.stackW*rel*q*vs*stkN(n,la);tags.splice(k,1)}s*=.4;tags.push(['b',`2nd ${p.team} ${p.pos}`])}
+  if(n>=3){}else if((p.pos==='QB'&&c.pcT.has(p.team))||((p.pos==='WR'||p.pos==='TE')&&c.qbT.has(p.team))){s+=S.stackW*.5*rel*q*vs;tags.push(['g','QB pair'])}
+  else if(n<3&&((p.pos==='QB'&&!p.bk&&c.rbT.has(p.team))||(p.pos==='RB'&&c.qbT.has(p.team)))){s+=S.stackW*.35*rel*q*vs;tags.push(['g','QB + RB'])}
+  if(CONF[p.team]&&n<2){const me=CONF[p.team],ot=me==='AFC'?'NFC':'AFC';if(c.stackConf[ot]>0&&c.stackConf[me]===0&&rel>=.8&&q>=.6){s+=S.confW*q*vs;tags.push(['g',`${me} stack needed`])}}
+  if(CONF[p.team]&&n<2){const big=Object.keys(c.my).find(t=>c.my[t]>=4&&CONF[t]&&CONF[t]!==CONF[p.team]);if(big&&c.stackConf[CONF[p.team]]===0&&rel>=.6&&q>=.6){s+=S.confW*1.5*q*vs;tags.push(['g',`${CONF[p.team]} stack next`])}}
   // one-team-heavy roster: push a 2nd team's stack, harder as the draft runs out, and harder still when the main team is a likely bye
   {const ts=Object.keys(c.my).sort((a,b)=>c.my[b]-c.my[a]),t0=ts[0],n0=t0?c.my[t0]:0,m=c.mine.length,second=ts.slice(1).some(t=>c.my[t]>=2);
    if(t0&&p.team!==t0&&CONF[p.team]&&!second&&(n0>=4||(m>=5&&n0/m>=.45))&&rel>=.5&&!p.bk){
      const late=c.left<=6?(7-c.left)/6:0,w=.35+.65*late,bye=(TD[t0]?.bye||0)>=.5&&(td.wc||0)>=.5;
-     const b=S.confW*2*w*(bye?1.5:1)*(CONF[p.team]!==CONF[t0]?1.2:.8)*(n>=1?1.3:1)*vs*Math.min(rel,1.2);
+     const b=S.confW*2*w*(bye?1.5:1)*(CONF[p.team]!==CONF[t0]?1.2:.8)*(n>=1?1.3:1)*vs*Math.min(rel,1.2)*q*(n0<S.stackCap?1-.6*up:1);
      if(b>=2){s+=b;tags.push(['g',bye?`2nd stack, plays WC`:'2nd stack'])}}}
   // conference lean: the further one side leads (and the later it gets), the more the other side is pushed and the heavy side held back
   // Super Bowl lineup goal: your main AFC + NFC stacks should be able to field QB, RB, 2 WR, TE and a FLEX between them
@@ -371,17 +378,17 @@ function score(p,c){
      const need={QB:Math.max(0,1-cnt.QB),RB:Math.max(0,1-cnt.RB),WR:Math.max(0,2-cnt.WR),TE:Math.max(0,1-cnt.TE)},base=need.QB+need.RB+need.WR+need.TE;
      const flex=Math.max(0,cnt.RB-1)+Math.max(0,cnt.WR-2)+Math.max(0,cnt.TE-1)>=1?0:1,miss=base+flex;
      const fill=need[p.pos]>0?1:(flex&&p.pos!=='QB'?.6:0);
-     if(fill&&miss){const late=c.left<=6?(7-c.left)/6:0,urg=1+late+(miss>=c.left-1?1:0);s+=S.sbW*1.4*fill*urg*vs;tags.push(['g',`SB lineup needs ${need[p.pos]>0?p.pos:'FLEX'}`])}}}
+     if(fill&&miss){const late=c.left<=6?(7-c.left)/6:0,urg=1+late+(miss>=c.left-1?1:0);s+=S.sbW*1.4*fill*urg*q*vs;tags.push(['g',`SB lineup needs ${need[p.pos]>0?p.pos:'FLEX'}`])}}}
   if(c.heavy&&CONF[p.team]){const big=c.cc[c.heavy],sm=c.ccN-big,k=Math.min(5,Math.max(1,big-sm-1)),late=1+(c.left<=6?(7-c.left)/6:0);
     if(CONF[p.team]!==c.heavy){if(rel>=.5){s+=S.confW*1.2*k*late*vs;tags.push(['g',`${CONF[p.team]} balance`])}}
-    else{s-=S.confW*.8*k*late*vs;tags.push(['b',`too ${c.heavy}-heavy`])}}
-  if(td.bye>=.5&&c.byeMine>=S.byeMax){s-=14;tags.push(['b','bye-heavy'])}
+    else if(!(up>0&&n>=2&&n<S.stackCap&&up>=.4)){s-=S.confW*.8*k*late*vs;tags.push(['b',`too ${c.heavy}-heavy`])}}
+  if(td.bye>=.5&&c.byeMine>=S.byeMax){const main=n>=2&&n<S.stackCap&&n>=Math.max(...Object.values(c.my)),k=main?1-up:1+up;s-=14*k;if(!main)tags.push(['b','bye-heavy'])}
   {const op=td.wcOpp||{};let x=0,vs1=null;for(const t in op){const k=c.my[t]||0;if(k&&op[t]>.02){x+=op[t]*Math.min(k,3);if(!vs1||op[t]>op[vs1])vs1=t}}   // plays against your own players in the Wild Card round
     if(x>=.1){const set=td.oppP>=.9?2:1,pen=S.clashW*Math.min(2,x)*set*vs;s-=pen;tags.push(['b',`vs your ${vs1} in WC`])}}
   if(c.mine.length>=3){const def=Math.max(0,.67-c.wcPace)/.67,wq=(td.wc||0)*(.6+.8*(td.wcWin||.5));   // roster short on Wild Card players; tougher WC matchup counts for less
-    let adj=S.wcW*(1.5-la)*def*(wq-.5)*2*vs;const h=c.wcl&&c.wcl.hole;const slot=h&&(h[p.pos]||0)>.3?h[p.pos]:0;if(slot)adj+=S.wcW*.6*slot*wq*vs;
+    let adj=S.wcW*(1.5-.6*la)*def*(wq-.5)*2*vs;const h=c.wcl&&c.wcl.hole;const slot=h&&(h[p.pos]||0)>.3?h[p.pos]:0;if(slot)adj+=S.wcW*(.6+.6*up)*slot*wq*vs;
     if(Math.abs(adj)>=2){s+=adj;tags.push(adj>0?['g',slot?`WC ${p.pos} need`:'WC help']:['b','bye risk'])}}
-  if(c.mine.length>=3&&n<4){c.pairs=c.pairs||sbPairs(c);const g=sbGain(p,c.mine,c.pairs);if(g>=.15){s+=S.sbW*g*vs;tags.push(['g','fills SB slot'])}} // empty QB/RB/WR/TE/FLEX slot in a likely Super Bowl you're built for
+  if(c.mine.length>=3&&n<4){c.pairs=c.pairs||sbPairs(c);const g=sbGain(p,c.mine,c.pairs);if(g>=.15){s+=S.sbW*g*q*vs;tags.push(['g','fills SB slot'])}} // empty QB/RB/WR/TE/FLEX slot in a likely Super Bowl you're built for
   const sh=c.share[p.team]||0;if(n<2&&c.nP&&sh*100>S.expCap){s-=S.expW*Math.min(1,(sh*100-S.expCap)/S.expCap);tags.push(['b',`stacked in ${Math.round(sh*100)}% of drafts`])}
   // players still here well past ADP get a push (more if you still need the position); deep reaches that will likely
   // still be there at your next pick get held back so stack bonuses don't pull them ahead of fallers
@@ -453,11 +460,11 @@ const sn=n=>n.split(' ').slice(1).join(' ')||n;
 function stackCombos(c,all){let A=c.cur;while(A<c.N&&!isMine(A))A++;let B=A+1;while(B<c.N&&!isMine(B))B++;if(A>=c.N||B>=c.N)return [];
   const sv=(p,X)=>survP(p,c,X);
   const pool=all.filter(r=>!r.p.bk&&r.p.e<=B+12).sort((a,b)=>a.p.e-b.p.e).slice(0,40),out=[];
-  const full=new Set(Object.keys(c.my).filter(t=>c.my[t]>=4).map(t=>CONF[t]));
-  for(let i=0;i<pool.length;i++)for(let j=0;j<pool.length;j++){if(i===j)continue;const x=pool[i],y=pool[j];if(x.p.team!==y.p.team)continue;if(full.has(CONF[x.p.team])||(c.heavy&&CONF[x.p.team]===c.heavy))continue;if((TD[x.p.team]?.make||0)<.5||(TD[x.p.team]?.E||0)<Ebar*.5)continue;
+  const full=new Set(Object.keys(c.my).filter(t=>c.my[t]>=(LEAN.a>=.7?S.stackCap:4)).map(t=>CONF[t]));
+  for(let i=0;i<pool.length;i++)for(let j=0;j<pool.length;j++){if(i===j)continue;const x=pool[i],y=pool[j];if(x.p.team!==y.p.team)continue;if(full.has(CONF[x.p.team])||(c.heavy&&CONF[x.p.team]===c.heavy&&!(LEAN.a>=.7&&c.my[x.p.team]>=2)))continue;if((TD[x.p.team]?.make||0)<.5||(TD[x.p.team]?.E||0)<Ebar*.5)continue;
     if(x.p.pos!=='QB'&&y.p.pos!=='QB'&&(!(i<j)||x.p.pos==='RB'||y.p.pos==='RB'))continue;if(x.p.e>A+12)continue;
     const pa=sv(x.p,A),pb=sv(y.p,B),td=TD[x.p.team]||{E:0},rel=Math.min(td.E/Ebar,1.5),qb=x.p.pos==='QB'||y.p.pos==='QB';
-    const rb=x.p.pos==='RB'||y.p.pos==='RB',v=pa*x.s+pa*pb*(y.s+S.stackW*rel*(rb?1.1:qb?1.5:1));out.push({t:x.p.team,a:x.p,b:y.p,A,B,j:pa*pb,v})}
+    const rb=x.p.pos==='RB'||y.p.pos==='RB',v=pa*x.s+pa*pb*(y.s+S.stackW*rel*(td.q??1)*(rb?1.1:qb?1.5:1));out.push({t:x.p.team,a:x.p,b:y.p,A,B,j:pa*pb,v})}
   const seen=new Set(),best=[];for(const o of out.filter(o=>o.j>=.33).sort((a,b)=>b.v-a.v)){const k=[o.a.id,o.b.id].sort().join();if(seen.has(k))continue;seen.add(k);best.push(o);if(best.length>=3)break}
   const top=all.slice().sort((a,b)=>b.s-a.s)[0];return best.length&&top&&best[0].v>=top.s*1.1?best:best.filter(o=>o.v>=(top?top.s:0)*1.1)}
 function renderLean(){const el=$('mode');if(document.activeElement!==el)el.value=Math.round((S.mode??.5)*100);const L=LEAN;
