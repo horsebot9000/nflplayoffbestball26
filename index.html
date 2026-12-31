@@ -306,7 +306,10 @@ function sizeTop(){const h=document.querySelector('header.top');if(h)document.do
 let SV=0;
 function plUpside(p){const r=R&&R[p[2]],x=p[4]&&PD.byId[p[4]];if(!r)return 0;const cl=x?x.pr.cl:Math.max(0,30-p[3]*.25);
   if(isOut(x))return 0;return cl*(r.wc+r.div+(r.conf||0)+2*r.sb)}
+const ncdf=x=>{const t=1/(1+.3275911*Math.abs(x)/Math.SQRT2),y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x/2);return x>=0?(1+y)/2:(1-y)/2};
+let svRepl={};
 function slotView(){if(!R)return;const s=SV,my=picksOf(s);
+  {const RP={QB:1.5,RB:2.5,WR:4,TE:1.5};svRepl={};for(const pos in RP){const u=adp.filter(x=>x[1]===pos).map(plUpside).sort((a,b)=>b-a);svRepl[pos]=u[Math.min(u.length-1,Math.max(0,Math.round(RP[pos]*SEATS)-1))]||1}}
   document.querySelectorAll('#slotpick button').forEach(b=>b.classList.toggle('on',+b.dataset.s===s));
   const st=SLOT?SLOT.tms.map(t=>({t,...SLOT.res[t][s],v:SLOT.res[t][s].core*R[t].sb})).sort((a,b)=>b.v-a.v):[];
   const prim=st.slice(0,2).map(x=>x.t);
@@ -314,7 +317,10 @@ function slotView(){if(!R)return;const s=SV,my=picksOf(s);
     st.slice(0,6).map(x=>`<tr><td class="l"><button class="tn" data-t="${x.t}">${x.t}</button></td><td style="${heat(x.core)}">${pct(x.core)}</td><td>${pct(x.qb2)}</td><td>${pct(R[x.t].sb)}</td></tr>`).join('')+'</tbody>':'<tbody><tr><td class="l sub">Simulating drafts…</td></tr></tbody>';
   const pool=adp.slice().sort((a,b)=>a[3]-b[3]);
   $('sv-picks').innerHTML='<thead><tr><th class="l">Rd</th><th class="l">Pick</th><th class="l">Targets</th></tr></thead><tbody>'+my.map((p,i)=>{
-      const nx=my[i+1]||p+6,c=pool.filter(x=>x[3]>=p-2&&x[3]<nx+1).map(x=>({x,u:plUpside(x)})).sort((a,b)=>b.u-a.u);
+      // targets: players likely still there at this pick, ranked by upside over the position's replacement level, and by how
+      // likely they are to be gone before your next pick (so a player who'll still be there next time doesn't win now)
+      const nx=my[i+1]||p+6,cap=p+Math.max(2,(nx-p)*.3),c=pool.filter(x=>x[3]>=p-2&&x[3]<=cap).map(x=>{const sd=2+.2*x[3],gone=ncdf((nx-.5-x[3])/sd);
+        return {x,u:plUpside(x)/(svRepl[x[1]]||1)*(.35+.65*gone)}}).sort((a,b)=>b.u-a.u);
       const st=c.filter(z=>prim.includes(z.x[2])).slice(0,2),rest=c.filter(z=>!st.includes(z)).slice(0,3-st.length);
       const show=st.concat(rest).sort((a,b)=>b.u-a.u);
       return `<tr><td class="l">${i+1}</td><td class="l">${p}</td><td class="l pk">${show.map(z=>{const x=z.x,id=x[4];const nm=id?`<button class="pn" data-id="${esc(id)}">${esc(shortName(x[0]))}</button>`:esc(shortName(x[0]));
