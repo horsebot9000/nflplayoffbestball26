@@ -161,7 +161,7 @@ body.mock .top{border-bottom-color:var(--acc)}body.mock .clock{border-color:var(
 #mkbar{display:flex;align-items:center;gap:6px}#mkbar[hidden]{display:none}#mkbar .mkp{background:var(--acc);color:#111;font-weight:700;font-size:12px;padding:2px 8px;border-radius:3px}#mkbar button{min-height:32px;padding:2px 12px;font-size:13px}
 #mkt{font-family:Calibri,Carlito,sans-serif;font-weight:700;font-size:22px;min-width:1.6em}#mkt.low{color:#ff5a4f}
 .dg .h .ht{display:block;font-style:normal;font-size:10px;color:var(--acc);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rt td.db{padding:2px 0 2px 4px;vertical-align:middle}.rt td.db button{min-height:32px;padding:2px 9px;font-size:16px}.blr:has(.bd) .sub{font-size:10.5px}.blr button.bd{min-height:22px;padding:0 7px;font-size:13px;flex:none}
+.rt td.db{padding:2px 0 2px 4px;vertical-align:middle}.rt td.db button{min-height:32px;padding:2px 9px;font-size:16px}.bls{height:205px;overflow-y:auto;scrollbar-width:thin}.blt{display:flex;align-items:center;gap:10px;margin-bottom:6px}.blt h2{margin:0;white-space:nowrap}.blt input{flex:1;min-height:32px;padding:3px 10px}.blr button.bd:disabled{opacity:.3}.blr:has(.bd) .sub{font-size:10.5px}.blr button.bd{min-height:22px;padding:0 7px;font-size:13px;flex:none}
 .mks{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px}.mks label,.mko label{display:grid;gap:2px;font-size:12px;color:var(--mute)}.mko{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin-top:10px}
 .mksl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px;font-weight:700;margin:10px 0}.mksl input{flex:1 1 130px;min-width:130px;max-width:340px;min-height:0;padding:0;accent-color:var(--acc2)}
 .mkd{font-size:12px;color:var(--mute);margin-top:12px;columns:2 300px}.mkd div{break-inside:avoid;margin-bottom:2px}.mkd b{color:var(--ink)}
@@ -220,7 +220,7 @@ body.mock .top{border-bottom-color:var(--acc)}body.mock .clock{border-color:var(
 </div>
 <dialog id="card" aria-label="Player card"><button class="alt" id="cardx" aria-label="Close">Close</button><div id="cardbody"></div></dialog>
 <div class="shade" id="shade"></div>
-<!-- version Dec 31e -->
+<!-- version Dec 31f -->
 
 <script src="core.js?v=4"></script>
 <script src="mock.js?v=1"></script>
@@ -260,6 +260,9 @@ function setPlayers(){
   if(PD.ready)for(const p of P){const id=matchPlayer(p.name,p.pos);if(!id)continue;const x=PD.byId[id];p.nid=id;if(x.team)p.team=ALIAS[x.team]||x.team;p.cl=x.pr.cl;p.pg=x.pr.pg;p.out=isOut(x)}
   const pv=S.adpPrev;if(pv)for(const p of P)if(pv[p.id]!=null)p.d=Math.round((pv[p.id]-p.e)*10)/10;   // ADP move since the last file: + = going earlier
   for(const id in S.xp||{}){if(P.some(p=>p.id===id))continue;const [name,pos,team]=S.xp[id];P.push(xPlayer(id,name,pos,team))}
+  // mocks: every other rostered player too, so anyone can be drafted (xl = no ADP; never recommended)
+  if(MK&&PD.ready){const nd=new Set(P.map(p=>p.nid)),ids=new Set(P.map(p=>p.id));for(const nid in PD.byId){const x=PD.byId[nid],t=ALIAS[x.team]||x.team,id=x.pos+'|'+x.n;if(nd.has(nid)||ids.has(id)||!CONF[t]||!['QB','RB','WR','TE'].includes(x.pos))continue;ids.add(id);
+    P.push({id,name:x.n,pos:x.pos,team:t,e:250,cl:x.pr.cl,pg:x.pr.pg,out:isOut(x),nid,xl:1})}}
   // each team's starting QB = its lowest-ADP QB who isn't out for the season; every other QB is a backup
   const qb1={};for(const p of P.filter(p=>p.pos==='QB'&&!p.out).sort((a,b)=>a.e-b.e))if(!qb1[p.team])qb1[p.team]=p.id;
   for(const p of P)p.bk=p.pos==='QB'&&qb1[p.team]!==p.id;
@@ -397,7 +400,7 @@ const upside=p=>{const t=TD[p.team];return t&&!p.out?p.cl*(t.r[0]+t.r[1]+t.r[2]+
 // Upside over replacement: raw upside minus the upside of the Nth best player at the position in the whole pool
 // (about 1.5 drafted starters per seat), so QBs don't swamp the list just because QBs score the most points.
 const REPL={QB:1.5,RB:2.5,WR:4,TE:1.5};let replUp={};
-function setRepl(){replUp={};for(const pos in REPL){const u=P.filter(p=>p.pos===pos).map(upside).sort((a,b)=>b-a);const k=Math.max(0,Math.round(REPL[pos]*S.T)-1);replUp[pos]=u.length?u[Math.min(k,u.length-1)]:0}}
+function setRepl(){replUp={};for(const pos in REPL){const u=P.filter(p=>p.pos===pos&&!p.xl).map(upside).sort((a,b)=>b-a);const k=Math.max(0,Math.round(REPL[pos]*S.T)-1);replUp[pos]=u.length?u[Math.min(k,u.length-1)]:0}}
 const upVal=p=>upside(p)-(replUp[p.pos]||0);
 
 // ---- rendering ----
@@ -412,7 +415,7 @@ function why(r,c,noSB){const g=r.tags.filter(t=>t[0]==='g').slice(0,3),b=r.tags.
   if(td&&!noSB)parts.push(`SB ${pct(td.sb)}`);if(r.bp!==null&&r.bp<.5&&!noSB)parts.push(`<span class="b">${Math.round(r.bp*100)}% left at ${ord(c.target)}</span>`);return parts.join(' · ')}
 let EX={n:0,m:{}};
 function renderRec(c){EX=expo();const el=$('rec');if(c.done){el.className='panel';el.innerHTML='<h2>Draft complete</h2>';return}
-  const all=P.filter(p=>!c.taken.has(p.id)&&!p.out&&!(S.tgt[p.pos]&&(c.pc[p.pos]||0)>=S.tgt[p.pos][1])).map(p=>({p,...score(p,c),bp:backP(p,c)}));let top,head;
+  const all=P.filter(p=>!c.taken.has(p.id)&&!p.out&&!p.xl&&!(S.tgt[p.pos]&&(c.pc[p.pos]||0)>=S.tgt[p.pos][1])).map(p=>({p,...score(p,c),bp:backP(p,c)}));let top,head;
   if(c.onMe){top=all.sort((a,b)=>b.s-a.s).slice(0,8);head='Your pick'}
   else{let nx=c.cur;while(nx<c.N&&!isMine(nx))nx++;if(nx>=c.N){el.innerHTML='';return}
     const av=p=>survP(p,c,nx);
@@ -440,12 +443,19 @@ function stackCombos(c,all){let A=c.cur;while(A<c.N&&!isMine(A))A++;let B=A+1;wh
 function renderLean(){const el=$('mode');if(document.activeElement!==el)el.value=Math.round((S.mode??.5)*100);const L=LEAN;
   const nm=a=>a<=.2?'advance':a<=.4?'lean advance':a<.6?'balanced':a<.8?'lean upside':'upside';
   $('lean').innerHTML=L.me!=null&&L.sh?`WC ${L.me.toFixed(0)} vs field ${L.avg.toFixed(0)} · ${L.sh<0?'behind':'ahead'}<br>using <em>${nm(L.a)}</em>`:L.me!=null?`WC ${L.me.toFixed(0)} vs field ${L.avg.toFixed(0)}`:''}
-function renderBest(c){const el=$('bl');if(c.done){el.innerHTML='';return}
-  const tm=new Set(Object.keys(c.my)),at=c.target>=0?ord(c.target):'',mk=MK&&MK.me&&c.onMe;
+let mkQ='';
+// Mocks: every player left, by position, scrolling, with a search box. Drafting happens here.
+function renderAll(c){const el=$('bl'),on=c.onMe,q=mkQ.trim().toLowerCase(),nq=nkey(q),v=p=>p.xl?1000-(TD[p.team]?.make||0)*(p.out?0:p.pg||0):p.e,top=[...el.querySelectorAll('.bls')].map(x=>x.scrollTop);
+  const col=pos=>`<div class="blc"><div class="blh">${pos}</div><div class="bls">${P.filter(p=>p.pos===pos&&!c.taken.has(p.id)&&(!q||p.name.toLowerCase().includes(q)||(nq&&nkey(p.name).includes(nq))||p.team.toLowerCase()===q)).sort((a,b)=>v(a)-v(b)).map(p=>{const b=p.xl||p.out?null:backP(p,c);
+    return `<div class="blr${c.my[p.team]?' own':''}"><span class="bn">${p.nid?`<button class="pn" data-card="${esc(p.nid)}">${esc(shortName(p.name))}</button>`:`<b>${esc(shortName(p.name))}</b>`}<span class="sub">${esc(p.team)} ${p.e<200?p.e.toFixed(0):'–'}${p.out?' · out':b!=null?` · ${Math.round(b*100)}%`:''}</span></span><button class="bd" data-mk="${esc(p.id)}"${on?'':' disabled'} aria-label="Draft ${esc(p.name)}">+</button></div>`}).join('')||'<div class="sub">none</div>'}</div></div>`;
+  if(!$('mkq')){el.innerHTML='<div class="blt"><h2>All players</h2><input id="mkq" type="search" placeholder="Search name or team" autocomplete="off" aria-label="Search all players"></div><div class="blg" id="mkall"></div>';$('mkq').value=mkQ;$('mkq').oninput=e=>{mkQ=e.target.value;renderAll(ctx());$('mkall').querySelectorAll('.bls').forEach(x=>x.scrollTop=0)}}
+  $('mkall').innerHTML=['QB','RB','WR','TE'].map(col).join('');if(top.length)$('mkall').querySelectorAll('.bls').forEach((x,i)=>x.scrollTop=top[i])}
+function renderBest(c){const el=$('bl');if(c.done){el.innerHTML='';return}if(MK&&MK.me){renderAll(c);return}
+  const tm=new Set(Object.keys(c.my)),at=c.target>=0?ord(c.target):'';
   const col=pos=>{const rows=P.filter(p=>p.pos===pos&&!c.taken.has(p.id)&&!p.out&&!p.bk).sort((a,b)=>a.e-b.e).slice(0,6);
     const nb=c.btw.length?`<span class="${c.needB[pos]?'':'ok'}" title="Picks before ${at} by drafters still short of the core build at ${pos}">${c.needB[pos]}/${c.btw.length} need</span>`:'';
     return `<div class="blc"><div class="blh">${pos} ${nb}</div>${rows.map(p=>{const b=backP(p,c),cl=b===null?'':b<.35?'lo':b>.75?'hi':'';const nm=p.nid?`<button class="pn" data-card="${esc(p.nid)}">${esc(shortName(p.name))}</button>`:`<b>${esc(shortName(p.name))}</b>`;
-      return `<div class="blr${tm.has(p.team)?' own':''}"><span class="bn">${nm}<span class="sub">${mk?`${esc(p.team)} ${p.e.toFixed(0)}${b!==null?` · ${Math.round(b*100)}%`:''}`:`${lg(p.team)}${esc(p.team)} · ${p.e.toFixed(0)}`}</span></span>${b===null||mk?'':`<span class="bp ${cl}">${Math.round(b*100)}%</span>`}${mk?`<button class="bd" data-mk="${esc(p.id)}" aria-label="Draft ${esc(p.name)}">+</button>`:''}</div>`}).join('')||'<div class="sub">none</div>'}</div>`};
+      return `<div class="blr${tm.has(p.team)?' own':''}"><span class="bn">${nm}<span class="sub">${lg(p.team)}${esc(p.team)} · ${p.e.toFixed(0)}</span></span>${b===null?'':`<span class="bp ${cl}">${Math.round(b*100)}%</span>`}</div>`}).join('')||'<div class="sub">none</div>'}</div>`};
   el.innerHTML=`<h2>Best left${at?` <span class="sub">% still there at ${at}</span>`:''}</h2><div class="blg">${['QB','RB','WR','TE'].map(col).join('')}</div>`}
 function confCls(c){if(!c.heavy)return '';const sh=Math.max(c.cc.AFC,c.cc.NFC)/c.ccN;return sh>=.85&&c.ccN>=6||sh===1&&c.ccN>=5?'bad':'warn'}
 // After a paste your own picks land in the taken list. For each of your spots already passed with no pick of yours,
@@ -523,7 +533,7 @@ function renderBoard(c){
     const bp=r.bp===null?'':`<span class="back ${r.bp<.35?'lo':r.bp>.75?'hi':''}" title="Chance he is still there at your next pick">left at ${ord(c.target)}: ${Math.round(r.bp*100)}%</span>`;
     const nm=p.nid?`<button class="pn" data-card="${esc(p.nid)}">${esc(p.name)}</button>`:`<b>${esc(p.name)}</b>`;
     return `<div class="row"><span class="rk">${i+1}</span><span><span class="pos">${esc(p.pos)}</span>${nm} <span class="sub">${esc(p.team)}</span>${wcv(p.team)}${playerTags(p.nid&&PD.byId[p.nid])}</span>
-    <span class="r"><b>${Math.round(r.s/mx*100)}</b> <span class="sub">ADP ${p.e.toFixed(1)}</span>${mv(p)}</span>${MK&&MK.me?`<span class="bb">${dbtn(p,c)}</span>`:''}
+    <span class="r"><b>${Math.round(r.s/mx*100)}</b> <span class="sub">ADP ${p.e<200?p.e.toFixed(1):'–'}</span>${mv(p)}</span>${MK&&MK.me?`<span class="bb">${dbtn(p,c)}</span>`:''}
     <span class="tg"><span class="sub">SB ${td?pct(td.sb):'–'} · Upside ${r.up?(r.uv>=0?'+':'')+r.uv.toFixed(1):'–'}</span> ${bp} ${r.tags.map(t=>`<span class="tag ${t[0]}">${esc(t[1])}</span>`).join('')}</span></div>`}).join('')||'<p class="note">No players match.</p>';
   $('more').hidden=rows.length<=show;
   $('posf').innerHTML=['ALL','QB','RB','WR','TE'].map(x=>`<button data-pos="${x}" aria-pressed="${S.pos===x}">${x==='ALL'?'All':x}</button>`).join('');
@@ -809,7 +819,7 @@ async function mkEnv(){ // bots tuned so a default field lands on today's ADP pl
   await MOCK.fit(env,9,60,()=>new Promise(r=>setTimeout(r)));mkFit={key,env};return env}
 async function mkWork(f){if(mkBusy)return;mkBusy=true;$('mkgo').disabled=$('mkrun').disabled=$('mkres').disabled=true;try{await f()}finally{mkBusy=false;$('mkgo').disabled=$('mkrun').disabled=$('mkres').disabled=false}}
 const mockStart=old=>mkWork(async()=>{mkStop();$('mkmsg').textContent='Setting up drafters…';const env=await mkEnv(),o=S.mkOpt;$('mkmsg').textContent='';
-  if(old&&old.d.mine.concat(old.d.gone).some(id=>!byId.has(id))){$('mkmsg').textContent='That mock used an older player list. Start a new one.';if(MK)mkNext();return}
+  if(old&&old.d.mine.concat(old.d.gone).some(id=>!byId.has(id)&&!(old.d.xp||{})[id])){$('mkmsg').textContent='That mock used an older player list. Start a new one.';if(MK)mkNext();return}
   let seed,types,me,d;
   if(old){({seed,types,me,d}=old)}
   else{seed=Math.floor(Math.random()*2**31);const r=MOCK.rng(seed),set=mkSeats();me=o.me!=='none';let seat=+o.me||1;
@@ -821,7 +831,7 @@ const mockStart=old=>mkWork(async()=>{mkStop();$('mkmsg').textContent='Setting u
 function mkStop(){if(MK){clearTimeout(MK.tm);clearInterval(MK.iv);MK.tm=MK.iv=null}}
 function mockExit(){if(!MK)return;mkStop();save();S=realState();MK=null;document.body.classList.remove('mock');$('mkbar').hidden=true;$('pastemsg').textContent='';setPlayers();save();renderSetup();renderMock();render()}
 const mkN=()=>S.mine.length+S.gone.length;
-function mkTake(id){const n=mkN(),mine=isMine(n);(mine?S.mine:S.gone).push(id);S.pn[id]=n+1;S.hist.push([mine?'m':'g',id])}
+function mkTake(id){const x=byId.get(id);if(x&&x.xl)(S.xp=S.xp||{})[id]=[x.name,x.pos,x.team];const n=mkN(),mine=isMine(n);(mine?S.mine:S.gone).push(id);S.pn[id]=n+1;S.hist.push([mine?'m':'g',id])}
 function mkBot(n){const s=own(n),ros=[];for(const id in S.pn)if(own(S.pn[id]-1)===s)ros.push(byId.get(id));return MOCK.choose(MK.bots[s],ros,new Set(S.mine.concat(S.gone)),n+1,MK.env)}
 function mkClock(){const e=$('mkt'),l=MK&&MK.left!=null?Math.max(0,Math.ceil(MK.left/1000)):null;e.textContent=l==null?'':l;e.className=l!=null&&l<=10?'low':''}
 // run bot picks up to your turn, then start your clock
@@ -832,7 +842,7 @@ function mkNext(){mkStop();const N=S.T*S.R,n=mkN(),my=n<N&&MK.me&&isMine(n);if(!
   if(S.mkOpt.pace==='instant'){MK.tm=setTimeout(()=>{for(let i=n;i<N&&!(MK.me&&isMine(i));i++)mkTake(mkBot(i).id);save();render();mkNext()},30);return}
   const wait=S.mkOpt.pace==='live'?(MK.types[own(n)]==='auto'?1500:2500+Math.random()*Math.random()*20000):700;
   MK.tm=setTimeout(()=>mkGo(mkBot(n).id),wait)}
-function mkGo(id){mkStop();MK.left=null;mkTake(id);save();render();mkNext()}
+function mkGo(id){mkStop();if(isMine(mkN())&&MK.me){mkQ='';if($('mkq'))$('mkq').value=''}MK.left=null;mkTake(id);save();render();mkNext()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-mk]');if(!b||!MK||!MK.me)return;const n=mkN(),id=b.dataset.mk;if(n>=S.T*S.R||!isMine(n)||S.pn[id]||!byId.has(id))return;
   if(MK.paused)MK.paused=false;$('pastemsg').textContent='';closePop();mkGo(id)});
 $('mkpause').onclick=()=>{MK.paused=!MK.paused;mkNext()};
