@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-31T06:16:43+00:00",
+ "updated": "2026-12-31T09:32:46+00:00",
  "season": "27",
  "source": "Kalshi public market data (bid/ask mid)",
  "teams": {
@@ -10,16 +10,16 @@
    "seed": [
     null,
     0.0,
-    0.013333333333333334,
-    0.18,
+    0.11666666666666665,
+    0.295,
     0.0,
     0.0,
     0.0
    ],
    "name": "Washington",
    "cname": "NFC",
-   "div": 0.1,
-   "cg": 0.02
+   "div": 0.16,
+   "cg": 0.09000000000000001
   },
   "TEN": {
    "make": 0.0,
@@ -63,7 +63,7 @@
    "conf": 0.445,
    "seed": [
     null,
-    0.095,
+    0.11333333333333334,
     0.0,
     0.0,
     0.0,
@@ -73,7 +73,7 @@
    "name": "San Francisco",
    "cname": "NFC",
    "div": 0.97,
-   "cg": 0.675
+   "cg": 0.6799999999999999
   },
   "SEA": {
    "make": 0.935,
@@ -84,17 +84,17 @@
     0.0,
     0.0,
     0.0,
-    0.13,
-    0.255,
-    0.5449999999999999
+    0.13999999999999999,
+    0.33,
+    0.39999999999999997
    ],
    "name": "Seattle",
    "cname": "NFC",
-   "div": 0.52,
-   "cg": 0.27
+   "div": 0.55,
+   "cg": 0.385
   },
   "PIT": {
-   "make": 0.795,
+   "make": 0.79,
    "sb": 0.0033333333333333335,
    "conf": 0.015,
    "seed": [
@@ -102,14 +102,14 @@
     0.0,
     0.0,
     0.006666666666666667,
-    0.016666666666666666,
-    0.48,
+    0.14333333333333334,
+    0.355,
     0.265
    ],
    "name": "Pittsburgh",
    "cname": "AFC",
-   "div": 0.275,
-   "cg": 0.05
+   "div": 0.395,
+   "cg": 0.1
   },
   "PHI": {
    "make": 0.0,
@@ -148,22 +148,22 @@
    "cg": 0.0
   },
   "NYG": {
-   "make": 0.795,
+   "make": 0.8,
    "sb": 0.015,
    "conf": 0.025,
    "seed": [
     null,
     0.0,
-    0.27,
-    0.485,
+    0.185,
+    0.345,
     0.0,
     0.006666666666666667,
     0.006666666666666667
    ],
    "name": "New York G",
    "cname": "NFC",
-   "div": 0.355,
-   "cg": 0.08
+   "div": 0.345,
+   "cg": 0.075
   },
   "NO": {
    "make": 0.0,
@@ -192,14 +192,14 @@
     0.0,
     0.0,
     0.0,
-    0.02,
+    0.08333333333333333,
     0.365,
-    0.425
+    0.32
    ],
    "name": "New England",
    "cname": "AFC",
    "div": 0.25,
-   "cg": 0.09
+   "cg": 0.16
   },
   "MIN": {
    "make": 0.945,
@@ -211,12 +211,12 @@
     0.0,
     0.0,
     0.1,
-    0.365,
-    0.33999999999999997
+    0.35,
+    0.25
    ],
    "name": "Minnesota",
    "cname": "NFC",
-   "div": 0.445,
+   "div": 0.325,
    "cg": 0.16999999999999998
   },
   "MIA": {
@@ -256,7 +256,7 @@
    "cg": 0.0
   },
   "LAR": {
-   "make": 0.045,
+   "make": 0.04,
    "sb": 0.0033333333333333335,
    "conf": 0.0033333333333333335,
    "seed": [
@@ -270,7 +270,7 @@
    ],
    "name": "Los Angeles R",
    "cname": "NFC",
-   "div": 0.045,
+   "div": 0.115,
    "cg": 0.015
   },
   "LAC": {
@@ -297,17 +297,17 @@
    "conf": 0.135,
    "seed": [
     null,
-    0.016666666666666666,
-    0.055,
-    0.05500000000000001,
-    0.815,
-    0.016666666666666666,
-    0.013333333333333334
+    0.08333333333333333,
+    0.14666666666666667,
+    0.05,
+    0.59,
+    0.13999999999999999,
+    0.12666666666666668
    ],
    "name": "Kansas City",
    "cname": "AFC",
-   "div": 0.5800000000000001,
-   "cg": 0.275
+   "div": 0.63,
+   "cg": 0.27
   },
   "JAC": {
    "make": 1.0,
@@ -315,17 +315,17 @@
    "conf": 0.195,
    "seed": [
     null,
-    0.45499999999999996,
+    0.345,
     0.5,
-    0.006666666666666667,
+    0.01,
     0.0,
     0.0,
     0.0
    ],
    "name": "Jacksonville",
    "cname": "AFC",
-   "div": 0.72,
-   "cg": 0.42500000000000004
+   "div": 0.675,
+   "cg": 0.415
   },
   "IND": {
    "make": 0.0,
@@ -374,12 +374,12 @@
     0.0,
     0.0,
     0.0,
-    0.08
+    0.12333333333333334
    ],
    "name": "Green Bay",
    "cname": "NFC",
-   "div": 0.02666666666666667,
-   "cg": 0.015
+   "div": 0.06999999999999999,
+   "cg": 0.125
   },
   "DET": {
    "make": 1.0,
@@ -387,17 +387,17 @@
    "conf": 0.10500000000000001,
    "seed": [
     null,
-    0.29500000000000004,
+    0.14666666666666667,
     0.0,
     0.0,
-    0.525,
-    0.11,
-    0.013333333333333334
+    0.515,
+    0.14666666666666667,
+    0.12666666666666668
    ],
    "name": "Detroit",
    "cname": "NFC",
-   "div": 0.61,
-   "cg": 0.28
+   "div": 0.6599999999999999,
+   "cg": 0.30500000000000005
   },
   "DEN": {
    "make": 1.0,
@@ -405,16 +405,16 @@
    "conf": 0.10500000000000001,
    "seed": [
     null,
-    0.5,
-    0.095,
-    0.22499999999999998,
-    0.13,
-    0.013333333333333334,
-    0.013333333333333334
+    0.355,
+    0.04,
+    0.145,
+    0.05333333333333334,
+    0.08333333333333333,
+    0.12666666666666668
    ],
    "name": "Denver",
    "cname": "AFC",
-   "div": 0.61,
+   "div": 0.665,
    "cg": 0.265
   },
   "DAL": {
@@ -444,14 +444,14 @@
     0.0,
     0.0,
     0.013333333333333334,
-    0.013333333333333334,
-    0.11,
-    0.235
+    0.08333333333333333,
+    0.049999999999999996,
+    0.155
    ],
    "name": "Cleveland",
    "cname": "AFC",
-   "div": 0.135,
-   "cg": 0.05500000000000001
+   "div": 0.245,
+   "cg": 0.11
   },
   "CIN": {
    "make": 0.995,
@@ -459,17 +459,17 @@
    "conf": 0.10500000000000001,
    "seed": [
     null,
-    0.016666666666666666,
-    0.305,
-    0.6,
-    0.013333333333333334,
-    0.02,
-    0.016666666666666666
+    0.12,
+    0.10666666666666667,
+    0.44,
+    0.12666666666666668,
+    0.08333333333333333,
+    0.12
    ],
    "name": "Cincinnati",
    "cname": "AFC",
-   "div": 0.56,
-   "cg": 0.265
+   "div": 0.62,
+   "cg": 0.375
   },
   "CHI": {
    "make": 1.0,
@@ -477,17 +477,17 @@
    "conf": 0.175,
    "seed": [
     null,
-    0.615,
+    0.715,
     0.0,
     0.0,
-    0.235,
+    0.23,
     0.08,
-    0.016666666666666666
+    0.08333333333333333
    ],
    "name": "Chicago",
    "cname": "NFC",
-   "div": 0.65,
-   "cg": 0.385
+   "div": 0.73,
+   "cg": 0.39
   },
   "CAR": {
    "make": 1.0,
@@ -497,15 +497,15 @@
     null,
     0.0,
     0.7,
-    0.29000000000000004,
+    0.22666666666666668,
     0.0,
     0.0,
     0.0
    ],
    "name": "Carolina",
    "cname": "NFC",
-   "div": 0.395,
-   "cg": 0.185
+   "div": 0.41000000000000003,
+   "cg": 0.275
   },
   "BUF": {
    "make": 1.0,
@@ -513,8 +513,8 @@
    "conf": 0.385,
    "seed": [
     null,
-    0.01,
-    0.01,
+    0.08333333333333333,
+    0.12666666666666668,
     0.0,
     0.0,
     0.0,
@@ -523,7 +523,7 @@
    "name": "Buffalo",
    "cname": "AFC",
    "div": 0.985,
-   "cg": 0.6950000000000001
+   "cg": 0.7050000000000001
   },
   "BAL": {
    "make": 0.0,
@@ -585,7 +585,7 @@
    "ticker": "KXNFLGAME-27JAN03DENNE-NE",
    "event": "KXNFLGAME-27JAN03DENNE",
    "team": "NE",
-   "p": 0.42,
+   "p": 0.425,
    "close": "2027-01-04T04:20:00Z",
    "title": "New England wins"
   },
@@ -633,7 +633,7 @@
    "ticker": "KXNFLGAME-27JAN02WASJAC-WAS",
    "event": "KXNFLGAME-27JAN02WASJAC",
    "team": "WAS",
-   "p": 0.265,
+   "p": 0.26,
    "close": "2027-01-03T00:30:00Z",
    "title": "Washington wins"
   },
@@ -801,7 +801,7 @@
    "ticker": "KXNFLGAME-27JAN03PITTEN-PIT",
    "event": "KXNFLGAME-27JAN03PITTEN",
    "team": "PIT",
-   "p": 0.555,
+   "p": 0.56,
    "close": "2027-01-03T21:00:00Z",
    "title": "Pittsburgh wins"
   },
@@ -817,7 +817,7 @@
    "ticker": "KXNFLGAME-27JAN03NYGDAL-DAL",
    "event": "KXNFLGAME-27JAN03NYGDAL",
    "team": "DAL",
-   "p": 0.585,
+   "p": 0.58,
    "close": "2027-01-03T21:00:00Z",
    "title": "Dallas wins"
   },
@@ -842,7 +842,7 @@
   {
    "ticker": "KXNFLSEEDOU-27-WAS6",
    "event": "KXNFLSEEDOU-27",
-   "p": 0.215,
+   "p": 0.42000000000000004,
    "title": "Washington: #6 seed or better",
    "sub": "Washington: #6 seed or better",
    "strike": 6.5
@@ -858,7 +858,7 @@
   {
    "ticker": "KXNFLSEEDOU-27-SEA6",
    "event": "KXNFLSEEDOU-27",
-   "p": 0.39,
+   "p": 0.385,
    "title": "Seattle: #6 seed or better",
    "sub": "Seattle: #6 seed or better",
    "strike": 6.5
@@ -866,7 +866,7 @@
   {
    "ticker": "KXNFLSEEDOU-27-PIT6",
    "event": "KXNFLSEEDOU-27",
-   "p": 0.48,
+   "p": 0.345,
    "title": "Pittsburgh: #6 seed or better",
    "sub": "Pittsburgh: #6 seed or better",
    "strike": 6.5
@@ -874,7 +874,7 @@
   {
    "ticker": "KXNFLSEEDOU-27-NYG6",
    "event": "KXNFLSEEDOU-27",
-   "p": 0.79,
+   "p": 0.685,
    "title": "New York G: #6 seed or better",
    "sub": "New York G: #6 seed or better",
    "strike": 6.5
@@ -882,7 +882,7 @@
   {
    "ticker": "KXNFLSEEDOU-27-NE5",
    "event": "KXNFLSEEDOU-27",
-   "p": 0.02,
+   "p": 0.18666666666666668,
    "title": "New England: #5 seed or better",
    "sub": "New England: #5 seed or better",
    "strike": 5.5
@@ -890,7 +890,7 @@
   {
    "ticker": "KXNFLSEEDOU-27-KC2",
    "event": "KXNFLSEEDOU-27",
-   "p": 0.016666666666666666,
+   "p": 0.14333333333333334,
    "title": "Kansas City: #2 seed or better",
    "sub": "Kansas City: #2 seed or better",
    "strike": 2.5
@@ -898,7 +898,7 @@
   {
    "ticker": "KXNFLSEEDOU-27-JAC4",
    "event": "KXNFLSEEDOU-27",
-   "p": 0.975,
+   "p": 0.65,
    "title": "Jacksonville: #4 seed or better",
    "sub": "Jacksonville: #4 seed or better",
    "strike": 4.5
@@ -914,7 +914,7 @@
   {
    "ticker": "KXNFLSEEDOU-27-DEN5",
    "event": "KXNFLSEEDOU-27",
-   "p": 0.975,
+   "p": 0.875,
    "title": "Denver: #5 seed or better",
    "sub": "Denver: #5 seed or better",
    "strike": 5.5
@@ -922,7 +922,7 @@
   {
    "ticker": "KXNFLSEEDOU-27-CLE6",
    "event": "KXNFLSEEDOU-27",
-   "p": 0.15,
+   "p": 0.21666666666666667,
    "title": "Cleveland: #6 seed or better",
    "sub": "Cleveland: #6 seed or better",
    "strike": 6.5
@@ -930,7 +930,7 @@
   {
    "ticker": "KXNFLSEEDOU-27-CIN6",
    "event": "KXNFLSEEDOU-27",
-   "p": 0.97,
+   "p": 0.875,
    "title": "Cincinnati: #6 seed or better",
    "sub": "Cincinnati: #6 seed or better",
    "strike": 6.5
@@ -938,7 +938,7 @@
   {
    "ticker": "KXNFLSEEDOU-27-CHI6",
    "event": "KXNFLSEEDOU-27",
-   "p": 0.975,
+   "p": 0.66,
    "title": "Chicago: #6 seed or better",
    "sub": "Chicago: #6 seed or better",
    "strike": 6.5
@@ -954,7 +954,7 @@
   {
    "ticker": "KXNFLSEEDOU-27-BUF2",
    "event": "KXNFLSEEDOU-27",
-   "p": 0.98,
+   "p": 0.7849999999999999,
    "title": "Buffalo: #2 seed or better",
    "sub": "Buffalo: #2 seed or better",
    "strike": 2.5
