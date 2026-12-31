@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-31T17:41:44+00:00",
+ "updated": "2026-12-31T17:54:40+00:00",
  "season": "27",
  "source": "Kalshi public market data (bid/ask mid)",
  "teams": {
@@ -108,7 +108,7 @@
    ],
    "name": "Pittsburgh",
    "cname": "AFC",
-   "div": 0.295,
+   "div": 0.29000000000000004,
    "cg": 0.045000000000000005
   },
   "PHI": {
@@ -198,7 +198,7 @@
    ],
    "name": "New England",
    "cname": "AFC",
-   "div": 0.255,
+   "div": 0.25,
    "cg": 0.08499999999999999
   },
   "MIN": {
@@ -414,7 +414,7 @@
    ],
    "name": "Denver",
    "cname": "AFC",
-   "div": 0.6,
+   "div": 0.61,
    "cg": 0.265
   },
   "DAL": {
@@ -505,7 +505,7 @@
    "name": "Carolina",
    "cname": "NFC",
    "div": 0.405,
-   "cg": 0.175
+   "cg": 0.18
   },
   "BUF": {
    "make": 1.0,
@@ -617,7 +617,7 @@
    "ticker": "KXNFLGAME-27JAN02KCLAC-LAC",
    "event": "KXNFLGAME-27JAN02KCLAC",
    "team": "LAC",
-   "p": 0.215,
+   "p": 0.225,
    "close": "2027-01-03T04:00:00Z",
    "title": "Los Angeles C wins"
   },
@@ -633,7 +633,7 @@
    "ticker": "KXNFLGAME-27JAN02WASJAC-WAS",
    "event": "KXNFLGAME-27JAN02WASJAC",
    "team": "WAS",
-   "p": 0.265,
+   "p": 0.27,
    "close": "2027-01-03T00:30:00Z",
    "title": "Washington wins"
   },
@@ -777,7 +777,7 @@
    "ticker": "KXNFLGAME-27JAN03NOATL-NO",
    "event": "KXNFLGAME-27JAN03NOATL",
    "team": "NO",
-   "p": 0.555,
+   "p": 0.55,
    "close": "2027-01-03T21:00:00Z",
    "title": "New Orleans wins"
   },
