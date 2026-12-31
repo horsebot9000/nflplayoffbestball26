@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-31T17:54:40+00:00",
+ "updated": "2026-12-31T17:56:42+00:00",
  "season": "27",
  "source": "Kalshi public market data (bid/ask mid)",
  "teams": {
@@ -387,7 +387,7 @@
    "conf": 0.10500000000000001,
    "seed": [
     null,
-    0.29500000000000004,
+    0.29000000000000004,
     0.0,
     0.0,
     0.525,
@@ -633,7 +633,7 @@
    "ticker": "KXNFLGAME-27JAN02WASJAC-WAS",
    "event": "KXNFLGAME-27JAN02WASJAC",
    "team": "WAS",
-   "p": 0.27,
+   "p": 0.265,
    "close": "2027-01-03T00:30:00Z",
    "title": "Washington wins"
   },
