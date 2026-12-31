@@ -151,6 +151,9 @@ footer{padding:12px;color:var(--mute);font-size:12px;text-align:center}
 .mesel input{min-height:32px;width:150px;font-size:13px;background:#111;color:#fff;border:2px solid #fff;border-radius:6px;padding:2px 6px}
 .dg .c{position:relative}.dg .c .pk{position:absolute;top:1px;right:3px;font-style:normal;font-size:9px;font-weight:700;opacity:.75;color:inherit}.dg .c .pk0{font-style:normal;font-size:10px;opacity:.7}
 .pmx td,.pmx th{text-align:center;padding:3px 6px;font-size:12px}.pmx td.dg0{color:var(--mute)}
+.rt{width:100%;border-collapse:collapse;font-size:13px}.rt th{font-size:10px;color:var(--mute);text-align:right;padding:2px 4px;font-weight:700;text-transform:uppercase}.rt th:nth-child(2){text-align:left}
+.rt td{padding:3px 4px 0;text-align:right;white-space:nowrap}.rt tr.r1{border-top:1px solid var(--rule)}.rt td.pl{text-align:left;max-width:0;width:100%;overflow:hidden;text-overflow:ellipsis}.rt .nm{font-size:15px}.rt td.n1{color:var(--mute);font-size:15px;text-align:left;width:1.2em}
+.rt td.why{text-align:left;padding:0 4px 3px;color:var(--mute);font-size:12px;max-width:0;overflow:hidden;text-overflow:ellipsis}.rt .why .g{color:var(--acc2)}.rt .why .b{color:var(--acc)}.rt td.lo{color:#f5c542}.rt td.hi{color:var(--acc2)}.rt td img.lg{width:13px;height:13px}
 </style></head><body>
 <header class="top">
 <h1>Draft Companion</h1><label class="mesel">I am<select id="me" aria-label="Which drafter you are"></select><input id="mename" placeholder="DK username, Enter" aria-label="Your DraftKings username" hidden></label>
@@ -197,7 +200,7 @@ footer{padding:12px;color:var(--mute);font-size:12px;text-align:center}
 </div>
 <dialog id="card" aria-label="Player card"><button class="alt" id="cardx" aria-label="Close">Close</button><div id="cardbody"></div></dialog>
 <div class="shade" id="shade"></div>
-<!-- version Dec 30m -->
+<!-- version Dec 31a -->
 
 <script src="core.js?v=3"></script>
 <script>
@@ -360,9 +363,9 @@ function renderClock(c){const el=$('clock'),t=$('clockt');el.className='clock'+(
   if(c.done){t.innerHTML='<b>Draft complete</b>';return}
   t.innerHTML=`<span>Pick ${ord(c.cur)}</span><b>${c.onMe?'You are up':'Seat '+(own(c.cur)+1)}</b>${c.onMe?'':`<span class="sub">you in ${c.target-c.cur}</span>`}`}
 // one line of reasons from the score tags: good ones first, then the biggest warning
-function why(r,c){const g=r.tags.filter(t=>t[0]==='g').slice(0,3),b=r.tags.filter(t=>t[0]==='b').slice(0,1),nn=r.tags.filter(t=>t[0]==='n').slice(0,1),td=TD[r.p.team];
+function why(r,c,noSB){const g=r.tags.filter(t=>t[0]==='g').slice(0,3),b=r.tags.filter(t=>t[0]==='b').slice(0,1),nn=r.tags.filter(t=>t[0]==='n').slice(0,1),td=TD[r.p.team];
   const parts=g.map(t=>`<span class="g">${esc(t[1])}</span>`).concat(b.map(t=>`<span class="b">${esc(t[1])}</span>`),nn.map(t=>esc(t[1])));
-  if(td)parts.push(`SB ${pct(td.sb)}`);if(r.bp!==null&&r.bp<.5)parts.push(`<span class="b">${Math.round(r.bp*100)}% left at ${ord(c.target)}</span>`);return parts.join(' · ')}
+  if(td&&!noSB)parts.push(`SB ${pct(td.sb)}`);if(r.bp!==null&&r.bp<.5&&!noSB)parts.push(`<span class="b">${Math.round(r.bp*100)}% left at ${ord(c.target)}</span>`);return parts.join(' · ')}
 let EX={n:0,m:{}};
 function renderRec(c){EX=expo();const el=$('rec');if(c.done){el.className='panel';el.innerHTML='<h2>Draft complete</h2>';return}
   const all=P.filter(p=>!c.taken.has(p.id)&&!p.out).map(p=>({p,...score(p,c),bp:backP(p,c)}));let top,head;
@@ -374,9 +377,9 @@ function renderRec(c){EX=expo();const el=$('rec');if(c.done){el.className='panel
    head=`${c.onMe?'Your pick':'Your next pick'} ${ord(a)} <span class="pnum">(${a+1})</span>${b2<c.N?` <span class="then">then ${ord(b2)} (${b2+1})</span>`:''}`}
   const cmb=stackCombos(c,all);if(cmb.length)top=top.slice(0,6);
   el.className='panel'+(c.onMe?' me':'');
-  el.innerHTML=`<h2>${head}</h2>`+(cmb.length?`<div class="cmb"><div class="ch">Stack combos</div>${cmb.map(x=>`<div class="cr"><b class="ct"${tst(x.t)}>${lg(x.t)}${esc(x.t)}</b><span><b${x.a.nid?` class="pn" data-card="${esc(x.a.nid)}"`:''}>${esc(sn(x.a.name))}</b> <span class="sub">${esc(x.a.pos)} ${x.A===c.cur?'now':ord(x.A)}</span> + <b${x.b.nid?` class="pn" data-card="${esc(x.b.nid)}"`:''}>${esc(sn(x.b.name))}</b> <span class="sub">${esc(x.b.pos)} ${ord(x.B)}</span> <span class="${x.j>=.7?'ok':'warn'}">${Math.round(x.j*100)}% both</span></span></div>`).join('')}</div>`:'')+top.map((r,i)=>{const p=r.p,nm=p.nid?`<button class="pn nm" data-card="${esc(p.nid)}">${esc(p.name)}</button>`:`<b class="nm">${esc(p.name)}</b>`;
-    return `<div class="rec"><span class="n1">${i+1}</span><span><span class="pos">${esc(p.pos)}</span>${nm} <span class="sub">${esc(p.team)} · ADP ${p.e.toFixed(1)}${EX.n>=5?` · you ${pct((EX.m[p.name]||0)/EX.n)}`:''}</span>${mv(p)}${wcv(p.team)}${playerTags(p.nid&&PD.byId[p.nid])}${c.onMe?'':` <span class="sub">${Math.round(r.av*100)}% there</span>`}</span>
-    <span class="why">${why(r,c)}</span></div>`}).join('')}
+  el.innerHTML=`<h2>${head}</h2>`+(cmb.length?`<div class="cmb"><div class="ch">Stack combos</div>${cmb.map(x=>`<div class="cr"><b class="ct"${tst(x.t)}>${lg(x.t)}${esc(x.t)}</b><span><b${x.a.nid?` class="pn" data-card="${esc(x.a.nid)}"`:''}>${esc(sn(x.a.name))}</b> <span class="sub">${esc(x.a.pos)} ${x.A===c.cur?'now':ord(x.A)}</span> + <b${x.b.nid?` class="pn" data-card="${esc(x.b.nid)}"`:''}>${esc(sn(x.b.name))}</b> <span class="sub">${esc(x.b.pos)} ${ord(x.B)}</span> <span class="${x.j>=.7?'ok':'warn'}">${Math.round(x.j*100)}% both</span></span></div>`).join('')}</div>`:'')+(()=>{const own=EX.n>=5,wt=c.target>=0,nc=6+(wt?1:0)+(own?1:0);
+    return `<table class="rt"><tr><th></th><th>Player</th><th>Pos</th><th>Team</th><th>ADP</th>${wt?`<th title="Chance he's still there at ${c.onMe?'your next pick':'your pick'}">Next Pick</th>`:''}${own?'<th title="Share of your saved drafts with him">Your Own</th>':''}<th title="Chance his team makes the Super Bowl">SB</th></tr>${top.map((r,i)=>{const p=r.p,td=TD[p.team],nm=p.nid?`<button class="pn nm" data-card="${esc(p.nid)}">${esc(p.name)}</button>`:`<b class="nm">${esc(p.name)}</b>`;
+      return `<tr class="r1"><td class="n1">${i+1}</td><td class="pl">${nm}${mv(p)}${wcv(p.team)}${playerTags(p.nid&&PD.byId[p.nid])}</td><td><span class="pos">${esc(p.pos)}</span></td><td>${lg(p.team)}${esc(p.team)}</td><td>${p.e.toFixed(1)}</td>${wt?(()=>{const v=c.onMe?r.bp:r.av;return v==null?'<td>–</td>':`<td class="${v<.5?'lo':v>=.75?'hi':''}">${Math.round(v*100)}%</td>`})():''}${own?`<td>${pct((EX.m[p.name]||0)/EX.n)}</td>`:''}<td>${td?pct(td.sb):'–'}</td></tr><tr class="r2"><td></td><td colspan="${nc-1}" class="why">${why(r,c,true)}</td></tr>`}).join('')}</table>`})()}
 // Stack combos: same-team pairs you can realistically get with your next two picks (QB + pass catcher, QB + RB, or two pass catchers)
 const sn=n=>n.split(' ').slice(1).join(' ')||n;
 function stackCombos(c,all){let A=c.cur;while(A<c.N&&!isMine(A))A++;let B=A+1;while(B<c.N&&!isMine(B))B++;if(A>=c.N||B>=c.N)return [];
