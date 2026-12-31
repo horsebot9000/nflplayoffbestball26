@@ -225,10 +225,10 @@ body.mock .top{border-bottom-color:var(--acc)}body.mock .clock{border-color:var(
 </div>
 <dialog id="card" aria-label="Player card"><button class="alt" id="cardx" aria-label="Close">Close</button><div id="cardbody"></div></dialog>
 <div class="shade" id="shade"></div>
-<!-- version Dec 31h -->
+<!-- version Dec 31i -->
 
 <script src="core.js?v=4"></script>
-<script src="mock.js?v=1"></script>
+<script src="mock.js?v=2"></script>
 <script>
 {
 const KEY='draftCompanion.v1';
@@ -810,15 +810,15 @@ function dropOldAdp(){if(!S.adp||(S.adpAt||'')>=ADP_DATE)return;S.xp=S.xp||{};
   for(const id of S.mine.concat(S.gone)){if(ADP.some(a=>a[1]+'|'+a[0]===id)||S.xp[id])continue;const o=S.adp.find(a=>a[1]+'|'+a[0]===id);if(o)S.xp[id]=[o[0],o[1],o[2]]}
   S.adp=null;S.adpName='';S.adpAt='';S.adpPrev=null;save()}
 // ---- mock draft: bots (mock.js) fill the other seats, you draft with the Draft buttons ----
-const MKDEF={sharp:MOCK.DEF_SHARP,seats:[],me:'rand',pace:'fast',clock:'30',trend:'1',hide:false};
+const MKDEF={sharp:MOCK.DEF_SHARP,seats:[],me:'rand',pace:'fast',clock:'30',trend:'1',hide:false,noClue:false};
 const mkSeats=()=>Array.from({length:S.T},(_,i)=>MOCK.TYPES[S.mkOpt.seats[i]]?S.mkOpt.seats[i]:'rand');
 function mkSharpText(){const v=S.mkOpt.sharp,n=mkSeats().filter((t,i)=>t==='rand'&&S.mkOpt.me!==String(i+1)).length-(S.mkOpt.me==='rand'?1:0),w=Math.pow(1-v/100,1.3)*Math.max(0,n),a=Math.floor(w+1e-9),b=Math.min(Math.max(0,n),Math.ceil(w-1e-9));
-  $('mksharpv').textContent=n>0?`${a===b?a:a+' or '+b} clueless/auto in ${n} random seat${n>1?'s':''}`:'Every seat is assigned'}
+  $('mksharpv').textContent=n>0?`${S.mkOpt.noClue?(b?'0 to '+b:'0')+' auto, no clueless':(a===b?a:a+' or '+b)+' clueless/auto'} in ${n} random seat${n>1?'s':''}`:'Every seat is assigned'}
 function renderMock(){const o=S.mkOpt,op=(l,v)=>l.map(([k,n])=>`<option value="${k}"${k===v?' selected':''}>${n}</option>`).join('');
   $('mksharp').value=o.sharp;mkSharpText();
   $('mkseats').innerHTML=mkSeats().map((t,i)=>o.me===String(i+1)?`<label>Seat ${i+1}<select disabled><option>You</option></select></label>`:`<label>Seat ${i+1}<select data-ms="${i}">${op([['rand','Random'],...Object.entries(MOCK.TYPES).map(([k,x])=>[k,x.n])],t)}</select></label>`).join('');
-  $('mkopts').innerHTML=[['me','Your seat',[['rand','Random'],...Array.from({length:S.T},(_,i)=>[String(i+1),'Seat '+(i+1)]),['none','None, all bots']]],['pace','Bot speed',[['instant','Instant'],['fast','Fast'],['live','Like a real draft']]],['clock','Your clock',[['30','30 seconds'],['0','Off']]],['trend','Follow ADP trends',[['0','Off'],['1','Normal'],['2','Strong']]],['hide','Drafter types',[['','Show'],['1','Hide until the end']]]]
-    .map(([k,l,x])=>`<label>${l}<select data-mo="${k}">${op(x,k==='hide'?(o.hide?'1':''):o[k])}</select></label>`).join('');
+  $('mkopts').innerHTML=[['noClue','Random seats',[['','Any type'],['1','No clueless']]],['me','Your seat',[['rand','Random'],...Array.from({length:S.T},(_,i)=>[String(i+1),'Seat '+(i+1)]),['none','None, all bots']]],['pace','Bot speed',[['instant','Instant'],['fast','Fast'],['live','Like a real draft']]],['clock','Your clock',[['30','30 seconds'],['0','Off']]],['trend','Follow ADP trends',[['0','Off'],['1','Normal'],['2','Strong']]],['hide','Drafter types',[['','Show'],['1','Hide until the end']]]]
+    .map(([k,l,x])=>`<label>${l}<select data-mo="${k}">${op(x,k==='hide'||k==='noClue'?(o[k]?'1':''):o[k])}</select></label>`).join('');
   $('mkdesc').innerHTML=Object.values(MOCK.TYPES).map(t=>`<div><b>${t.n}:</b> ${t.d}</div>`).join('');
   let old=null;try{old=JSON.parse(localStorage.getItem(MKEY))}catch(e){}$('mkres').hidden=!!MK||!old||old.d.mine.length+old.d.gone.length>=old.d.T*old.d.R}
 let mkHist=null,mkFit={},mkBusy=false;
@@ -834,7 +834,7 @@ const mockStart=old=>mkWork(async()=>{mkStop();$('mkmsg').textContent='Setting u
   if(old){({seed,types,me,d}=old)}
   else{seed=Math.floor(Math.random()*2**31);const r=MOCK.rng(seed),set=mkSeats();me=o.me!=='none';let seat=+o.me||1;
     if(o.me==='rand'){const f=set.map((t,i)=>t==='rand'?i+1:0).filter(Boolean),c=f.length?f:set.map((_,i)=>i+1);seat=c[Math.floor(r()*c.length)]}   // your random seat never replaces a drafter you assigned
-    if(me)set[seat-1]='you';types=MOCK.field(set,o.sharp,r);d={seat,T:S.T,R:S.R,mine:[],gone:[],hist:[],pn:{},heads:null,lastPaste:'',xp:{},fix:null,seatPin:false}}
+    if(me)set[seat-1]='you';types=MOCK.field(set,o.sharp,r,o.noClue);d={seat,T:S.T,R:S.R,mine:[],gone:[],hist:[],pn:{},heads:null,lastPaste:'',xp:{},fix:null,seatPin:false}}
   const real=MK?MK.real:structuredClone(pickKeys(S));
   MK={real,seed,types,me,env,paused:!!old,bots:types.map((t,s)=>MOCK.bot(t==='you'?'auto':t,seed*31+s*7919+1,env))};S=swapKeys(S,d);
   document.body.classList.add('mock');$('mkbar').hidden=false;$('pastemsg').textContent='';closePop();setPlayers();save();renderSetup();render();mkNext()});
@@ -862,9 +862,9 @@ $('mknew').onclick=()=>openPop('mock');$('mkexit').onclick=mockExit;$('mkgo').on
 $('mkres').onclick=()=>mockStart(JSON.parse(localStorage.getItem(MKEY)));
 $('mksharp').oninput=e=>{S.mkOpt.sharp=+e.target.value;mkSharpText();save()};
 $('mkseats').onchange=e=>{const i=e.target.dataset.ms;if(i==null)return;const a=mkSeats();a[i]=e.target.value;S.mkOpt.seats=a;save();mkSharpText()};
-$('mkopts').onchange=e=>{const k=e.target.dataset.mo;if(!k)return;S.mkOpt[k]=k==='hide'?!!e.target.value:e.target.value;save();if(k==='me')renderMock();if(MK&&(k==='pace'||k==='clock')){if(k==='clock')MK.left=null;mkNext()}if(MK&&k==='hide')render()};
+$('mkopts').onchange=e=>{const k=e.target.dataset.mo;if(!k)return;S.mkOpt[k]=k==='hide'||k==='noClue'?!!e.target.value:e.target.value;save();if(k==='me')renderMock();if(k==='noClue')mkSharpText();if(MK&&(k==='pace'||k==='clock')){if(k==='clock')MK.left=null;mkNext()}if(MK&&k==='hide')render()};
 $('mkrun').onclick=()=>mkWork(async()=>{const ms=$('mkmsg');ms.textContent='Setting up drafters…';const env=await mkEnv(),set=mkSeats();let a;const sd=Math.floor(Math.random()*2**31);
-  for(let k=0;k<10;k++){a=MOCK.batch(set,S.mkOpt.sharp,30,sd+k*7e6,env,a);ms.textContent=`${a.n} drafts`;await new Promise(r=>setTimeout(r))}
+  for(let k=0;k<10;k++){a=MOCK.batch(set,S.mkOpt.sharp,30,sd+k*7e6,env,a,S.mkOpt.noClue);ms.textContent=`${a.n} drafts`;await new Promise(r=>setTimeout(r))}
   const rows=env.players.filter(p=>a.m[p.id]).map(p=>({p,g:a.m[p.id][1]/a.m[p.id][0],f:a.m[p.id][0]/a.n})).filter(r=>r.f>=.1).sort((x,y)=>x.p.e-y.p.e);
   const sg=v=>Math.abs(v)<.05?'0.0':(v>0?'+':'')+v.toFixed(1);
   $('mkadp').innerHTML=`<table><tr><th>Player</th><th>Pos</th><th>ADP</th><th title="Where his recent ADP trend points">Trending to</th><th>Mock ADP</th><th title="Mock ADP minus ADP. Minus = going earlier">Change</th><th>Drafted</th></tr>${rows.map(({p,g,f})=>`<tr><td>${esc(p.name)} <span class="sub">${esc(p.team)}</span></td><td>${esc(p.pos)}</td><td>${p.e.toFixed(1)}</td><td>${env.to[p.id].toFixed(1)}</td><td><b>${g.toFixed(1)}</b></td><td>${sg(g-p.e)}</td><td>${Math.round(f*100)}%</td></tr>`).join('')}</table>`});

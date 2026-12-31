@@ -20,11 +20,12 @@ function rng(a){a>>>=0;return ()=>{a=a+0x6D2B79F5>>>0;let t=a;t=Math.imul(t^t>>>
 const norm=r=>Math.sqrt(-2*Math.log(1-r()))*Math.cos(2*Math.PI*r());
 function wpick(w,r){let t=0;for(const k in w)t+=w[k];let x=r()*t;for(const k in w){x-=w[k];if(x<=0)return k}return Object.keys(w)[0]}
 // Fill the random seats. At the default sharpness a field has 1 or 2 clueless/auto drafters; 100 has none, 0 is all of them.
-function field(set,sharp,r){const open=set.map((t,i)=>TYPES[t]||t==='you'?-1:i).filter(i=>i>=0),out=set.slice(),s=sharp/100;
+// noClue: seats that would have been clueless get a normal drafter instead (autos stay).
+function field(set,sharp,r,noClue){const open=set.map((t,i)=>TYPES[t]||t==='you'?-1:i).filter(i=>i>=0),out=set.slice(),s=sharp/100;
   const weak=Math.min(open.length,Math.floor(Math.pow(1-s,1.3)*open.length+r()));
   for(let i=open.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[open[i],open[j]]=[open[j],open[i]]}
   const w={...STRONG,sharp:STRONG.sharp*Math.pow(s/.65,2.5)};
-  open.forEach((i,k)=>out[i]=k<weak?(r()<.6?'clue':'auto'):wpick(w,r));return out}
+  open.forEach((i,k)=>out[i]=k<weak?(r()<.6?(noClue?wpick(w,r):'clue'):'auto'):wpick(w,r));return out}
 // Where each player is heading: the last 3 days (70%) and last week (30%) of ADP movement carried 2 more days.
 function trendTo(players,hist,strength){const o={},ds=Object.keys(hist||{}).sort(),last=ds[ds.length-1],day=864e5;
   const near=n=>{let b=null;for(const d of ds){const x=Math.abs((new Date(last)-new Date(d))/day-n);if(d!==last&&x<=2&&(!b||x<b[1]))b=[d,x]}return b&&b[0]};
@@ -69,7 +70,7 @@ function draft(types,seed,env){const bots=types.map((t,s)=>bot(t,seed*31+s*7919+
   for(let i=0;i<T*env.R;i++){const s=own(i,T),p=choose(bots[s],ros[s],taken,i+1,env);if(!p)break;taken.add(p.id);ros[s].push(p);seq.push(p.id)}
   return {seq,ros,bots}}
 // Average pick when drafted (how DraftKings counts ADP) and how often each player is drafted, over n all-bot drafts.
-function batch(set,sharp,n,seed,env,acc){acc=acc||{n:0,m:{}};for(let k=0;k<n;k++){const sd=seed+k*104729,d=draft(field(set,sharp,rng(sd)),sd,env);d.seq.forEach((id,i)=>{const x=acc.m[id]=acc.m[id]||[0,0];x[0]++;x[1]+=i+1});acc.n++}return acc}
+function batch(set,sharp,n,seed,env,acc,noClue){acc=acc||{n:0,m:{}};for(let k=0;k<n;k++){const sd=seed+k*104729,d=draft(field(set,sharp,rng(sd),noClue),sd,env);d.seq.forEach((id,i)=>{const x=acc.m[id]=acc.m[id]||[0,0];x[0]++;x[1]+=i+1});acc.n++}return acc}
 // Small per-player corrections so a default field of bots lands on the target ADP (stacking and roster rules shift it otherwise).
 async function fit(env,rounds=9,n=60,pause){env.fit={};const set=Array(env.T).fill('rand');
   for(let r=0;r<rounds;r++){const a=batch(set,DEF_SHARP,n,1000+r*77777,env);
