@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-31T05:37:28+00:00",
+ "updated": "2026-12-31T05:39:20+00:00",
  "season": "27",
  "source": "Kalshi public market data (bid/ask mid)",
  "teams": {
@@ -162,7 +162,7 @@
    ],
    "name": "New York G",
    "cname": "NFC",
-   "div": 0.355,
+   "div": 0.365,
    "cg": 0.08
   },
   "NO": {
