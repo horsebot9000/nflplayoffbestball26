@@ -202,7 +202,7 @@ footer{padding:12px;color:var(--mute);font-size:12px;text-align:center}
 </div>
 <dialog id="card" aria-label="Player card"><button class="alt" id="cardx" aria-label="Close">Close</button><div id="cardbody"></div></dialog>
 <div class="shade" id="shade"></div>
-<!-- version Dec 31b -->
+<!-- version Dec 31c -->
 
 <script src="core.js?v=4"></script>
 <script>
@@ -354,7 +354,19 @@ function score(p,c){
   else if(p.pos==='QB'&&(c.pc.QB||0)>=2){s*=.12;tags.unshift(['b',`QB #${c.pc.QB+1}`])}
   return {s,tags}}
 // chance a player is still there at your next pick, from ADP with spread that grows later in the draft
-function backP(p,c){if(c.target<0)return null;const sd=2+.2*p.e,a=1-phi((c.cur+.5-p.e)/sd),b=1-phi((c.target+.5-p.e)/sd);const v=a<=1e-6?0:Math.min(1,b/a);return c.canWait&&c.canWait[p.pos]?1-(1-v)*.3:v}
+// Chance each player is still on the board at pick index X. Every other drafter's pick from now until X takes the player
+// with the earliest noisy ADP among those left (ADP + noise that grows later in the draft). Ranking the whole board this
+// way means a 1.2-ADP player can't "fall" just because his own ADP draw came out early (the old per-player formula did that).
+const survC=new Map();
+function survTo(c,X){const key=[c.cur,X,c.taken.size,S.T,S.seat].join('|');if(survC.has(key))return survC.get(key);
+  let k=0;for(let i=c.cur;i<X;i++)if(!isMine(i))k++;
+  const pool=P.filter(p=>!c.taken.has(p.id)&&!p.out).sort((a,b)=>a.e-b.e).slice(0,k+40),n=600,cnt=new Float64Array(pool.length);
+  let sd0=97531;const rnd=()=>(sd0=(sd0*16807)%2147483647)/2147483647,g=()=>Math.sqrt(-2*Math.log(rnd()))*Math.cos(2*Math.PI*rnd());
+  const idx=pool.map((_,i)=>i),x=new Float64Array(pool.length);
+  for(let t=0;t<n;t++){for(let i=0;i<pool.length;i++){const e=pool[i].e;x[i]=e+(.5+.15*e)*g()}idx.sort((a,b)=>x[a]-x[b]);for(let r=k;r<idx.length;r++)cnt[idx[r]]++}
+  const m=new Map(pool.map((p,i)=>[p.id,cnt[i]/n]));if(survC.size>40)survC.clear();survC.set(key,m);return m}
+const survP=(p,c,X)=>{if(X<=c.cur)return 1;const v=survTo(c,X).get(p.id);return v==null?1:v};
+function backP(p,c){if(c.target<0)return null;const v=survP(p,c,c.target);return v}
 const upside=p=>{const t=TD[p.team];return t&&!p.out?p.cl*(t.r[0]+t.r[1]+t.r[2]+2*t.r[3]):0};
 // Upside over replacement: raw upside minus the upside of the Nth best player at the position in the whole pool
 // (about 1.5 drafted starters per seat), so QBs don't swamp the list just because QBs score the most points.
@@ -375,7 +387,7 @@ function renderRec(c){EX=expo();const el=$('rec');if(c.done){el.className='panel
   const all=P.filter(p=>!c.taken.has(p.id)&&!p.out&&!(S.tgt[p.pos]&&(c.pc[p.pos]||0)>=S.tgt[p.pos][1])).map(p=>({p,...score(p,c),bp:backP(p,c)}));let top,head;
   if(c.onMe){top=all.sort((a,b)=>b.s-a.s).slice(0,8);head='Your pick'}
   else{let nx=c.cur;while(nx<c.N&&!isMine(nx))nx++;if(nx>=c.N){el.innerHTML='';return}
-    const sd=p=>2+.2*p.e,av=p=>{const a=1-phi((c.cur+.5-p.e)/sd(p)),b=1-phi((nx+.5-p.e)/sd(p));return a<=1e-6?0:Math.min(1,b/a)};
+    const av=p=>survP(p,c,nx);
     top=all.map(r=>({...r,av:av(r.p)})).filter(r=>r.av>=.33).sort((a,b)=>b.s-a.s).slice(0,8);head=`Your next pick ${ord(nx)}`}
   {let a=c.cur;while(a<c.N&&!isMine(a))a++;let b2=a+1;while(b2<c.N&&!isMine(b2))b2++;
    head=`${c.onMe?'Your pick':'Your next pick'} ${ord(a)} <span class="pnum">(${a+1})</span>${b2<c.N?` <span class="then">then ${ord(b2)} (${b2+1})</span>`:''}`}
@@ -388,7 +400,7 @@ function renderRec(c){EX=expo();const el=$('rec');if(c.done){el.className='panel
 // Stack combos: same-team pairs you can realistically get with your next two picks (QB + pass catcher, QB + RB, or two pass catchers)
 const sn=n=>n.split(' ').slice(1).join(' ')||n;
 function stackCombos(c,all){let A=c.cur;while(A<c.N&&!isMine(A))A++;let B=A+1;while(B<c.N&&!isMine(B))B++;if(A>=c.N||B>=c.N)return [];
-  const sd=p=>2+.2*p.e,sv=(p,X)=>{const a=1-phi((c.cur+.5-p.e)/sd(p)),b=1-phi((X+.5-p.e)/sd(p));return a<=1e-6?0:Math.min(1,b/a)};
+  const sv=(p,X)=>survP(p,c,X);
   const pool=all.filter(r=>!r.p.bk&&r.p.e<=B+12).sort((a,b)=>a.p.e-b.p.e).slice(0,40),out=[];
   const full=new Set(Object.keys(c.my).filter(t=>c.my[t]>=4).map(t=>CONF[t]));
   for(let i=0;i<pool.length;i++)for(let j=0;j<pool.length;j++){if(i===j)continue;const x=pool[i],y=pool[j];if(x.p.team!==y.p.team)continue;if(full.has(CONF[x.p.team])||(c.heavy&&CONF[x.p.team]===c.heavy))continue;if((TD[x.p.team]?.make||0)<.5||(TD[x.p.team]?.E||0)<Ebar*.5)continue;
