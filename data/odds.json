@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-31T06:02:50+00:00",
+ "updated": "2026-12-31T06:16:43+00:00",
  "season": "27",
  "source": "Kalshi public market data (bid/ask mid)",
  "teams": {
@@ -73,7 +73,7 @@
    "name": "San Francisco",
    "cname": "NFC",
    "div": 0.97,
-   "cg": 0.67
+   "cg": 0.675
   },
   "SEA": {
    "make": 0.935,
@@ -86,7 +86,7 @@
     0.0,
     0.13,
     0.255,
-    0.55
+    0.5449999999999999
    ],
    "name": "Seattle",
    "cname": "NFC",
@@ -154,7 +154,7 @@
    "seed": [
     null,
     0.0,
-    0.275,
+    0.27,
     0.485,
     0.0,
     0.006666666666666667,
@@ -497,7 +497,7 @@
     null,
     0.0,
     0.7,
-    0.28500000000000003,
+    0.29000000000000004,
     0.0,
     0.0,
     0.0
@@ -505,7 +505,7 @@
    "name": "Carolina",
    "cname": "NFC",
    "div": 0.395,
-   "cg": 0.18
+   "cg": 0.185
   },
   "BUF": {
    "make": 1.0,
@@ -585,7 +585,7 @@
    "ticker": "KXNFLGAME-27JAN03DENNE-NE",
    "event": "KXNFLGAME-27JAN03DENNE",
    "team": "NE",
-   "p": 0.415,
+   "p": 0.42,
    "close": "2027-01-04T04:20:00Z",
    "title": "New England wins"
   },
