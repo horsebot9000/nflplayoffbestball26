@@ -149,6 +149,12 @@ function run(teams,{iters=14,calN=3000,N=20000,onProgress}={}){
 
 
 const $=id=>document.getElementById(id);
+// The three page buttons at the top right. Every page draws them from here, so they always look the same: <div data-site></div> + siteNav('draft'|'mock'|'research').
+const SITE=[['draft','draft.html','Draft Companion'],['mock','draft.html#mock','Mock Draft'],['research','./','Research Station']];
+function siteNav(on){const el=document.querySelector('[data-site]');if(!el)return;
+  if(!$('sitecss')){const st=document.createElement('style');st.id='sitecss';st.textContent=`.sitenav{display:flex;gap:6px;flex:none}.sitenav a{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:34px;padding:0 12px;border:1px solid #53d337;border-radius:4px;background:#000;color:#53d337;font:700 14px/1 Calibri,Carlito,"Segoe UI",Arial,sans-serif;text-decoration:none;text-transform:none;white-space:nowrap}.sitenav a:hover{background:#16320f}.sitenav a[aria-current]{background:#53d337;color:#000}
+@media(max-width:600px){.sitenav{flex:1 0 100%;gap:5px}.sitenav a{flex:1;height:38px;padding:0 4px;font-size:13px}}`;document.head.append(st)}
+  el.className='sitenav';el.innerHTML=SITE.map(([k,h,l])=>`<a href="${h}" data-nav="${k}"${k===on?' aria-current="page"':''}>${l}</a>`).join('')}
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const pct=(x,d=0)=>x<0.0005?'–':x<0.01&&d===0?'<1%':(x*100).toFixed(d)+'%';
 const heat=x=>`background:rgba(var(--heat),${(x*0.55).toFixed(3)})`;

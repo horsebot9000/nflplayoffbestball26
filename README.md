@@ -13,6 +13,8 @@ pages share lives in `core.js`.
 Mock drafts: the Mock Draft button in the companion fills the other seats with bots (`mock.js`). Set each seat's drafter
 type or use the field sharpness slider. Bots are tuned on the spot so a default field lands on the current ADP plus its recent
 trend (`data/adp_history.json`). A mock never touches your real draft or portfolio, and pasting a DraftKings board leaves it.
+The mock is the companion page itself running on its own draft, so every companion feature must work in both. The top right page
+buttons come from `siteNav` in `core.js` on every page.
 
 ## Where the odds come from
 Kalshi refuses API calls made from a web page, so the page can't call Kalshi itself. In order:

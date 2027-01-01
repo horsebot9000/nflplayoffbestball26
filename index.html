@@ -56,7 +56,7 @@ td.dk{font-weight:700}#cardx{float:right;position:sticky;top:0;z-index:2}
  th,td{padding:6px 6px}
 }
 details>summary{cursor:pointer;list-style:none}details>summary::-webkit-details-marker{display:none}details>summary h2::after{content:" +";color:var(--acc2)}details[open]>summary h2::after{content:" –"}
-.top{position:sticky;top:0;z-index:5;padding:0}.hd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 16px;padding:10px max(2vw,12px);max-width:none}
+.top{position:sticky;top:0;z-index:5;padding:0}.hd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 16px;padding:10px 12px 10px max(2vw,12px);max-width:none}
 .top h1{font-size:clamp(18px,2.4vw,28px);margin:0}.hctl{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.hctl button{min-height:34px;padding:4px 12px}
 .tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;padding:0 max(2vw,12px)}.tabs::-webkit-scrollbar{display:none}
 .tabs button{flex:0 0 auto;background:none;color:var(--mute);border:0;border-bottom:3px solid transparent;border-radius:0;min-height:40px;padding:6px 14px;white-space:nowrap;font-weight:700;text-transform:uppercase;font-size:13px;letter-spacing:.03em}
@@ -89,7 +89,7 @@ section[data-tab=teams] .wrap{max-width:1600px}
 </style></head><body>
 <header class="top"><div class="wrap hd">
 <h1>DraftKings Playoff Bestball Research Station</h1>
-<div class="hctl"><span class="note" id="live" style="color:inherit;opacity:.8;margin:0"></span><button id="refresh">Refresh odds</button><a href="draft.html" style="align-self:center;font-weight:700">Draft Companion</a></div>
+<div class="hctl"><span class="note" id="live" style="color:inherit;opacity:.8;margin:0"></span><button id="refresh">Refresh odds</button><div data-site></div></div>
 </div></div><div class="prog" style="margin:0"><i id="prog"></i></div>
 <nav class="tabs" id="tabs"><button data-tab="teams" class="on">Teams</button><button data-tab="matchups">SB Matchups</button><button data-tab="bracket">Bracket</button><button data-tab="players">Players</button><button data-tab="slot">Draft Slots</button><button data-tab="strategy">Strategy</button><button data-tab="adp">ADP</button></nav>
 </header>
@@ -148,7 +148,8 @@ section[data-tab=teams] .wrap{max-width:1600px}
 </div></section>
 
 <dialog id="card" aria-label="Player card"><button class="alt" id="cardx" aria-label="Close">Close</button><div id="cardbody"></div></dialog>
-<script src="core.js?v=4"></script>
+<script src="core.js?v=5"></script>
+<script>siteNav('research')</script>
 <script>
 {
 let teams=structuredClone(TEAMS),adp=ADP.slice(),R=null,M=[],BR=null;
