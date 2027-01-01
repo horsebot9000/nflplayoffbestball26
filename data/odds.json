@@ -1,5 +1,5 @@
 {
- "updated": "2027-01-01T23:21:12+00:00",
+ "updated": "2027-01-01T23:49:24+00:00",
  "season": "27",
  "source": "Kalshi public market data (bid/ask mid)",
  "teams": {
@@ -63,7 +63,7 @@
    "conf": 0.445,
    "seed": [
     null,
-    0.08499999999999999,
+    0.095,
     0.0,
     0.0,
     0.0,
@@ -73,7 +73,7 @@
    "name": "San Francisco",
    "cname": "NFC",
    "div": 0.975,
-   "cg": 0.665
+   "cg": 0.6699999999999999
   },
   "SEA": {
    "make": 0.945,
@@ -102,7 +102,7 @@
     0.0,
     0.0,
     0.0,
-    0.013333333333333334,
+    0.016666666666666666,
     0.485,
     0.26
    ],
@@ -154,7 +154,7 @@
    "seed": [
     null,
     0.0,
-    0.29500000000000004,
+    0.29000000000000004,
     0.47,
     0.0,
     0.006666666666666667,
@@ -163,7 +163,7 @@
    "name": "New York G",
    "cname": "NFC",
    "div": 0.255,
-   "cg": 0.07
+   "cg": 0.125
   },
   "NO": {
    "make": 0.0,
@@ -202,7 +202,7 @@
    "cg": 0.1
   },
   "MIN": {
-   "make": 0.955,
+   "make": 0.945,
    "sb": 0.025,
    "conf": 0.055,
    "seed": [
@@ -397,7 +397,7 @@
    "name": "Detroit",
    "cname": "NFC",
    "div": 0.5800000000000001,
-   "cg": 0.29500000000000004
+   "cg": 0.29000000000000004
   },
   "DEN": {
    "make": 1.0,
@@ -673,7 +673,7 @@
    "ticker": "KXNFLGAME-27JAN03PHISF-PHI",
    "event": "KXNFLGAME-27JAN03PHISF",
    "team": "PHI",
-   "p": 0.08499999999999999,
+   "p": 0.08,
    "close": "2027-01-04T04:20:00Z",
    "title": "Philadelphia wins"
   },
@@ -697,7 +697,7 @@
    "ticker": "KXNFLGAME-27JAN03LVARI-LV",
    "event": "KXNFLGAME-27JAN03LVARI",
    "team": "LV",
-   "p": 0.695,
+   "p": 0.69,
    "close": "2027-01-04T00:05:00Z",
    "title": "Las Vegas wins"
   },
@@ -842,7 +842,7 @@
   {
    "ticker": "KXNFLSEEDOU-27-SEA6",
    "event": "KXNFLSEEDOU-27",
-   "p": 0.38,
+   "p": 0.375,
    "title": "Seattle: #6 seed or better",
    "sub": "Seattle: #6 seed or better",
    "strike": 6.5
