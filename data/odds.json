@@ -1,5 +1,5 @@
 {
- "updated": "2027-01-02T20:50:24+00:00",
+ "updated": "2027-01-02T21:20:56+00:00",
  "season": "27",
  "source": "Kalshi public market data (bid/ask mid)",
  "teams": {
@@ -11,7 +11,7 @@
     null,
     0.0,
     0.01,
-    0.185,
+    0.19,
     0.0,
     0.0,
     0.0
@@ -85,7 +85,7 @@
     0.0,
     0.0,
     0.105,
-    0.25,
+    0.265,
     0.505
    ],
    "name": "Seattle",
@@ -94,7 +94,7 @@
    "cg": 0.27
   },
   "PIT": {
-   "make": 0.775,
+   "make": 0.765,
    "sb": 0.0033333333333333335,
    "conf": 0.015,
    "seed": [
@@ -162,7 +162,7 @@
    ],
    "name": "New York G",
    "cname": "NFC",
-   "div": 0.27,
+   "div": 0.265,
    "cg": 0.09
   },
   "NO": {
@@ -210,7 +210,7 @@
     0.0,
     0.0,
     0.0,
-    0.06,
+    0.07,
     0.485,
     0.365
    ],
@@ -397,7 +397,7 @@
    "name": "Detroit",
    "cname": "NFC",
    "div": 0.585,
-   "cg": 0.28
+   "cg": 0.275
   },
   "DEN": {
    "make": 1.0,
@@ -445,7 +445,7 @@
     0.0,
     0.0,
     0.006666666666666667,
-    0.14500000000000002,
+    0.15000000000000002,
     0.28500000000000003
    ],
    "name": "Cleveland",
@@ -480,14 +480,14 @@
     0.585,
     0.0,
     0.0,
-    0.2,
+    0.21000000000000002,
     0.065,
     0.013333333333333334
    ],
    "name": "Chicago",
    "cname": "NFC",
    "div": 0.635,
-   "cg": 0.395
+   "cg": 0.375
   },
   "CAR": {
    "make": 1.0,
@@ -641,7 +641,7 @@
    "ticker": "KXNFLGAME-27JAN02WASJAC-JAC",
    "event": "KXNFLGAME-27JAN02WASJAC",
    "team": "JAC",
-   "p": 0.715,
+   "p": 0.705,
    "close": "2027-01-03T00:30:00Z",
    "title": "Jacksonville wins"
   },
@@ -673,7 +673,7 @@
    "ticker": "KXNFLGAME-27JAN03PHISF-PHI",
    "event": "KXNFLGAME-27JAN03PHISF",
    "team": "PHI",
-   "p": 0.08499999999999999,
+   "p": 0.07500000000000001,
    "close": "2027-01-04T04:20:00Z",
    "title": "Philadelphia wins"
   },
@@ -826,7 +826,7 @@
   {
    "ticker": "KXNFLSEEDOU-27-WAS6",
    "event": "KXNFLSEEDOU-27",
-   "p": 0.21,
+   "p": 0.215,
    "title": "Washington: #6 seed or better",
    "sub": "Washington: #6 seed or better",
    "strike": 6.5
